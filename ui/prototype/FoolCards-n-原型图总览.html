@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FoolCards-n · 全部原型图与 55 张独立卡牌设计总览</title>
+<style>
+  :root {
+    --bg: #06131e;
+    --panel: #0c2231;
+    --panel-2: #112f42;
+    --border: #28576b;
+    --cyan: #69f0df;
+    --gold: #ffe294;
+    --gold-2: #d8a54a;
+    --text: #eef6f9;
+    --muted: #8cb2bf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #10394a 0%, #06131e 55%, #040c14 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(14px);
+    background: rgba(6, 19, 30, 0.86);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+  .brand h1 {
+    font-size: 22px; letter-spacing: 2px; color: var(--gold);
+  }
+  .brand p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .tabs { display: flex; gap: 10px; }
+  .tab-btn {
+    padding: 10px 20px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); cursor: pointer; font-size: 14px; font-weight: 700;
+    transition: all .2s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: linear-gradient(135deg, #ffe294, #c98f34);
+    color: #1a1206; border-color: #fff3c4;
+  }
+  main { max-width: 1560px; margin: 0 auto; padding: 28px 32px 64px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Screens Showcase */
+  .screen-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .screen-pill {
+    padding: 9px 16px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); cursor: pointer; font-size: 14px; font-weight: 600;
+    transition: all .18s;
+  }
+  .screen-pill.active, .screen-pill:hover {
+    border-color: var(--cyan); background: #144052; color: #fff;
+    box-shadow: 0 0 14px rgba(105, 240, 223, 0.25);
+  }
+  .stage-box {
+    background: #071724; border: 1px solid var(--border); border-radius: 20px;
+    padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .stage-meta {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(40,87,107,0.5);
+  }
+  .stage-meta h2 { font-size: 20px; color: var(--gold); }
+  .stage-meta .links a {
+    color: var(--cyan); text-decoration: none; font-size: 13px; margin-left: 14px;
+    padding: 5px 12px; border: 1px solid rgba(105,240,223,0.4); border-radius: 999px;
+  }
+  .stage-meta .links a:hover { background: rgba(105,240,223,0.15); }
+  .stage-img {
+    width: 100%; border-radius: 12px; display: block;
+    background: #040c14; border: 1px solid rgba(255,226,148,0.2);
+  }
+  .screen-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 18px; margin-top: 24px;
+  }
+  .screen-thumb {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; cursor: pointer; transition: transform .2s, border-color .2s;
+  }
+  .screen-thumb:hover { transform: translateY(-4px); border-color: var(--cyan); }
+  .screen-thumb img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+  .screen-thumb .cap { padding: 12px 14px; font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; }
+  .screen-thumb .cap span { color: var(--muted); font-weight: 400; font-size: 12px; }
+
+  /* Cards Gallery */
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; align-items: center; }
+  .filter-btn {
+    padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 700;
+  }
+  .filter-btn.active { border-color: var(--gold); background: #263f4f; color: var(--gold); }
+  .count-tag { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .card-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 18px;
+  }
+  .card-item {
+    background: rgba(12, 34, 49, 0.72); border: 1px solid rgba(40,87,107,0.7);
+    border-radius: 16px; padding: 12px; text-align: center; cursor: pointer;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .card-item:hover {
+    transform: translateY(-6px); border-color: var(--gold);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  }
+  .card-item img { width: 100%; aspect-ratio: 360/520; display: block; border-radius: 10px; }
+  .card-item .title { margin-top: 10px; font-size: 14px; font-weight: 700; color: #fff; }
+  .card-item .sub { margin-top: 3px; font-size: 12px; color: var(--muted); }
+
+  /* Lightbox Modal */
+  .modal {
+    position: fixed; inset: 0; background: rgba(3, 9, 15, 0.86); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 24px;
+  }
+  .modal.open { display: flex; }
+  .modal-card {
+    background: var(--panel); border: 1px solid var(--gold-2); border-radius: 22px;
+    max-width: 780px; width: 100%; padding: 26px; display: grid;
+    grid-template-columns: 320px 1fr; gap: 26px; align-items: center; position: relative;
+  }
+  .modal-card img { width: 100%; border-radius: 14px; box-shadow: 0 12px 36px rgba(0,0,0,0.55); }
+  .modal-info h3 { font-size: 24px; color: var(--gold); margin-bottom: 10px; }
+  .modal-info .kv { margin: 8px 0; font-size: 14px; color: var(--muted); }
+  .modal-info .kv b { color: var(--text); }
+  .modal-info .dl { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .modal-info .dl a {
+    padding: 8px 16px; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 700;
+    background: #143d4f; color: var(--cyan); border: 1px solid var(--cyan);
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 16px; width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--border); background: #091a26; color: var(--gold); font-size: 20px; cursor: pointer;
+  }
+  @media (max-width: 720px) {
+    .modal-card { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>FOOLCARDS-N · 愚者牌 视觉原型总览</h1>
+    <p>7 套核心游戏界面原型（1920×1080 · 真实 2.5D 牌桌透视与定制操作图标） + 55 张独立设计原创卡牌原型（v0.6 · SVG &amp; PNG）</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('screens', this)">游戏界面原型 (7)</button>
+    <button class="tab-btn" onclick="switchTab('cards', this)">55 张独立卡牌图鉴</button>
+    <button class="tab-btn" onclick="switchTab('atlas', this)">全套总览大图</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: UI SCREENS -->
+  <section id="tab-screens" class="section active">
+    <div class="screen-nav" id="screenNav"></div>
+    <div class="stage-box">
+      <div class="stage-meta">
+        <div>
+          <h2 id="stageTitle">02 · 对局主界面</h2>
+          <p id="stageDesc" style="font-size:13px;color:var(--muted);margin-top:4px;"></p>
+        </div>
+        <div class="links">
+          <a id="stageSvgLink" href="#" target="_blank">打开矢量 SVG</a>
+          <a id="stagePngLink" href="#" target="_blank">打开高清 PNG</a>
+        </div>
+      </div>
+      <img id="stageImg" class="stage-img" src="screens/02-对局主界面.svg" alt="UI Preview" />
+    </div>
+    <div class="screen-grid" id="screenGrid"></div>
+  </section>
+
+  <!-- TAB 2: 55 CARDS -->
+  <section id="tab-cards" class="section">
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterCards('all', this)">全部 (55)</button>
+      <button class="filter-btn" onclick="filterCards('swords', this)">宝剑 Swords (13)</button>
+      <button class="filter-btn" onclick="filterCards('cups', this)">奖杯 Cups (13)</button>
+      <button class="filter-btn" onclick="filterCards('wands', this)">权杖 Wands (13)</button>
+      <button class="filter-btn" onclick="filterCards('stars', this)">星星 Stars (13)</button>
+      <button class="filter-btn" onclick="filterCards('court', this)">人物宫廷牌 J/Q/K (12)</button>
+      <button class="filter-btn" onclick="filterCards('special', this)">圣物 A &amp; 大小王 &amp; 卡背 (7)</button>
+      <span class="count-tag" id="cardCount"></span>
+    </div>
+    <div class="card-grid" id="cardGrid"></div>
+  </section>
+
+  <!-- TAB 3: MASTER ATLAS -->
+  <section id="tab-atlas" class="section">
+    <div class="stage-box">
+      <div class="stage-meta">
+        <div>
+          <h2>全套独立卡牌原型总览大图（2400 × 1840）</h2>
+          <p style="font-size:13px;color:var(--muted);margin-top:4px;">一图纵览宝剑、奖杯、权杖、星星四花色 52 张牌 + 银月/鎏金双王 + 命运星轮卡背。</p>
+        </div>
+        <div class="links">
+          <a href="FoolCards-n-全套卡牌原型图鉴.svg" target="_blank">打开矢量 SVG</a>
+          <a href="FoolCards-n-全套卡牌原型图鉴.png" target="_blank">打开高清 PNG</a>
+        </div>
+      </div>
+      <img class="stage-img" src="FoolCards-n-全套卡牌原型图鉴.svg" alt="Master Card Atlas" />
+    </div>
+  </section>
+</main>
+
+<!-- Card Lightbox -->
+<div class="modal" id="cardModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <img id="mImg" src="" alt="" />
+    <div class="modal-info">
+      <h3 id="mTitle"></h3>
+      <div class="kv">卡牌 ID：<b id="mId"></b></div>
+      <div class="kv">所属花色：<b id="mSuit"></b></div>
+      <div class="kv">视觉分级：<b id="mKind"></b></div>
+      <div class="kv">基础点数：<b id="mPts"></b></div>
+      <div class="kv">资产规格：<b>360×520 矢量原稿 / 720×1040 PNG 贴图参考</b></div>
+      <div class="dl">
+        <a id="mSvg" href="#" target="_blank">查看独立 SVG</a>
+        <a id="mPng" href="#" target="_blank">查看高清 PNG</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCREENS = [
+  { id: "01", name: "01 · 主菜单界面", desc: "深海星象剧场氛围主界面，展示 5 张原创代表卡牌扇形陈列与单人对局入口。", svg: "screens/01-主菜单界面.svg", png: "screens/01-主菜单界面.png" },
+  { id: "02", name: "02 · 对局主界面（核心牌桌）", desc: "参考愚者牌开放式三路纵向牌桌：对手区 / 得分胶囊 / 公共牌与场地效果 / 我方区 / 底部扇形手牌与操作坞。", svg: "screens/02-对局主界面.svg", png: "screens/02-对局主界面.png" },
+  { id: "03", name: "03 · 牌型说明弹窗", desc: "羊皮纸金框 + 暗紫古铜分层条，完整展示 10 种牌型示例卡牌、得分与大小王通配说明。", svg: "screens/03-牌型说明弹窗.svg", png: "screens/03-牌型说明弹窗.png" },
+  { id: "04", name: "04 · 查看牌组弹窗", desc: "单一共享 54 张牌库追踪面板，清晰区分牌库剩余牌与已抽取卡牌，不暴露对手隐藏手牌。", svg: "screens/04-查看牌组弹窗.svg", png: "screens/04-查看牌组弹窗.png" },
+  { id: "05", name: "05 · 对局结算与计分明细", desc: "三路场地胜负对比（2:1 胜利）、全场总分与每场地【牌型 + 点数 + 特殊效果】可复核明细。", svg: "screens/05-对局结算界面.svg", png: "screens/05-对局结算界面.png" },
+  { id: "06", name: "06 · 暂停与系统设置", desc: "对局暂停冻结计时与输入，支持音量滑块、分辨率设置、减少动态效果及花色形状双提示开关。", svg: "screens/06-暂停与设置弹窗.svg", png: "screens/06-暂停与设置弹窗.png" },
+  { id: "07", name: "07 · 牌组与天赋树（P2 预研）", desc: "参考游戏方案绯红羊皮纸风格：玩家位阶、偶星/同色/序列三牌组切换与圆形天赋节点树（后续成长系统预研）。", svg: "screens/07-牌组与天赋界面.svg", png: "screens/07-牌组与天赋界面.png" },
+];
+
+const SUIT_LIST = [
+  ["swords", "宝剑", "苍穹断刃", {J:"霜刃游侠", Q:"镜湖裁决者", K:"苍穹铁卫"}],
+  ["cups", "奖杯", "绯红圣盏", {J:"绯面伶人", Q:"琉璃占梦师", K:"红月假面君"}],
+  ["wands", "权杖", "翡翠星枝", {J:"青羽信使", Q:"森灵织梦者", K:"古树守望者"}],
+  ["stars", "星星", "曜金星盘", {J:"逐光见习生", Q:"星轨司仪", K:"日曜星主"}],
+];
+const RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+const PTS = {A:1,2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,10:10,J:11,Q:12,K:13};
+
+const CARDS = [];
+for (const [sk, cn, aceName, courts] of SUIT_LIST) {
+  for (const rk of RANKS) {
+    let kind = "Number · 星象点数牌";
+    let title = `${cn} ${rk}`;
+    if (rk === "A") { kind = "Ace · 圣物主牌"; title = `${cn} A · ${aceName}`; }
+    else if (courts[rk]) { kind = "Court · 人物宫廷牌"; title = `${cn} ${rk} · ${courts[rk]}`; }
+    CARDS.push({ id: `${sk}_${rk}`, suit: sk, suit_cn: cn, rank: rk, pts: `${PTS[rk]} 点`, kind, title, svg: `cards/${sk}_${rk}.svg`, png: `cards/${sk}_${rk}.png` });
+  }
+}
+CARDS.push(
+  { id: "joker_small", suit: "joker", suit_cn: "愚者王牌", rank: "小王", pts: "通配王牌（待G0定分）", kind: "Joker · 银月王牌", title: "小王 · 银月愚者", svg: "cards/joker_small.svg", png: "cards/joker_small.png" },
+  { id: "joker_big", suit: "joker", suit_cn: "愚者王牌", rank: "大王", pts: "通配王牌（待G0定分）", kind: "Joker · 鎏金王牌", title: "大王 · 鎏金愚者", svg: "cards/joker_big.svg", png: "cards/joker_big.png" },
+  { id: "card_back", suit: "back", suit_cn: "通用牌背", rank: "BACK", pts: "—", kind: "Back · 通用卡背", title: "命运星轮 · 通用卡背", svg: "cards/card_back.svg", png: "cards/card_back.png" },
+);
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function selectScreen(idx) {
+  const s = SCREENS[idx];
+  document.getElementById('stageTitle').textContent = s.name;
+  document.getElementById('stageDesc').textContent = s.desc;
+  document.getElementById('stageImg').src = s.png;
+  document.getElementById('stageSvgLink').href = s.svg;
+  document.getElementById('stagePngLink').href = s.png;
+  document.querySelectorAll('.screen-pill').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function renderScreens() {
+  const nav = document.getElementById('screenNav');
+  const grid = document.getElementById('screenGrid');
+  SCREENS.forEach((s, idx) => {
+    const b = document.createElement('button');
+    b.className = 'screen-pill' + (idx === 1 ? ' active' : '');
+    b.textContent = s.name;
+    b.onclick = () => selectScreen(idx);
+    nav.appendChild(b);
+
+    const card = document.createElement('div');
+    card.className = 'screen-thumb';
+    card.innerHTML = `<img src="${s.png}" alt="${s.name}" loading="lazy"/><div class="cap">${s.name}<span>1920×1080</span></div>`;
+    card.onclick = () => { selectScreen(idx); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    grid.appendChild(card);
+  });
+  selectScreen(1);
+}
+
+function filterCards(mode, btn) {
+  if (btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const list = CARDS.filter(c => {
+    if (mode === 'all') return true;
+    if (mode === 'court') return ['J','Q','K'].includes(c.rank);
+    if (mode === 'special') return c.rank === 'A' || c.suit === 'joker' || c.suit === 'back';
+    return c.suit === mode;
+  });
+  document.getElementById('cardCount').textContent = `当前显示 ${list.length} / ${CARDS.length} 张原型`;
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = '';
+  list.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'card-item';
+    el.innerHTML = `<img src="${c.svg}" alt="${c.title}" loading="lazy"/><div class="title">${c.title}</div><div class="sub">${c.kind}</div>`;
+    el.onclick = () => openModal(c);
+    grid.appendChild(el);
+  });
+}
+
+function openModal(c) {
+  document.getElementById('mImg').src = c.svg;
+  document.getElementById('mTitle').textContent = c.title;
+  document.getElementById('mId').textContent = c.id;
+  document.getElementById('mSuit').textContent = c.suit_cn;
+  document.getElementById('mKind').textContent = c.kind;
+  document.getElementById('mPts').textContent = c.pts;
+  document.getElementById('mSvg').href = c.svg;
+  document.getElementById('mPng').href = c.png;
+  document.getElementById('cardModal').classList.add('open');
+}
+function closeModal() { document.getElementById('cardModal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+renderScreens();
+filterCards('all');
+</script>
+</body>
+</html>

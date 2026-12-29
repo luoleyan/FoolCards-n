@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<title>FoolCards-n 对局主界面 v0.6</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    background: #06141D; color: #FAF8F2;
+    user-select: none;
+  }
+  .viewport {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: url("../art_v5/bg_table.jpg") center/cover no-repeat;
+  }
+  /* Subtle painterly atmospheric lighting vignette */
+  .viewport::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 72% 62% at 50% 46%, rgba(28, 114, 126, 0.14) 0%, rgba(5, 16, 26, 0.42) 100%),
+      linear-gradient(180deg, rgba(4, 14, 24, 0.56) 0%, rgba(4, 14, 24, 0.04) 16%, rgba(4, 14, 24, 0.04) 80%, rgba(3, 10, 18, 0.62) 100%);
+    pointer-events: none;
+  }
+
+  /* ==================== TOP BAR (2D HUD) ==================== */
+  .top-ribbon {
+    position: absolute; top: 0; left: 420px; width: 1080px; height: 64px; z-index: 20;
+    background: linear-gradient(90deg, transparent 0%, rgba(7, 24, 38, 0.86) 22%, rgba(7, 24, 38, 0.86) 78%, transparent 100%);
+    display: flex; align-items: center; justify-content: center; gap: 38px;
+    border-bottom: 1px solid rgba(164, 236, 230, 0.22);
+  }
+  .round-txt {
+    font-size: 30px; font-weight: 900; letter-spacing: 4px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  }
+  .round-txt .gold { color: #F5DC9B; }
+  .lead-txt {
+    font-size: 17px; font-weight: 700; color: #B4E6E2; letter-spacing: 1px;
+    padding-left: 28px; border-left: 1px solid rgba(164, 236, 230, 0.28);
+  }
+  .lead-txt b { color: #F5DC9B; font-size: 22px; font-family: Georgia, serif; }
+
+  .top-left {
+    position: absolute; top: 14px; left: 26px; z-index: 25;
+    display: flex; align-items: flex-start; gap: 28px;
+  }
+  .btn-back {
+    display: flex; align-items: center; gap: 8px; padding-top: 2px;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.65));
+  }
+  .btn-back-txt { display: flex; flex-direction: column; line-height: 1.1; }
+  .btn-back-txt small { font-size: 11px; color: #9FC2CE; font-weight: 700; letter-spacing: 1px; }
+  .btn-back-txt span { font-size: 23px; font-weight: 900; color: #FFFDF8; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
+
+  .top-icon-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+  }
+  .top-icon-btn span {
+    font-size: 14px; font-weight: 700; color: #E2F0F4;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.85);
+  }
+
+  .top-right-pause {
+    position: absolute; top: 14px; right: 204px; z-index: 25;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.65));
+  }
+  .top-right-pause span { font-size: 13px; font-weight: 700; color: #D8EAEF; text-shadow: 0 2px 5px rgba(0,0,0,0.85); }
+
+  /* ==================== CRESCENT-WING CIRCULAR AVATAR MEDALLIONS ==================== */
+  .avatar-medallion {
+    position: absolute; z-index: 30; width: 156px; height: 164px;
+    display: flex; align-items: center; justify-content: center;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+  }
+  .avatar-medallion.opp { top: 8px; right: 22px; }
+  .avatar-medallion.ply { bottom: 18px; left: 20px; }
+  .av-ring-svg { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .av-photo {
+    width: 118px; height: 118px; border-radius: 50%; overflow: hidden;
+    position: relative; z-index: 2; border: 2px solid rgba(255,255,255,0.4);
+    background: #0C1E2B;
+  }
+  .av-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; transform: scale(1.08); }
+  .av-name {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 4;
+    white-space: nowrap; font-size: 18px; font-weight: 900; color: #FFFFFF;
+    text-shadow: 0 0 6px #04101A, 0 2px 6px #04101A, 1px 1px 0 #04101A, -1px -1px 0 #04101A;
+  }
+  .av-name span { color: #F5DC9B; font-size: 14px; margin-left: 4px; }
+
+  /* ==================== LEFT SUIT LEGEND & QUICK LOG ==================== */
+  .suit-rail {
+    position: absolute; top: 152px; left: 28px; z-index: 20;
+    display: flex; flex-direction: column; gap: 26px;
+  }
+  .suit-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 17px; font-weight: 700; color: #CCE2E8;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+  }
+  .quick-log {
+    position: absolute; bottom: 206px; left: 28px; z-index: 25;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.55));
+  }
+
+  /* ==================== TRUE 2.5D PERSPECTIVE 3-LANE BATTLE TABLE ==================== */
+  .table-stage {
+    position: absolute; top: 56px; left: 118px; width: 1684px; height: 830px;
+    perspective: 1220px; perspective-origin: 50% 42%;
+    z-index: 10;
+  }
+  .table-plane {
+    width: 100%; height: 100%;
+    transform: rotateX(13.5deg);
+    transform-style: preserve-3d;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 44px;
+    padding: 16px 38px 0;
+  }
+  .lane {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .card-row {
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+    min-height: 154px;
+  }
+  .card-row.opp-row { min-height: 146px; }
+  .card-row.ply-row { min-height: 166px; }
+
+  .card {
+    width: 108px; height: 156px; border-radius: 9px;
+    box-shadow: 0 3px 6px rgba(2, 8, 15, 0.72), 0 10px 20px rgba(2, 10, 18, 0.42);
+    display: block;
+  }
+  .card.opp-c { width: 104px; height: 150px; }
+  .card.pub-c { width: 126px; height: 182px; }
+  .card.ply-c { width: 118px; height: 170px; }
+  /* Crisp commercial aqua-white active-hand rim glow (like 152217.png!) */
+  .card.active-hand {
+    box-shadow: 0 0 14px rgba(132, 244, 238, 0.85), 0 0 4px rgba(255, 255, 255, 0.9), 0 8px 16px rgba(2, 10, 18, 0.5);
+  }
+
+  /* Public Arena Frosted Glass Plate */
+  .arena-box {
+    width: 100%; border-radius: 18px; padding: 14px 18px 18px;
+    background: linear-gradient(180deg, rgba(16, 62, 78, 0.54) 0%, rgba(9, 36, 49, 0.44) 100%);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(154, 224, 224, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 24px rgba(2, 10, 18, 0.25);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .arena-box.target {
+    background: linear-gradient(180deg, rgba(22, 86, 106, 0.68) 0%, rgba(12, 48, 64, 0.56) 100%);
+    border: 1.8px solid rgba(154, 240, 234, 0.72);
+    box-shadow: 0 0 22px rgba(124, 234, 228, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .arena-effect {
+    font-size: 19px; font-weight: 800; color: #F4F9FA; text-align: center;
+    text-shadow: 0 2px 6px rgba(2, 12, 20, 0.8); letter-spacing: 0.5px;
+  }
+  .arena-effect .kw-gold { color: #F5DC9B; }
+  .arena-effect .kw-blue { color: #84B8FF; }
+  .pub-cards { display: flex; gap: 18px; justify-content: center; }
+
+  /* Projected Tabletop Magic-Circle Drop Slot (replaces plain CSS dashed box!) */
+  .drop-slot {
+    width: 118px; height: 170px; border-radius: 12px; position: relative;
+    background: radial-gradient(circle at 50% 50%, rgba(124, 234, 228, 0.24) 0%, rgba(16, 68, 84, 0.34) 100%);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(164, 242, 236, 0.55);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    box-shadow: 0 0 22px rgba(132, 240, 234, 0.28), inset 0 0 14px rgba(164, 242, 236, 0.22);
+  }
+  .drop-slot::before, .drop-slot::after {
+    content: ""; position: absolute; width: 16px; height: 16px;
+    border: 2.5px solid #F5DC9B;
+  }
+  .drop-slot::before { top: 6px; left: 6px; border-right: none; border-bottom: none; border-radius: 4px 0 0 0; }
+  .drop-slot::after { bottom: 6px; right: 6px; border-left: none; border-top: none; border-radius: 0 0 4px 0; }
+  .drop-slot span { font-size: 16px; font-weight: 800; color: #E4FAF8; text-shadow: 0 2px 4px rgba(0,0,0,0.75); }
+  .drop-slot b { font-size: 21px; font-family: Georgia, serif; color: #F5DC9B; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
+
+  /* Live Match Floating Score-Pop Feedback */
+  .score-pop {
+    position: absolute; top: 696px; right: 204px; z-index: 26;
+    padding: 4px 12px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(16, 56, 72, 0.88), rgba(28, 82, 98, 0.78));
+    border: 1px solid rgba(245, 220, 155, 0.65);
+    font-size: 13px; font-weight: 800; color: #F5DC9B;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  }
+
+  /* ==================== SCORE BARS + REAL SCULPTED LAUREL WREATHS ==================== */
+  .score-bar {
+    width: 100%; height: 68px; border-radius: 34px;
+    background: linear-gradient(90deg, rgba(7, 22, 34, 0.86) 0%, rgba(12, 36, 52, 0.66) 100%);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(72, 124, 146, 0.35);
+    display: flex; align-items: center; padding: 0 18px 0 8px;
+    position: relative;
+  }
+  .score-bar.leading {
+    background: linear-gradient(90deg, rgba(28, 108, 130, 0.90) 0%, rgba(16, 62, 82, 0.78) 60%, rgba(10, 38, 54, 0.58) 100%);
+    border-color: rgba(168, 240, 234, 0.45);
+  }
+  .score-crest {
+    position: relative; width: 106px; height: 68px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .laurel-wrap {
+    position: absolute; top: -7px; left: -10px; pointer-events: none; z-index: 3;
+    filter: drop-shadow(0 2px 5px rgba(0, 20, 30, 0.6));
+  }
+  .crest-shield {
+    width: 92px; height: 58px; position: relative; z-index: 2;
+    background: #081826;
+    border: 1.6px solid #2C5468;
+    border-radius: 26px 8px 26px 8px;
+    transform: skewX(-10deg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .score-bar.leading .crest-shield {
+    background: linear-gradient(135deg, #A4ECE6 0%, #318CA6 48%, #164C68 100%);
+    border: 2px solid #E8FCFA;
+    box-shadow: 0 0 14px rgba(140, 244, 238, 0.6);
+  }
+  .score-bar.high-score .crest-shield {
+    background: linear-gradient(135deg, #FFFFFF 0%, #9CF2EC 38%, #68A8E8 75%, #F2D898 100%);
+    box-shadow: 0 0 22px rgba(176, 250, 244, 0.85), inset 0 0 8px #FFFFFF;
+  }
+  .crest-shield span {
+    transform: skewX(10deg);
+    font-family: Georgia, serif; font-size: 32px; font-style: italic; font-weight: 900;
+    color: #B6CCD4;
+  }
+  .score-bar.leading .crest-shield span {
+    color: #FFFFFF; text-shadow: 0 2px 6px rgba(8, 36, 52, 0.85);
+  }
+  .score-breakdown {
+    flex: 1; display: flex; align-items: center; justify-content: space-around; padding-left: 14px;
+  }
+  .sb-col { text-align: center; line-height: 1.15; }
+  .sb-lbl { font-size: 14px; font-weight: 700; color: #A6C8D4; }
+  .sb-col:first-child .sb-lbl { font-size: 17px; font-weight: 900; }
+  .sb-val {
+    font-family: Georgia, serif; font-size: 25px; font-style: italic; font-weight: 900;
+    color: #FAF8F2; text-shadow: 0 2px 5px rgba(0,0,0,0.65);
+  }
+  .sb-val.spec { color: #F5DC9B; }
+  .sb-plus { font-size: 18px; font-weight: 800; color: #82AEB8; padding-top: 14px; }
+
+  /* ==================== MID-RIGHT LUMINOUS LIGHT-SLASH END TURN ==================== */
+  .end-turn-wrap {
+    position: absolute; top: 458px; right: 0; width: 238px; z-index: 30;
+    display: flex; flex-direction: column; align-items: flex-end;
+  }
+  .end-turn-slash {
+    width: 100%; height: 50px; padding-right: 20px;
+    background: linear-gradient(90deg, transparent 0%, rgba(68, 174, 184, 0.45) 30%, rgba(124, 224, 222, 0.78) 100%);
+    border-bottom: 2px solid #D4FAF6;
+    box-shadow: 0 4px 18px rgba(112, 232, 226, 0.35);
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  }
+  .end-turn-slash span {
+    font-size: 27px; font-weight: 900; color: #FFFFFF; letter-spacing: 2px;
+    text-shadow: 0 2px 8px rgba(4, 28, 40, 0.9);
+  }
+  .end-turn-sub {
+    margin-top: 8px; padding-right: 32px;
+    font-size: 17px; font-weight: 800; color: #E6F4F6;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  }
+  .end-turn-sub b { color: #F5DC9B; font-size: 22px; font-family: Georgia, serif; margin-left: 4px; }
+
+  /* ==================== BOTTOM DECK STACK + BIG FIRST-PERSON HAND ==================== */
+  .deck-stack {
+    position: absolute; bottom: 26px; left: 214px; z-index: 25;
+    width: 102px; height: 148px;
+  }
+  .deck-stack .c-back-1 { position: absolute; left: -6px; top: 4px; width: 92px; height: 132px; transform: rotate(-6deg); opacity: 0.72; border-radius: 8px; }
+  .deck-stack .c-back-2 { position: absolute; left: 0; top: 0; width: 92px; height: 132px; border-radius: 8px; box-shadow: 0 8px 18px rgba(0,0,0,0.65); }
+  .deck-caption {
+    position: absolute; bottom: 4px; left: -8px; right: -8px; text-align: center; z-index: 5;
+    line-height: 1.15;
+  }
+  .deck-caption div { font-size: 15px; font-weight: 800; color: #FFFFFF; text-shadow: 0 2px 6px #04101A, 0 0 4px #04101A; }
+  .deck-caption b { font-family: Georgia, serif; font-size: 21px; color: #F5DC9B; text-shadow: 0 2px 6px #04101A, 0 0 4px #04101A; }
+
+  .player-hand {
+    position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%);
+    z-index: 28; display: flex; align-items: flex-end; justify-content: center;
+  }
+  .hand-card {
+    width: 152px; height: 220px; border-radius: 12px;
+    margin: 0 -14px;
+    box-shadow: 0 12px 28px rgba(2, 8, 16, 0.72);
+    position: relative;
+  }
+  .hand-card.h1 { transform: rotate(-6.5deg) translateY(20px); z-index: 1; }
+  .hand-card.h2 { transform: rotate(-3deg) translateY(8px); z-index: 2; }
+  .hand-card.h3 { transform: rotate(0deg) translateY(2px); z-index: 3; }
+  .hand-card.h4 {
+    width: 162px; height: 234px;
+    transform: rotate(2.5deg) translateY(-54px); z-index: 6;
+    box-shadow: 0 0 22px rgba(245, 220, 155, 0.85), 0 18px 34px rgba(0, 0, 0, 0.8);
+  }
+  .hand-card.h5 { transform: rotate(6deg) translateY(14px); z-index: 4; }
+
+  /* Delicate Curved Golden Aiming Arc from Selected Joker to Lane 2 Drop Slot */
+  .aim-arc {
+    position: absolute; inset: 0; pointer-events: none; z-index: 27;
+  }
+
+  /* ==================== BOTTOM-RIGHT COMMERCIAL ACTION ICONS ==================== */
+  .action-dock {
+    position: absolute; bottom: 16px; right: 24px; z-index: 30;
+    display: flex; align-items: flex-end; gap: 18px;
+  }
+  .action-item {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.58));
+  }
+  .action-label {
+    margin-top: -16px; position: relative; z-index: 5; text-align: center; line-height: 1.1;
+    text-shadow: 0 2px 6px #04101A, 0 0 5px #04101A;
+  }
+  .action-label span { font-size: 16px; font-weight: 900; color: #FFFFFF; display: block; }
+  .action-label b { font-family: Georgia, serif; font-size: 20px; font-weight: 900; color: #A6F2EA; }
+  .action-label b.gold { color: #F5DC9B; }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <!-- TOP CENTER RIBBON -->
+  <div class="top-ribbon">
+    <div class="round-txt">回合 : <span class="gold">2</span> / 4</div>
+    <div class="lead-txt">场地领先 <b>2</b> : 1</div>
+  </div>
+
+  <!-- TOP LEFT ACTION ICONS -->
+  <div class="top-left">
+    <div class="btn-back">
+      <svg viewBox="0 0 64 48" width="60" height="44" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bk_g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF2D6"/>
+          <stop offset="45%" stop-color="#F2BF8A"/>
+          <stop offset="100%" stop-color="#C27858"/>
+        </linearGradient>
+      </defs>
+      <!-- Outer curved wing crescent -->
+      <path d="M 8 24 C 22 14, 34 7, 46 4 C 38 13, 35 18, 35 24 C 35 30, 38 35, 46 44 C 34 41, 22 34, 8 24 Z" fill="url(#bk_g)" stroke="#4A1E24" stroke-width="1.6" stroke-linejoin="round"/>
+      <!-- Inner highlight tail sweep -->
+      <path d="M 18 24 C 30 20, 44 19, 58 24 C 44 29, 30 28, 18 24 Z" fill="#FFF7E4"/>
+      <polygon points="34,24 41,19 46,24 41,29" fill="#9E3F42"/>
+      <circle cx="40" cy="24" r="2.2" fill="#FFF7E4"/>
+    </svg>
+      <div class="btn-back-txt"><small>Esc</small><span>返回</span></div>
+    </div>
+    <div class="top-icon-btn"><svg viewBox="0 0 56 56" width="46" height="46" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="hg_bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#223D50" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#0E202E" stop-opacity="0.95"/>
+        </linearGradient>
+        <linearGradient id="hg_gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF2CC"/>
+          <stop offset="100%" stop-color="#CFA45E"/>
+        </linearGradient>
+      </defs>
+      <!-- Chamfered dark glass plaque -->
+      <path d="M 10 4 L 46 4 L 52 10 L 52 46 L 46 52 L 10 52 L 4 46 L 4 10 Z" fill="url(#hg_bg)" stroke="url(#hg_gold)" stroke-width="1.6"/>
+      <!-- 3 Sculpted Fanned Mini Cards -->
+      <rect x="13" y="16" width="16" height="24" rx="2.5" fill="#9AC7D8" stroke="#0C1B28" stroke-width="1.4" transform="rotate(-14 21 28)"/>
+      <rect x="27" y="16" width="16" height="24" rx="2.5" fill="#9AC7D8" stroke="#0C1B28" stroke-width="1.4" transform="rotate(14 35 28)"/>
+      <rect x="19" y="13" width="18" height="27" rx="3" fill="#FFFDF7" stroke="#0C1B28" stroke-width="1.5"/>
+      <polygon points="28,19 30.5,24.5 36,27 30.5,29.5 28,35 25.5,29.5 20,27 25.5,24.5" fill="#C7544D"/>
+    </svg><span>牌型说明</span></div>
+    <div class="top-icon-btn"><svg viewBox="0 0 56 56" width="46" height="46" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="se_g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF2CC"/>
+          <stop offset="100%" stop-color="#C99E58"/>
+        </linearGradient>
+      </defs>
+      <circle cx="28" cy="28" r="23" fill="#0E2230" fill-opacity="0.88" stroke="url(#se_g)" stroke-width="1.6"/>
+      <circle cx="28" cy="28" r="18" fill="none" stroke="#85C7C0" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+      <!-- Cardinal compass ticks -->
+      <polygon points="28,2 30.5,7 28,9 25.5,7" fill="#F0D896"/>
+      <polygon points="28,54 30.5,49 28,47 25.5,49" fill="#F0D896"/>
+      <polygon points="2,28 7,25.5 9,28 7,30.5" fill="#F0D896"/>
+      <polygon points="54,28 49,25.5 47,28 49,30.5" fill="#F0D896"/>
+      <!-- Sleek calligraphic i -->
+      <polygon points="28,14 31,17.5 28,21 25,17.5" fill="#FFF8E8"/>
+      <path d="M 24 25 L 30 25 L 30 39 L 33 40 L 33 42 L 23 42 L 23 40 L 26 39 L 26 27 L 24 27 Z" fill="#FFF8E8"/>
+    </svg><span>关卡环境</span></div>
+  </div>
+
+  <!-- TOP RIGHT PAUSE + CRESCENT-WING OPPONENT AVATAR -->
+  <div class="top-right-pause"><svg viewBox="0 0 52 52" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ps_g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF2CC"/>
+          <stop offset="100%" stop-color="#CFA45E"/>
+        </linearGradient>
+      </defs>
+      <circle cx="26" cy="26" r="22" fill="#0C202E" fill-opacity="0.86" stroke="url(#ps_g)" stroke-width="1.6"/>
+      <circle cx="26" cy="26" r="17" fill="none" stroke="#85C7C0" stroke-width="0.9" opacity="0.45"/>
+      <rect x="18" y="16" width="5.5" height="20" rx="2" fill="#FAF5E8"/>
+      <rect x="28.5" y="16" width="5.5" height="20" rx="2" fill="#FAF5E8"/>
+    </svg><span>暂停</span></div>
+  
+    <div class="avatar-medallion opp">
+      <div class="av-ring-svg">
+        <svg viewBox="0 0 160 160" width="152" height="152">
+          <defs><linearGradient id="avw_o" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DDF7FF"/><stop offset="55%" stop-color="#5AAAD4"/><stop offset="100%" stop-color="#1D4873"/></linearGradient></defs>
+          <!-- Sculpted Crescent Wing Rim (echoing 152217.png!) -->
+          <path d="M 32 134 A 64 64 0 1 1 138 60 C 132 34, 108 16, 80 16 A 56 56 0 1 0 38 124 Z" fill="url(#avw_o)" stroke="#0B1B28" stroke-width="2"/>
+          <circle cx="80" cy="80" r="62" fill="none" stroke="#86D8EE" stroke-width="1.6" opacity="0.72"/>
+          <polygon points="138,34 141,40 147,43 141,46 138,52 135,46 129,43 135,40" fill="#FFF4D4"/>
+        </svg>
+      </div>
+      <div class="av-photo"><img src="../art_v5/avatar_opponent_cel.jpg" alt="银星策士"/></div>
+      <div class="av-name">银星策士 <span>Lv.5</span></div>
+    </div>
+    
+
+  <!-- LEFT SUIT LEGEND + BATTLE LOG -->
+  <div class="suit-rail">
+    <div class="suit-row"><svg viewBox="0 0 24 24" width="22" height="22"><polygon points="12,1 20,12 12,23 4,12" fill="#72A4EB"/></svg> 宝剑</div>
+    <div class="suit-row"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M 3 4 C 3 15, 21 15, 21 4 Z M 6 21 L 18 21 L 12 13 Z" fill="#EC847C"/></svg> 奖杯</div>
+    <div class="suit-row"><svg viewBox="0 0 24 24" width="22" height="22"><polygon points="12,1 15,9 23,12 15,15 12,23 9,15 1,12 9,9" fill="#F2BE78"/></svg> 星星</div>
+    <div class="suit-row"><svg viewBox="0 0 24 24" width="22" height="22"><polygon points="12,1 16,9 23,6 17,15 12,23 7,15 1,6 8,9" fill="#6BD4AC"/></svg> 权杖</div>
+  </div>
+  <div class="quick-log"><svg viewBox="0 0 48 48" width="42" height="42" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="24" r="20" fill="#FAF6EE" fill-opacity="0.94" stroke="#183446" stroke-width="2"/>
+      <path d="M 14 16 L 34 16 M 14 23 L 34 23 M 14 30 L 26 30" stroke="#1A3A4E" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="30" r="3" fill="#C7544D"/>
+    </svg></div>
+
+  <!-- TRUE 2.5D PERSPECTIVE 3-LANE BATTLE TABLE -->
+  <div class="table-stage">
+    <div class="table-plane">
+      <!-- LANE 1 -->
+      <div class="lane">
+        <div class="card-row opp-row">
+          <img class="card opp-c" src="../cards/swords_A.svg" style="transform:rotate(-1.5deg)" alt="swords_A"/>
+          <img class="card opp-c" src="../cards/cups_A.svg" style="transform:rotate(1.2deg)" alt="cups_A"/>
+        </div>
+        
+    <div class="score-bar">
+      <div class="score-crest">
+        
+        <div class="crest-shield"><span>52</span></div>
+      </div>
+      <div class="score-breakdown">
+        <div class="sb-col">
+          <div class="sb-lbl" style="color:#84C2F0">三贤者</div>
+          <div class="sb-val">30</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">点数</div>
+          <div class="sb-val">22</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">特殊</div>
+          <div class="sb-val spec">0</div>
+        </div>
+      </div>
+    </div>
+    
+        <div class="arena-box">
+          <div class="arena-effect">点数为 <span class="kw-gold">J、Q、K</span> 的牌额外加 15 分</div>
+          <div class="pub-cards">
+            <img class="card pub-c active-hand" src="../cards/stars_A.svg" style="transform:rotate(-0.8deg)" alt="stars_A"/>
+            <img class="card pub-c" src="../cards/cups_10.svg" style="transform:rotate(0.8deg)" alt="cups_10"/>
+          </div>
+        </div>
+        
+    <div class="score-bar leading high-score">
+      <div class="score-crest">
+        <div class="laurel-wrap"><svg viewBox="0 0 126 82" width="126" height="82" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="lf_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="50%" stop-color="#C8F7F2"/><stop offset="100%" stop-color="#F2D89B"/></linearGradient></defs>
+      <!-- Thin stems -->
+      <path d="M 52 75 C 26 74, 12 52, 15 26 C 17 17, 22 11, 28 8" fill="none" stroke="#C9E8E4" stroke-width="1.4" opacity="0.8"/>
+      <path d="M 76 75 C 102 74, 116 52, 113 26 C 111 17, 106 11, 100 8" fill="none" stroke="#C9E8E4" stroke-width="1.4" opacity="0.8"/>
+      <path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(24,72) rotate(-135)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(16,61) rotate(-118)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(12,48) rotate(-100)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(12,34) rotate(-80)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(17,21) rotate(-58)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(27,11) rotate(-36)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(104,72) rotate(135)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(112,61) rotate(118)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(116,48) rotate(100)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(116,34) rotate(80)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(111,21) rotate(58)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(101,11) rotate(36)"/>
+      <!-- Center Bottom Star Gem -->
+      <polygon points="64,67 67.5,73.5 74,76 67.5,78.5 64,84 60.5,78.5 54,76 60.5,73.5" fill="#FFF4D2" stroke="#194B5E" stroke-width="0.8"/>
+      
+        <polygon points="104,16 107,23 114,26 107,29 104,36 101,29 94,26 101,23" fill="#FFFFFF"/>
+        <polygon points="22,62 24,67 29,69 24,71 22,76 20,71 15,69 20,67" fill="#FFF2CC"/>
+        
+    </svg></div>
+        <div class="crest-shield"><span>104</span></div>
+      </div>
+      <div class="score-breakdown">
+        <div class="sb-col">
+          <div class="sb-lbl" style="color:#F5DC9B">序列</div>
+          <div class="sb-val">60</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">点数</div>
+          <div class="sb-val">29</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">特殊</div>
+          <div class="sb-val spec">15</div>
+        </div>
+      </div>
+    </div>
+    
+        <div class="card-row ply-row">
+          <img class="card ply-c active-hand" src="../cards/wands_J.svg" style="transform:rotate(-1.8deg)" alt="wands_J"/>
+          <img class="card ply-c active-hand" src="../cards/swords_Q.svg" style="transform:rotate(0.3deg)" alt="swords_Q"/>
+          <img class="card ply-c active-hand" src="../cards/swords_K.svg" style="transform:rotate(1.8deg)" alt="swords_K"/>
+        </div>
+      </div>
+
+      <!-- LANE 2 (TARGET ARENA) -->
+      <div class="lane">
+        <div class="card-row opp-row">
+          <img class="card opp-c" src="../cards/cups_6.svg" style="transform:rotate(-1.5deg)" alt="cups_6"/>
+          <img class="card opp-c" src="../cards/swords_J.svg" style="transform:rotate(0.4deg)" alt="swords_J"/>
+          <img class="card opp-c" src="../cards/card_back.svg" style="transform:rotate(1.8deg)" alt="card_back"/>
+        </div>
+        
+    <div class="score-bar leading">
+      <div class="score-crest">
+        <div class="laurel-wrap"><svg viewBox="0 0 126 82" width="126" height="82" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="lf_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F4FAF9"/><stop offset="55%" stop-color="#B0E4DF"/><stop offset="100%" stop-color="#D9C28C"/></linearGradient></defs>
+      <!-- Thin stems -->
+      <path d="M 52 75 C 26 74, 12 52, 15 26 C 17 17, 22 11, 28 8" fill="none" stroke="#C9E8E4" stroke-width="1.4" opacity="0.8"/>
+      <path d="M 76 75 C 102 74, 116 52, 113 26 C 111 17, 106 11, 100 8" fill="none" stroke="#C9E8E4" stroke-width="1.4" opacity="0.8"/>
+      <path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(24,72) rotate(-135)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(16,61) rotate(-118)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(12,48) rotate(-100)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(12,34) rotate(-80)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(17,21) rotate(-58)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(27,11) rotate(-36)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(104,72) rotate(135)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(112,61) rotate(118)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(116,48) rotate(100)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(116,34) rotate(80)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(111,21) rotate(58)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(101,11) rotate(36)"/>
+      <!-- Center Bottom Star Gem -->
+      <polygon points="64,67 67.5,73.5 74,76 67.5,78.5 64,84 60.5,78.5 54,76 60.5,73.5" fill="#FFF4D2" stroke="#194B5E" stroke-width="0.8"/>
+      
+    </svg></div>
+        <div class="crest-shield"><span>72</span></div>
+      </div>
+      <div class="score-breakdown">
+        <div class="sb-col">
+          <div class="sb-lbl" style="color:#82E6B8">偶星</div>
+          <div class="sb-val">15</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">点数</div>
+          <div class="sb-val">37</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">特殊</div>
+          <div class="sb-val spec">20</div>
+        </div>
+      </div>
+    </div>
+    
+        <div class="arena-box target">
+          <div class="arena-effect"><span class="kw-gold">序列</span> 可以由 4 张牌组成</div>
+          <div class="pub-cards">
+            <img class="card pub-c active-hand" src="../cards/wands_Q.svg" style="transform:rotate(-0.7deg)" alt="wands_Q"/>
+            <img class="card pub-c active-hand" src="../cards/cups_J.svg" style="transform:rotate(0.8deg)" alt="cups_J"/>
+          </div>
+        </div>
+        
+    <div class="score-bar">
+      <div class="score-crest">
+        
+        <div class="crest-shield"><span>65</span></div>
+      </div>
+      <div class="score-breakdown">
+        <div class="sb-col">
+          <div class="sb-lbl" style="color:#82E6B8">偶星</div>
+          <div class="sb-val">15</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">点数</div>
+          <div class="sb-val">35</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">特殊</div>
+          <div class="sb-val spec">15</div>
+        </div>
+      </div>
+    </div>
+    
+        <div class="card-row ply-row">
+          <img class="card ply-c active-hand" src="../cards/cups_K.svg" style="transform:rotate(-1.2deg)" alt="cups_K"/>
+          <div class="drop-slot"><span>投入此区</span><b>+45 分</b></div>
+        </div>
+      </div>
+
+      <!-- LANE 3 -->
+      <div class="lane">
+        <div class="card-row opp-row">
+          <img class="card opp-c" src="../cards/stars_K.svg" style="transform:rotate(-1.2deg)" alt="stars_K"/>
+          <img class="card opp-c" src="../cards/stars_Q.svg" style="transform:rotate(1.4deg)" alt="stars_Q"/>
+        </div>
+        
+    <div class="score-bar">
+      <div class="score-crest">
+        
+        <div class="crest-shield"><span>38</span></div>
+      </div>
+      <div class="score-breakdown">
+        <div class="sb-col">
+          <div class="sb-lbl" style="color:#82E6B8">偶星</div>
+          <div class="sb-val">15</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">点数</div>
+          <div class="sb-val">23</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">特殊</div>
+          <div class="sb-val spec">0</div>
+        </div>
+      </div>
+    </div>
+    
+        <div class="arena-box">
+          <div class="arena-effect">每有 1 张 <span class="kw-blue">宝剑牌</span> 加 15 分</div>
+          <div class="pub-cards">
+            <img class="card pub-c" src="../cards/wands_8.svg" style="transform:rotate(-0.6deg)" alt="wands_8"/>
+            <img class="card pub-c active-hand" src="../cards/swords_A.svg" style="transform:rotate(0.9deg)" alt="swords_A"/>
+          </div>
+        </div>
+        
+    <div class="score-bar leading">
+      <div class="score-crest">
+        <div class="laurel-wrap"><svg viewBox="0 0 126 82" width="126" height="82" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="lf_g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F4FAF9"/><stop offset="55%" stop-color="#B0E4DF"/><stop offset="100%" stop-color="#D9C28C"/></linearGradient></defs>
+      <!-- Thin stems -->
+      <path d="M 52 75 C 26 74, 12 52, 15 26 C 17 17, 22 11, 28 8" fill="none" stroke="#C9E8E4" stroke-width="1.4" opacity="0.8"/>
+      <path d="M 76 75 C 102 74, 116 52, 113 26 C 111 17, 106 11, 100 8" fill="none" stroke="#C9E8E4" stroke-width="1.4" opacity="0.8"/>
+      <path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(24,72) rotate(-135)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(16,61) rotate(-118)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(12,48) rotate(-100)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(12,34) rotate(-80)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(17,21) rotate(-58)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(27,11) rotate(-36)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(104,72) rotate(135)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(112,61) rotate(118)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(116,48) rotate(100)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(116,34) rotate(80)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(111,21) rotate(58)"/><path d="M 0 0 C 4 -5, 4 -12, 0 -17 C -4 -12, -4 -5, 0 0 Z" fill="url(#lf_g)" stroke="#164A5C" stroke-width="0.7" transform="translate(101,11) rotate(36)"/>
+      <!-- Center Bottom Star Gem -->
+      <polygon points="64,67 67.5,73.5 74,76 67.5,78.5 64,84 60.5,78.5 54,76 60.5,73.5" fill="#FFF4D2" stroke="#194B5E" stroke-width="0.8"/>
+      
+    </svg></div>
+        <div class="crest-shield"><span>83</span></div>
+      </div>
+      <div class="score-breakdown">
+        <div class="sb-col">
+          <div class="sb-lbl" style="color:#84C2F0">三贤者</div>
+          <div class="sb-val">30</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">点数</div>
+          <div class="sb-val">30</div>
+        </div>
+        <div class="sb-plus">+</div>
+        <div class="sb-col">
+          <div class="sb-lbl">特殊</div>
+          <div class="sb-val spec">23</div>
+        </div>
+      </div>
+    </div>
+    
+        <div class="card-row ply-row">
+          <img class="card ply-c active-hand" src="../cards/swords_K.svg" style="transform:rotate(-1.2deg)" alt="swords_K"/>
+          <img class="card ply-c active-hand" src="../cards/wands_K.svg" style="transform:rotate(1.4deg)" alt="wands_K"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE MATCH SCORE-POP FEEDBACK -->
+  <div class="score-pop">✦ 宝剑共鸣 +15</div>
+
+  <!-- CURVED GOLDEN AIMING ARC (Selected Joker -> Lane 2 Drop Slot) -->
+  <svg class="aim-arc" viewBox="0 0 1920 1080" width="1920" height="1080">
+    <defs>
+      <linearGradient id="arc_g" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#F5DC9B" stop-opacity="0.92"/>
+        <stop offset="100%" stop-color="#A6F2EA" stop-opacity="0.95"/>
+      </linearGradient>
+    </defs>
+    <path d="M 1084 854 Q 1082 820 1062 798" fill="none" stroke="url(#arc_g)" stroke-width="3.2" stroke-dasharray="7 6" stroke-linecap="round"/>
+    <polygon points="1054,790 1071,794 1060,807" fill="#B8F7F0"/>
+  </svg>
+
+  <!-- MID-RIGHT LUMINOUS LIGHT-SLASH END TURN -->
+  <div class="end-turn-wrap">
+    <div class="end-turn-slash">
+      <span>结束回合</span>
+      <svg viewBox="0 0 36 36" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(18,18)">
+        <path d="M 0 -14 C 4 -10, 4 -4, 0 0 C -4 -4, -4 -10, 0 -14 Z" fill="#D8FAF6" transform="rotate(0)"/>
+        <path d="M 0 -14 C 4 -10, 4 -4, 0 0 C -4 -4, -4 -10, 0 -14 Z" fill="#D8FAF6" transform="rotate(72)"/>
+        <path d="M 0 -14 C 4 -10, 4 -4, 0 0 C -4 -4, -4 -10, 0 -14 Z" fill="#D8FAF6" transform="rotate(144)"/>
+        <path d="M 0 -14 C 4 -10, 4 -4, 0 0 C -4 -4, -4 -10, 0 -14 Z" fill="#D8FAF6" transform="rotate(216)"/>
+        <path d="M 0 -14 C 4 -10, 4 -4, 0 0 C -4 -4, -4 -10, 0 -14 Z" fill="#D8FAF6" transform="rotate(288)"/>
+        <circle cx="0" cy="0" r="3.5" fill="#1C6878"/>
+      </g>
+    </svg>
+    </div>
+    <div class="end-turn-sub">剩余出牌数 <b>1</b></div>
+  </div>
+
+  <!-- BOTTOM-LEFT CRESCENT-WING PLAYER AVATAR + DECK STACK -->
+  
+    <div class="avatar-medallion ply">
+      <div class="av-ring-svg">
+        <svg viewBox="0 0 160 160" width="152" height="152">
+          <defs><linearGradient id="avw_p" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF2D2"/><stop offset="55%" stop-color="#E08B72"/><stop offset="100%" stop-color="#8C2B3B"/></linearGradient></defs>
+          <!-- Sculpted Crescent Wing Rim (echoing 152217.png!) -->
+          <path d="M 32 134 A 64 64 0 1 1 138 60 C 132 34, 108 16, 80 16 A 56 56 0 1 0 38 124 Z" fill="url(#avw_p)" stroke="#0B1B28" stroke-width="2"/>
+          <circle cx="80" cy="80" r="62" fill="none" stroke="#F0C886" stroke-width="1.6" opacity="0.72"/>
+          <polygon points="138,34 141,40 147,43 141,46 138,52 135,46 129,43 135,40" fill="#FFF4D4"/>
+        </svg>
+      </div>
+      <div class="av-photo"><img src="../art_v5/avatar_player_cel.jpg" alt="愚者旅人"/></div>
+      <div class="av-name">愚者旅人 <span>Lv.5</span></div>
+    </div>
+    
+  <div class="deck-stack">
+    <img class="c-back-1" src="../cards/card_back.svg" alt="deck"/>
+    <img class="c-back-2" src="../cards/card_back.svg" alt="deck"/>
+    <div class="deck-caption"><div>查看牌组</div><b>21/54</b></div>
+  </div>
+
+  <!-- BOTTOM-CENTER BIG LIVELY FIRST-PERSON PLAYER HAND -->
+  <div class="player-hand">
+    <img class="card hand-card h1" src="../cards/swords_10.svg" style="" alt="swords_10"/>
+    <img class="card hand-card h2" src="../cards/cups_6.svg" style="" alt="cups_6"/>
+    <img class="card hand-card h3" src="../cards/stars_9.svg" style="" alt="stars_9"/>
+    <img class="card hand-card h4" src="../cards/joker_big.svg" style="" alt="joker_big"/>
+    <img class="card hand-card h5" src="../cards/wands_3.svg" style="" alt="wands_3"/>
+  </div>
+
+  <!-- BOTTOM-RIGHT COMMERCIAL-GRADE CEL ACTION ICONS -->
+  <div class="action-dock">
+    <div class="action-item">
+      <svg viewBox="0 0 132 132" width="118" height="118" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="sw_aura" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#225B6E" stop-opacity="0.52"/>
+          <stop offset="72%" stop-color="#0E2E3D" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#0A202D" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="sw_body" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#53728A"/>
+          <stop offset="55%" stop-color="#354C61"/>
+          <stop offset="100%" stop-color="#1E2E3E"/>
+        </linearGradient>
+        <linearGradient id="sw_lid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7EA1BA"/>
+          <stop offset="100%" stop-color="#3E5A70"/>
+        </linearGradient>
+      </defs>
+      <!-- Celestial Double Orbital Ring (directly echoing 152217.png!) -->
+      <circle cx="66" cy="66" r="56" fill="url(#sw_aura)"/>
+      <circle cx="66" cy="66" r="54" fill="none" stroke="#9EE6DF" stroke-width="1.4" opacity="0.55"/>
+      <path d="M 16 42 A 56 56 0 0 1 104 24" fill="none" stroke="#FFF2CC" stroke-width="1.6" opacity="0.72"/>
+      <path d="M 116 90 A 56 56 0 0 1 28 108" fill="none" stroke="#9EE6DF" stroke-width="1.6" opacity="0.65"/>
+      <!-- Orbiting 4-point Star Sparks -->
+      <polygon points="116,104 118.5,109.5 124,112 118.5,114.5 116,120 113.5,114.5 108,112 113.5,109.5" fill="#B8F5EE"/>
+      <circle cx="15" cy="96" r="3" fill="#B8F5EE" opacity="0.85"/>
+      <circle cx="109" cy="24" r="2.2" fill="#FFF2CC" opacity="0.85"/>
+
+      <!-- Hand-Inked Cel-Shaded Peeking Discard Cards -->
+      <g transform="rotate(-12 58 46)">
+        <rect x="44" y="25" width="22" height="32" rx="3" fill="#FAF6EC" stroke="#182330" stroke-width="2.2"/>
+        <polygon points="55,34 60,41 55,48 50,41" fill="#4A6FB8"/>
+      </g>
+      <g transform="rotate(11 76 46)">
+        <rect x="64" y="23" width="22" height="32" rx="3" fill="#FAF6EC" stroke="#182330" stroke-width="2.2"/>
+        <polygon points="75,32 78,37 83,39 78,41 75,46 72,41 67,39 72,37" fill="#D8924C"/>
+      </g>
+
+      <!-- Stylized Cel-Shaded Theater Discard Bin (with richer rim-light & cast shadow) -->
+      <ellipse cx="66" cy="105" rx="28" ry="6" fill="#04101A" opacity="0.55"/>
+      <path d="M 38 49 L 94 49 L 87 96 C 86 101, 82 104, 76 104 L 56 104 C 50 104, 46 101, 45 96 Z" fill="url(#sw_body)" stroke="#121C26" stroke-width="2.6" stroke-linejoin="round"/>
+      <!-- Crisp cel highlight & rim light -->
+      <path d="M 42 52 L 55 52 L 58 101 L 50 101 Z" fill="#9AC0D8" opacity="0.38"/>
+      <path d="M 88 52 L 92 52 L 85 98 L 81 98 Z" fill="#B5F2EA" opacity="0.28"/>
+      <!-- Fluted ribs -->
+      <line x1="54" y1="58" x2="56" y2="95" stroke="#182633" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="66" y1="58" x2="66" y2="95" stroke="#182633" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="78" y1="58" x2="76" y2="95" stroke="#182633" stroke-width="2.4" stroke-linecap="round"/>
+      <!-- Tilted Lid -->
+      <g transform="rotate(-7 66 46)">
+        <path d="M 33 44 L 99 44 L 95 52 L 37 52 Z" fill="url(#sw_lid)" stroke="#15202B" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M 57 44 L 59 37 L 73 37 L 75 44 Z" fill="#6D91AB" stroke="#15202B" stroke-width="2.2" stroke-linejoin="round"/>
+      </g>
+      <!-- Charming Crimson Ribbon & Bow -->
+      <path d="M 42 68 Q 66 74 90 68" fill="none" stroke="#C74B4B" stroke-width="4.5"/>
+      <path d="M 66 70 C 56 61, 46 64, 52 74 C 56 79, 63 75, 66 70 Z" fill="#E05C5C" stroke="#2B1216" stroke-width="1.8"/>
+      <path d="M 66 70 C 76 61, 86 64, 80 74 C 76 79, 69 75, 66 70 Z" fill="#C74B4B" stroke="#2B1216" stroke-width="1.8"/>
+      <circle cx="66" cy="70" r="4" fill="#F0D896" stroke="#2B1216" stroke-width="1.5"/>
+    </svg>
+      <div class="action-label"><span>换牌</span><b>5</b></div>
+    </div>
+    <div class="action-item">
+      <svg viewBox="0 0 116 116" width="102" height="102" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="un_aura" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#225568" stop-opacity="0.48"/>
+          <stop offset="100%" stop-color="#0A202D" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="un_gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF4D2"/>
+          <stop offset="55%" stop-color="#E6BF70"/>
+          <stop offset="100%" stop-color="#A87834"/>
+        </linearGradient>
+      </defs>
+      <circle cx="58" cy="58" r="48" fill="url(#un_aura)"/>
+      <circle cx="58" cy="58" r="45" fill="none" stroke="#9EE6DF" stroke-width="1.3" opacity="0.48"/>
+      <path d="M 20 34 A 46 46 0 0 1 92 24" fill="none" stroke="#F0D896" stroke-width="1.5" opacity="0.72"/>
+      <circle cx="96" cy="86" r="2.6" fill="#F0D896" opacity="0.85"/>
+      <!-- Returning Cel Card -->
+      <g transform="rotate(10 64 56)">
+        <rect x="46" y="34" width="32" height="46" rx="4.5" fill="#FAF6EC" stroke="#182430" stroke-width="2.4"/>
+        <rect x="50" y="38" width="24" height="38" rx="2.5" fill="#162B3D"/>
+        <polygon points="62,48 66,57 62,66 58,57" fill="#E6BF70"/>
+      </g>
+      <!-- Sweeping Golden Rewind Ribbon Arrow -->
+      <path d="M 74 78 C 52 88, 28 76, 26 54 C 25 40, 35 30, 48 28" fill="none" stroke="#15202B" stroke-width="8.5" stroke-linecap="round"/>
+      <path d="M 74 78 C 52 88, 28 76, 26 54 C 25 40, 35 30, 48 28" fill="none" stroke="url(#un_gold)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 38 20 L 54 27 L 42 39 Z" fill="url(#un_gold)" stroke="#15202B" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+      <div class="action-label"><span>撤回</span><b class="gold">1</b></div>
+    </div>
+    <div class="action-item">
+      <svg viewBox="0 0 144 144" width="132" height="132" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="fm_aura" cx="50%" cy="48%" r="50%">
+          <stop offset="0%" stop-color="#D94A54" stop-opacity="0.34"/>
+          <stop offset="60%" stop-color="#3E1824" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#0A1B26" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="fm_ring" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF2CC"/>
+          <stop offset="50%" stop-color="#E0B160"/>
+          <stop offset="100%" stop-color="#A66B30"/>
+        </linearGradient>
+        <linearGradient id="fm_ivory" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="68%" stop-color="#FAF2E4"/>
+          <stop offset="100%" stop-color="#E6D5BC"/>
+        </linearGradient>
+        <linearGradient id="fm_red" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#E65056"/>
+          <stop offset="100%" stop-color="#9E2430"/>
+        </linearGradient>
+      </defs>
+      <!-- Gilded Celestial Double Orbital Halo -->
+      <circle cx="72" cy="70" r="64" fill="url(#fm_aura)"/>
+      <circle cx="72" cy="70" r="59" fill="none" stroke="url(#fm_ring)" stroke-width="1.8" opacity="0.72"/>
+      <circle cx="72" cy="70" r="52" fill="none" stroke="#FF9EA6" stroke-width="1" stroke-dasharray="6 5" opacity="0.5"/>
+      <polygon points="122,28 124.5,33.5 130,36 124.5,38.5 122,44 119.5,38.5 114,36 119.5,33.5" fill="#FFF2CC"/>
+      <polygon points="22,102 24,106 28,108 24,110 22,114 20,110 16,108 20,106" fill="#FF9EA6"/>
+
+      <!-- Braided Crimson Cord & Dangling Golden Bell + Silk Tassel -->
+      <path d="M 104 72 C 118 82, 122 96, 114 112" fill="none" stroke="#B82B36" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 114 110 L 108 130 L 120 130 Z" fill="url(#fm_red)" stroke="#240D12" stroke-width="1.6"/>
+      <circle cx="114" cy="107" r="6.5" fill="url(#fm_ring)" stroke="#2B160C" stroke-width="1.8"/>
+      <line x1="110" y1="108" x2="118" y2="108" stroke="#4A2610" stroke-width="1.6"/>
+
+      <!-- Sculpted Kitsune Mask Base (slightly tilted for lively charm!) -->
+      <g transform="rotate(-6 70 68)">
+        <!-- Left & Right Pointed Ears -->
+        <path d="M 38 56 L 44 18 L 63 44 Z" fill="url(#fm_ivory)" stroke="#241016" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M 43 49 L 46 27 L 57 44 Z" fill="url(#fm_red)"/>
+        <path d="M 102 56 L 96 18 L 77 44 Z" fill="url(#fm_ivory)" stroke="#241016" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M 97 49 L 94 27 L 83 44 Z" fill="url(#fm_red)"/>
+
+        <!-- Main Porcelain Face Contour -->
+        <path d="M 33 58 C 31 86, 52 108, 70 116 C 88 108, 109 86, 107 58 C 102 42, 86 38, 70 38 C 54 38, 38 42, 33 58 Z" fill="url(#fm_ivory)" stroke="#241016" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Subtle Cel Shadow along Right Cheek -->
+        <path d="M 70 38 C 86 38, 102 42, 107 58 C 109 86, 88 108, 70 116 C 82 104, 96 84, 96 58 C 96 46, 84 40, 70 38 Z" fill="#D9C3A8" opacity="0.55"/>
+
+        <!-- Traditional Crimson Brush-Ink Markings -->
+        <path d="M 70 43 C 73 50, 73 56, 70 62 C 67 56, 67 50, 70 43 Z" fill="url(#fm_red)"/>
+        <path d="M 60 47 C 62 52, 62 56, 59 59" fill="none" stroke="#C9353E" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M 80 47 C 78 52, 78 56, 81 59" fill="none" stroke="#C9353E" stroke-width="2.6" stroke-linecap="round"/>
+
+        <!-- Slanted Expressive Fox Eyes with Crimson Eyeliner Wings & Gold Glint -->
+        <path d="M 41 64 C 48 61, 58 64, 63 72 C 55 75, 46 73, 41 64 Z" fill="#1C0E14"/>
+        <circle cx="51" cy="67" r="2.2" fill="#FFE094"/>
+        <path d="M 37 62 C 44 58, 56 60, 63 68" fill="none" stroke="#C9353E" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M 99 64 C 92 61, 82 64, 77 72 C 85 75, 94 73, 99 64 Z" fill="#1C0E14"/>
+        <circle cx="89" cy="67" r="2.2" fill="#FFE094"/>
+        <path d="M 103 62 C 96 58, 84 60, 77 68" fill="none" stroke="#C9353E" stroke-width="3.2" stroke-linecap="round"/>
+
+        <!-- Cheek Whisker Brushstrokes & Playful Curved Smile -->
+        <path d="M 39 80 Q 48 82 56 80 M 43 87 Q 50 88 57 86" fill="none" stroke="#C9353E" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M 101 80 Q 92 82 84 80 M 97 87 Q 90 88 83 86" fill="none" stroke="#C9353E" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M 55 96 Q 70 105 85 96" fill="none" stroke="#B52B36" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="70,84 74,88 70,92 66,88" fill="#241016"/>
+      </g>
+    </svg>
+      <div class="action-label"><span>愚者巧手</span><b class="gold">1/1</b></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

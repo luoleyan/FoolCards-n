@@ -1,0 +1,36 @@
+# Unreal Engine generated & local cache directories
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Packaged/
+Build/Windows/FileOpenOrder/
+*.target.cs.bak
+
+# IDE & Visual Studio
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.VC.db
+*.opendb
+*.user
+*.opensdf
+*.sdf
+*.pdb
+*.ilk
+*.exp
+
+# Blender backup files
+*.blend1
+*.blend2
+
+# Python & OS clutter
+__pycache__/
+*.pyc
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+Desktop.ini

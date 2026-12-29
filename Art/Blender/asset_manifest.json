@@ -1,0 +1,166 @@
+{
+  "blender_version": "5.3.1",
+  "unit_convention": "Metric Centimeters (scale_length=0.01, 1 BU = 1 UE cm)",
+  "axis_convention": "Z-Up, +X Forward (towards opponent), +Y Right (Left->Center->Right)",
+  "fbx_export_settings": {
+    "apply_unit_scale": true,
+    "apply_scale_options": "FBX_SCALE_ALL",
+    "global_scale": 1.0,
+    "axis_forward": "X",
+    "axis_up": "Z",
+    "mesh_smooth_type": "FACE",
+    "embed_textures": false
+  },
+  "assets": [
+    {
+      "asset_name": "SM_FoolCard",
+      "blend_rel": "Art/Blender/Source/SM_FoolCard.blend",
+      "fbx_rel": "Art/Blender/Exports/SM_FoolCard.fbx",
+      "ue_path": "/Game/Meshes/SM_FoolCard",
+      "vertices": 98,
+      "triangles": 192,
+      "uv_channels": 1,
+      "materials": [
+        "MI_CardFront",
+        "MI_CardBack",
+        "MI_CardEdgeGold"
+      ],
+      "dims_cm": [
+        14.6,
+        10.0,
+        0.28
+      ],
+      "bounds_min_cm": [
+        -7.3,
+        -5.0,
+        -0.14
+      ],
+      "bounds_max_cm": [
+        7.3,
+        5.0,
+        0.14
+      ],
+      "notes": "Rounded Tarot playing card (14.6x10.0x0.28 cm), planar edge-to-edge front/back UVs + beveled gilded rim."
+    },
+    {
+      "asset_name": "SM_FoolTabletop",
+      "blend_rel": "Art/Blender/Source/SM_FoolTabletop.blend",
+      "fbx_rel": "Art/Blender/Exports/SM_FoolTabletop.fbx",
+      "ue_path": "/Game/Meshes/SM_FoolTabletop",
+      "vertices": 744,
+      "triangles": 1412,
+      "uv_channels": 1,
+      "materials": [
+        "MI_TableWoodFrame",
+        "MI_TableVelvetFelt",
+        "MI_TableBrassTrim",
+        "MI_ArenaPlateInlay"
+      ],
+      "dims_cm": [
+        141.2,
+        241.2,
+        16.85
+      ],
+      "bounds_min_cm": [
+        -70.6,
+        -120.6,
+        -14.0
+      ],
+      "bounds_max_cm": [
+        70.6,
+        120.6,
+        2.85
+      ],
+      "notes": "2.5D Fate Theater tabletop (140x240x14 cm), playing felt at Z=0, brass lane dividers and 3 recessed lane inlays."
+    },
+    {
+      "asset_name": "SM_FoolDeckShoe",
+      "blend_rel": "Art/Blender/Source/SM_FoolDeckShoe.blend",
+      "fbx_rel": "Art/Blender/Exports/SM_FoolDeckShoe.fbx",
+      "ue_path": "/Game/Meshes/SM_FoolDeckShoe",
+      "vertices": 328,
+      "triangles": 628,
+      "uv_channels": 1,
+      "materials": [
+        "MI_ShoeWood",
+        "MI_ShoeBrass",
+        "MI_DeckStackSide"
+      ],
+      "dims_cm": [
+        17.5,
+        12.6,
+        5.975
+      ],
+      "bounds_min_cm": [
+        -8.75,
+        -6.3,
+        0.0
+      ],
+      "bounds_max_cm": [
+        8.75,
+        6.3,
+        5.975
+      ],
+      "notes": "Theater wooden & brass card deck shoe (17.5x12.5x6.0 cm) with gilded internal deck block, bottom at Z=0."
+    },
+    {
+      "asset_name": "SM_FoolDiscardTray",
+      "blend_rel": "Art/Blender/Source/SM_FoolDiscardTray.blend",
+      "fbx_rel": "Art/Blender/Exports/SM_FoolDiscardTray.fbx",
+      "ue_path": "/Game/Meshes/SM_FoolDiscardTray",
+      "vertices": 248,
+      "triangles": 476,
+      "uv_channels": 1,
+      "materials": [
+        "MI_DiscardSlate",
+        "MI_DiscardBrass"
+      ],
+      "dims_cm": [
+        18.0,
+        13.0,
+        2.4
+      ],
+      "bounds_min_cm": [
+        -9.0,
+        -6.5,
+        0.0
+      ],
+      "bounds_max_cm": [
+        9.0,
+        6.5,
+        2.4
+      ],
+      "notes": "Low-profile public discard pile tray (18.0x13.0x2.8 cm) with recessed slate floor and beveled brass walls."
+    },
+    {
+      "asset_name": "SM_ArenaPedestalPlaque",
+      "blend_rel": "Art/Blender/Source/SM_ArenaPedestalPlaque.blend",
+      "fbx_rel": "Art/Blender/Exports/SM_ArenaPedestalPlaque.fbx",
+      "ue_path": "/Game/Meshes/SM_ArenaPedestalPlaque",
+      "vertices": 176,
+      "triangles": 328,
+      "uv_channels": 1,
+      "materials": [
+        "MI_PlaqueSlate",
+        "MI_PlaqueInnerGlow",
+        "MI_PlaqueBrass"
+      ],
+      "dims_cm": [
+        36.0,
+        58.0,
+        1.375
+      ],
+      "bounds_min_cm": [
+        -18.0,
+        -29.0,
+        0.0
+      ],
+      "bounds_max_cm": [
+        18.0,
+        29.0,
+        1.375
+      ],
+      "notes": "Arena center stage pedestal plaque (36.0x58.0x1.6 cm) framing the 2 public cards with brass rim and subtle cyan glow."
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoolCards-n 游戏设计文档</title>
+  <style>
+    :root{color-scheme:light;--ink:#172329;--muted:#52666c;--line:#d7e1df;--paper:#f7faf8;--teal:#0d555b;--mint:#dff3ee;--gold:#bd9347;--warn:#fff1dc}
+    *{box-sizing:border-box}
+    body{margin:0;background:#eaf0ed;color:var(--ink);font:16px/1.68 "Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+    main{max-width:1120px;margin:32px auto;background:var(--paper);padding:54px 64px 72px;box-shadow:0 18px 60px #132b2b20}
+    h1,h2,h3{line-height:1.28;color:#103b40} h1{font-size:36px;margin:0 0 12px} h2{font-size:25px;margin-top:46px;border-bottom:2px solid var(--line);padding-bottom:10px} h3{font-size:19px;margin-top:28px}
+    p{margin:12px 0} a{color:#0b6870} table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px} th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top} th{background:var(--mint);color:#123d40}
+    .meta{color:var(--muted);margin:0 0 24px}.lead{font-size:19px;color:#26484a;max-width:900px}.callout{padding:16px 20px;background:var(--warn);border-left:4px solid var(--gold);margin:22px 0}.badge{display:inline-block;padding:4px 10px;border-radius:20px;background:var(--mint);color:#14575a;font-size:13px;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:white}.small{font-size:13px;color:var(--muted)}footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+    @media(max-width:760px){main{margin:0;padding:28px 20px 48px}h1{font-size:29px}.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto;white-space:normal}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="badge">0.1 评审稿 · 2026-12-22</span>
+    <h1>FoolCards-n 游戏设计文档</h1>
+    <p class="meta">Unreal Engine 5.9.0 与 Blender 5.3 为用户确认的本机安装版本。核心规则待产品冻结。</p>
+    <p class="lead">FoolCards-n 是一款单人对战 AI 的策略卡牌游戏。玩家从有限手牌中选择卡牌，分配到三个争夺场地，并结合公共牌与场地规则取得优势。</p>
+    <div class="callout"><strong>规则状态提示</strong> 当前源码默认 5 回合并以双方总分比较胜负。历史截图呈现 4 回合和场地胜数提示。以下建议基线在 G0 规则冻结通过前均为评审候选。</div>
+  </header>
+
+  <section>
+    <h2>1. 设计目标</h2>
+    <div class="grid">
+      <div class="card"><h3>清楚的策略选择</h3><p>每回合选择出牌、投入场地和资源使用。玩家可看懂行动带来的场地变化。</p></div>
+      <div class="card"><h3>可复核的计分</h3><p>牌点、牌型奖励和场地效果分开显示，每一分可追溯到规则与卡牌。</p></div>
+      <div class="card"><h3>可靠的重构基线</h3><p>使用统一规则模块、固定随机种子和自动化测试，减少旧原型的隐性歧义。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. 核心对局流程</h2>
+    <ol>
+      <li>创建新局并初始化牌库、双方状态、三个场地和随机种子。</li>
+      <li>建议双方各发 5 张初始手牌，每个场地准备 2 张公共牌和一个场地效果。</li>
+      <li>玩家每回合最多打出 2 张牌，为每张牌选择目标场地。</li>
+      <li>提交前可撤回本回合的牌。提交后锁定，AI 在合法行动范围内完成回合。</li>
+      <li>双方分场地计分，显示牌型、点数、特殊加成和领先状态。</li>
+      <li>若比赛未结束，补牌、揭晓下一个场地效果并开始下一回合。</li>
+      <li>终局计算胜负，显示全场和分场地结果。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>3. 规则基线与待确认</h2>
+    <table>
+      <thead><tr><th>规则</th><th>源码或截图观察</th><th>重构候选</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>牌组</td><td>52 张普通牌与两张王牌</td><td>54 张唯一牌实例由统一牌库发放</td><td>来源需确认</td></tr>
+        <tr><td>场地与公共牌</td><td>3 个场地，每处生成 2 张公共牌</td><td>数量保留，公共牌纳入同一牌库</td><td>牌库来源待确认</td></tr>
+        <tr><td>总回合</td><td>源码 5 回合，截图显示 1/4</td><td>建议先按 4 回合候选走查</td><td>P0 决策</td></tr>
+        <tr><td>出牌</td><td>基础每回合最多 2 张，可受额外效果影响</td><td>明确显示基础额度与额外额度</td><td>基础规则已观察</td></tr>
+        <tr><td>胜负</td><td>终局代码比较双方总分，截图有场地胜数提示</td><td>建议三场地赢下两场为胜，总分用于场地比较</td><td>P0 决策</td></tr>
+        <tr><td>AI</td><td>源码随机选牌并随机选场地</td><td>提供可复现的启发式策略</td><td>重构建议</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>4. 牌型与评分</h2>
+    <p>源码点数为 A=1、2 至 10 按牌面、J=11、Q=12、K=13。王牌的基础点数和替代规则需明确。源码牌型奖励表如下。</p>
+    <table>
+      <thead><tr><th>牌型</th><th>奖励分</th><th>牌型</th><th>奖励分</th></tr></thead>
+      <tbody>
+        <tr><td>完美同色序列</td><td>150</td><td>完美序列</td><td>135</td></tr>
+        <tr><td>同色序列</td><td>120</td><td>四骑士</td><td>80</td></tr>
+        <tr><td>同色</td><td>60</td><td>序列</td><td>60</td></tr>
+        <tr><td>满座</td><td>55</td><td>三贤者</td><td>30</td></tr>
+        <tr><td>双偶星</td><td>30</td><td>偶星</td><td>15</td></tr>
+      </tbody>
+    </table>
+    <p>原型在分场地计算时可能同时添加一般顺子/同色分和特殊牌型奖励，终局 AI 又有独立计分代码。重构建议采用单一评分函数，按冻结优先级计算牌点、一个最高牌型奖励和明确可叠加的效果分。</p>
+  </section>
+
+  <section>
+    <h2>5. 规则模块与表现边界</h2>
+    <ul>
+      <li>C++ 负责卡牌数据、牌型、分数、随机数、合法行动和状态转换。</li>
+      <li>UMG 负责菜单、HUD、牌型说明和比赛结果。</li>
+      <li>Blueprint 负责关卡装配、动画、镜头和表现事件，不维护第二套计分公式。</li>
+      <li>牌型和场地效果采用可验证的数据资源。数据组织形式在工程初始化时根据工作流确定。</li>
+      <li>Blender 5.3 制作通用卡牌、桌面、牌堆和场地装饰。卡面尽量由共用模型加材质/纹理表达。</li>
+      <li>规则测试不依赖关卡启动，动画和 UI 不能直接更改对局结果。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>6. 主要迁移风险</h2>
+    <table>
+      <thead><tr><th>问题</th><th>重构要求</th></tr></thead>
+      <tbody>
+        <tr><td>回合数与胜负规则相互冲突</td><td>G0 前冻结，不开始终局验收实现</td></tr>
+        <tr><td>A、J、Q、K 字符串转数字导致顺子比较不稳</td><td>使用稳定牌序和专门测试，定义 A 的边界</td></tr>
+        <tr><td>王牌替代可能修改卡牌本身</td><td>使用临时判定值，保留实体牌原始身份</td></tr>
+        <tr><td>公共牌绕过主牌库，效果文案和行为可能不同</td><td>统一牌库并为每条效果建立测试</td></tr>
+        <tr><td>实时分数和终局 AI 分数有独立计算路径</td><td>玩家与 AI 共用规则核心和明细输出</td></tr>
+        <tr><td>AI 随机决策不可稳定复盘</td><td>对局种子化并记录规则事件</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>7. G0 必须回答的问题</h2>
+    <ol>
+      <li>总回合采用 4 还是 5，回合间补牌规则如何处理牌库耗尽。</li>
+      <li>比赛按场地多数还是全场累计总分决胜。</li>
+      <li>牌型奖励是否取最高项，场地加分如何叠加。</li>
+      <li>牌型按最佳五张还是场地中的全部牌判定。</li>
+      <li>大小王的点数、替代限制、同牌型优先级如何规定。</li>
+      <li>公共牌是否从同一副牌库抽取，对手牌何时揭示。</li>
+      <li>换牌总量、回合时限、首发平台和输入设备是什么。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>8. UI 走查稿</h2>
+    <p>主界面原型保持三场地并列、顶部回合信息、对手状态、底部手牌和右下回合操作。牌桌中心优先呈现公共牌、双方投入和分项计分。图中回合数与所有分值均为走查样例。</p>
+    <p><a href="../ui/prototype/FoolCards-n-游戏主界面.svg">打开可编辑 SVG 原稿</a> · <a href="../ui/prototype/FoolCards-n-游戏主界面.png">打开 PNG 预览</a></p>
+  </section>
+
+  <section>
+    <h2>9. 证据索引</h2>
+    <ul>
+      <li><a href="../../FoolCards/assets/scripts/GameManager.ts#L79">GameManager.ts</a> 包含回合、换牌、计时、初始发牌、场地分数和终局处理。</li>
+      <li><a href="../../FoolCards/assets/scripts/SceneEffect.ts#L23">SceneEffect.ts</a> 包含场地效果枚举和公共牌逻辑。</li>
+      <li><a href="../../FoolCards/assets/scripts/SpecialHands.ts#L20">SpecialHands.ts</a> 包含牌型类型和奖励数据。</li>
+      <li><a href="../../FoolCards/assets/scripts/AIOpponent.ts#L151">AIOpponent.ts</a> 包含原型 AI 选择牌和场地的行为。</li>
+      <li>历史截图来自游戏方案目录，重点复核 2024-11-09 的 15:50 至 16:25 对局画面。</li>
+    </ul>
+    <p class="small">原型文件当前处于 main 分支且工作区无未提交改动，状态在 2026-12-22 检查。历史截图仅作视觉证据。</p>
+  </section>
+
+  <footer>FoolCards-n · 评审稿 · G0 规则冻结前禁止将候选规则视为最终实现契约。</footer>
+</main>
+</body>
+</html>
