@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 28" width="1200" height="28" role="presentation">
+  <defs>
+    <linearGradient id="divLineL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D8B168" stop-opacity="0"/>
+      <stop offset="62%" stop-color="#D8B168" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#F5DC9B" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="divLineR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F5DC9B" stop-opacity="0.98"/>
+      <stop offset="38%" stop-color="#D8B168" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#D8B168" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      .div-gem { transform-origin: 600px 14px; animation: gemTwinkle 3.8s ease-in-out infinite; }
+      @keyframes gemTwinkle {
+        0%, 100% { opacity: 0.72; transform: scale(0.92); }
+        50% { opacity: 1.0; transform: scale(1.08); }
+      }
+      @media (prefers-reduced-motion: reduce) { .div-gem { animation: none !important; } }
+    </style>
+  </defs>
+  <line x1="20" y1="14" x2="572" y2="14" stroke="url(#divLineL)" stroke-width="1.6"/>
+  <line x1="628" y1="14" x2="1180" y2="14" stroke="url(#divLineR)" stroke-width="1.6"/>
+  <polygon points="582,14 587,10 592,14 587,18" fill="#D8B168" fill-opacity="0.85"/>
+  <polygon points="608,14 613,10 618,14 613,18" fill="#D8B168" fill-opacity="0.85"/>
+  <polygon points="600,5 607,14 600,23 593,14" fill="#69F0DF" class="div-gem"/>
+</svg>
