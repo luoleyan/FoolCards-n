@@ -17,9 +17,10 @@ class UStaticMeshComponent;
 UENUM(BlueprintType)
 enum class EFoolStageVisualMode : uint8
 {
-	MainMenu    = 0,
-	Battle      = 1,
-	MatchResult = 2
+	MainMenu     = 0,
+	Battle       = 1,
+	MatchResult  = 2,
+	CardShowroom = 3
 };
 
 USTRUCT()
@@ -90,6 +91,24 @@ public:
 
 	/** Emits a pooled single-draw-call golden/cyan stardust sparkle burst above an arena (0, 1, 2) or all (-1). */
 	void TriggerArenaBurst(int32 ArenaIndex, bool bVictoryCelebration = false);
+
+	/** v1.1 55-Card Showroom: showcases a single grand 3D Blender SM_FoolCard on the right viewport with 180° flip & 360° drag/zoom inspect. */
+	UFUNCTION(BlueprintCallable, Category = "FoolCards|Stage")
+	void SetShowroomInspectCard(int32 CardId, bool bShowBackFace);
+
+	/** Interactive 360° drag turntable rotation & zoom for Showroom right viewport (zero rebuild, spring damped). */
+	void AddShowroomDragRotation(float DeltaSpinDeg, float DeltaTiltDeg);
+	void AddShowroomZoomDelta(float WheelDelta);
+	void ResetShowroomInspectPose();
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Stage")
+	int32 GetShowroomInspectCardId() const { return ShowroomCardId; }
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Stage")
+	bool IsShowroomShowingBack() const { return bShowroomBackFace; }
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Stage")
+	float GetShowroomZoomScale() const { return ShowroomTargetZoomScale; }
 
 	/** Immediately snaps any in-flight card flip/move animations to final pose (never blocks input). */
 	UFUNCTION(BlueprintCallable, Category = "FoolCards|Stage")
@@ -214,6 +233,14 @@ private:
 
 	TMap<int32, FVector> KnownCardWorldPositions;
 	EFoolStageVisualMode CurrentMode = EFoolStageVisualMode::MainMenu;
+	int32 ShowroomCardId = 53;
+	bool bShowroomBackFace = false;
+	float ShowroomOrbitSpin = 0.0f;
+	float ShowroomTargetOrbitSpin = 0.0f;
+	float ShowroomOrbitTilt = 0.0f;
+	float ShowroomTargetOrbitTilt = 0.0f;
+	float ShowroomZoomScale = 1.0f;
+	float ShowroomTargetZoomScale = 1.0f;
 	bool bReducedMotion = false;
 	float AmbientTime = 0.0f;
 	int64 LastSyncedSeed = MIN_int64;

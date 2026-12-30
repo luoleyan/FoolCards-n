@@ -9,8 +9,10 @@
 class AFoolCardsTabletopStage;
 class UFoolCardsAssetService;
 class UFoolCardsAudioSubsystem;
+class UFoolCardsCareerSubsystem;
 class UFoolCardsMatchSubsystem;
 class UFoolCardsSettingsSubsystem;
+struct FFoolMatchHistoryRecord;
 struct FSlateBrush;
 class SOverlay;
 class STextBlock;
@@ -22,7 +24,8 @@ enum class EFoolUIScreen : uint8
 {
 	MainMenu = 0,
 	Battle,
-	MatchResult
+	MatchResult,
+	CardShowroom
 };
 
 UENUM()
@@ -33,7 +36,8 @@ enum class EFoolUIModal : uint8
 	DeckTracker,
 	StageEnvironment,
 	BattleLog,
-	PauseAndSettings
+	PauseAndSettings,
+	CareerVault
 };
 
 UENUM()
@@ -42,7 +46,8 @@ enum class EFoolUIConfirmKind : uint8
 	None = 0,
 	EmptyPass,
 	RestartMatch,
-	ReturnToMainMenu
+	ReturnToMainMenu,
+	ResetCareer
 };
 
 /**
@@ -64,6 +69,11 @@ public:
 	virtual void NativeDestruct() override;
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
+	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual FReply NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual FReply NativeOnMouseButtonUp(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual FReply NativeOnMouseButtonDoubleClick(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual FReply NativeOnMouseWheel(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 
 	void BindTabletopStage(AFoolCardsTabletopStage* InStage);
 	void SkipAnimations();
@@ -78,22 +88,37 @@ public:
 	FString GetCurrentToastText() const { return ToastText; }
 	void OpenMainMenu();
 	void StartNewMatchFromUI(bool bUseCustomSeed = false, int64 CustomSeed = 0);
+	void OpenCardShowroom(int32 InitialCardId = 53);
+	void SelectShowroomCard(int32 CardId);
+	void ToggleShowroomFlip();
+	void StepShowroomCard(int32 Delta);
+	void OpenCareerVault(int32 TabIndex = 0);
+	void ReplayMatchFromHistory(const FFoolMatchHistoryRecord& Record);
 	void OpenModalForTesting(EFoolUIModal Modal) { HandleOpenModal(Modal); }
+	int32 GetShowroomSelectedCardId() const { return ShowroomSelectedCardId; }
+	bool IsShowroomFlipped() const { return bShowroomFlipped; }
 
 private:
 	UFoolCardsMatchSubsystem* GetMatchSub() const;
 	UFoolCardsAssetService* GetAssetSub() const;
 	UFoolCardsSettingsSubsystem* GetSettingsSub() const;
 	UFoolCardsAudioSubsystem* GetAudioSub() const;
+	UFoolCardsCareerSubsystem* GetCareerSub() const;
 	bool IsLive3DStageReady() const;
+	TArray<int32> GetFilteredShowroomCardIds() const;
 
 	const FSlateBrush* GetCardBrush(int32 CardId, FVector2D Size);
 	const FSlateBrush* GetArtBrush(const FString& RelativePath, FVector2D Size);
+	const FSlateBrush* GetRoundedBrush(const FLinearColor& FillColor, float Radius, const FLinearColor& OutlineColor = FLinearColor::Transparent, float OutlineWidth = 0.0f);
+	const FSlateBrush* GetWhiteRoundedBrush(float Radius);
+	TSharedRef<SWidget> MakeArtDecoDivider(float VerticalMargin = 6.0f);
+	TSharedRef<SWidget> WrapLuxuryModalFrame(TSharedRef<SWidget> InnerContent, float Radius = 12.0f);
 
 	// Screen builders
 	TSharedRef<SWidget> BuildMainMenuScreen();
 	TSharedRef<SWidget> BuildBattleScreen();
 	TSharedRef<SWidget> BuildMatchResultScreen();
+	TSharedRef<SWidget> BuildCardShowroomScreen();
 
 	// Modal & Dialog builders
 	TSharedRef<SWidget> BuildActiveModalOverlay();
@@ -102,6 +127,7 @@ private:
 	TSharedRef<SWidget> BuildStageEnvironmentModal();
 	TSharedRef<SWidget> BuildBattleLogModal();
 	TSharedRef<SWidget> BuildPauseAndSettingsModal();
+	TSharedRef<SWidget> BuildCareerVaultModal();
 	TSharedRef<SWidget> BuildConfirmDialogOverlay();
 
 	// Battle UI sub-components
@@ -113,9 +139,11 @@ private:
 		const FFoolScoreBreakdownUE& Score,
 		int32 DisplayedScoreValue,
 		bool bIsLeading,
+		bool bIsPlayerSide,
 		bool bShowPendingTag,
 		const FString& SidePrefix,
-		TSharedPtr<STextBlock>* OutScoreTextPtr = nullptr);
+		TSharedPtr<STextBlock>* OutScoreTextPtr = nullptr,
+		TSharedPtr<STextBlock>* OutDeltaTextPtr = nullptr);
 	TSharedRef<SWidget> BuildCardVisualTile(
 		int32 CardId,
 		FVector2D CardSize,
@@ -154,14 +182,22 @@ private:
 	TSharedPtr<SBorder> ActiveModalWrapper;
 	TSharedPtr<SBorder> MainMenuEmblemGlowBorder;
 	TSharedPtr<SBorder> ToastStripBorder;
+	TSharedPtr<SBorder> TurnBannerBorder;
+	TSharedPtr<STextBlock> TurnBannerText;
+	TSharedPtr<SBorder> EndTurnPulseBorder;
 	TSharedPtr<STextBlock> TimerBannerText;
 	TSharedPtr<SBorder> TimerBannerBorder;
 	TSharedPtr<STextBlock> PlayerScoreTextBlocks[3];
 	TSharedPtr<STextBlock> AIScoreTextBlocks[3];
+	TSharedPtr<STextBlock> PlayerDeltaTextBlocks[3];
+	TSharedPtr<STextBlock> AIDeltaTextBlocks[3];
+	TSharedPtr<SBorder> ArenaPulseBorders[3];
 	TSharedPtr<SWidget> ArenaColumnWidgets[3];
 	TArray<TSharedPtr<SButton>> HandCardButtons;
 	TArray<TSharedPtr<SBorder>> HandCardWrappers;
 	TArray<float> HandCardHoverAnim;
+	TArray<float> HandCardBaseAngleDeg;
+	TArray<float> HandCardBaseArcY;
 	TArray<bool> HandCardSelectedFlags;
 
 	TWeakObjectPtr<AFoolCardsTabletopStage> TabletopStage;
@@ -177,12 +213,32 @@ private:
 	int32 LastDisplayedTimerSecond = -1;
 	FString CustomSeedText;
 
-	// Non-blocking UI micro-motion & score roll-up state (zero RebuildUI per frame, never alters rules)
+	// v1.1 Showroom & Career Archive state
+	int32 MatchSessionCounter = 0;
+	TArray<FString> LastMatchNewUnlocks;
+	int32 ShowroomFilterIndex = 0;
+	int32 ShowroomSelectedCardId = 53;
+	bool bShowroomFlipped = false;
+	bool bDraggingShowroomCard = false;
+	FVector2D LastShowroomDragPos = FVector2D::ZeroVector;
+	int32 CareerTabIndex = 0;
+	int64 LastCopiedSeed = MIN_int64;
+
+	// Non-blocking UI micro-motion, turn banner & score delta pop state (zero RebuildUI per frame, never alters rules)
 	float UiAmbientTime = 0.0f;
 	float ScreenEntranceAlpha = 1.0f;
 	float ModalEntranceAlpha = 1.0f;
+	FString TurnBannerHeadline;
+	float TurnBannerTimer = 0.0f;
+	int32 LastSeenTurnNumber = -1;
+	bool bShouldPulseEndTurn = false;
+	bool ArenaTargetLegalFlags[3] = { false, false, false };
 	float PlayerScorePopAnim[3] = { 0.f, 0.f, 0.f };
 	float AIScorePopAnim[3] = { 0.f, 0.f, 0.f };
+	float PlayerDeltaTimer[3] = { 0.f, 0.f, 0.f };
+	float AIDeltaTimer[3] = { 0.f, 0.f, 0.f };
+	int32 PlayerDeltaAmount[3] = { 0, 0, 0 };
+	int32 AIDeltaAmount[3] = { 0, 0, 0 };
 	float DisplayedPlayerScoreFloat[3] = { 0.f, 0.f, 0.f };
 	float TargetPlayerScoreFloat[3]    = { 0.f, 0.f, 0.f };
 	float DisplayedAIScoreFloat[3]     = { 0.f, 0.f, 0.f };

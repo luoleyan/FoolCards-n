@@ -21,7 +21,7 @@
 </div>
 
 > [!NOTE]
-> **FoolCards-n（愚者牌 · N Edition）** 是基于 **Unreal Engine 5.9（纯 C++20 规则核心 + Slate/UMG）** 与 **Blender 5.3** 实景资产管线打造的单人离线 2.5D 策略卡牌游戏。当前 **`v1.0.0-rc1`** 已通过全部 `G0–G6` 质量门禁、`9 / 9` UE 自动化测试套件、`1,800` 局蒙特卡洛平衡压测与双分辨率 `600+ FPS` 独立包性能验收。
+> **FoolCards-n（愚者牌 · N Edition）** 是基于 **Unreal Engine 5.9（纯 C++20 规则核心 + Slate/UMG）** 与 **Blender 5.3** 实景资产管线打造的单人离线 2.5D 策略卡牌游戏。当前 **`v1.1.0-rc1`** 在严格冻结 `G0 v1.0` 经典对战规则的前提下，新增 **55 张卡牌 3D 交互陈列室** 与 **本地生涯档案 / 10 牌型图鉴 / 20 局同种子一键复盘库**，已通过全部 `G0–G6` 质量门禁、`11 / 11` UE 自动化测试套件、`1,800` 局蒙特卡洛平衡压测与双分辨率 `640–711 FPS` 独立包性能验收。
 
 <p align="center"><img src="docs/assets/divider-fate-gold.svg" alt="" width="100%" /></p>
 
@@ -48,6 +48,16 @@
     <td width="50%" align="center">
       <img src="docs/assets/screenshots/showcase_match_result.jpg" alt="三场地双王替代表注与逐项可复核结算" width="100%" /><br/>
       <sub><strong>可复核对局结算页</strong> — 同屏核对双方明牌投入、牌型/点数/特殊加成与大小王替代注记（如 <code>[小王 → 权杖9]</code>）</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/06_card_showroom.jpg" alt="v1.1 全套 55 张原创塔罗 3D 交互陈列室" width="100%" /><br/>
+      <sub><strong>v1.1 全套 55 张 3D 塔罗陈列室 <code>[C]</code></strong> — 左侧 6 组花色筛选与生涯投入统计，右侧实景 3D 塔罗卡支持鼠标微倾光照与 <code>[F]</code> 180° 翻转卡背</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/07_career_vault.jpg" alt="v1.1 愚者生涯档案与 20 局同种子一键复盘库" width="100%" /><br/>
+      <sub><strong>v1.1 愚者生涯档案与复盘库 <code>[V]</code></strong> — 本地持久化胜率、三档 AI 战绩、8 项命运成就、10 大牌型点亮图鉴与 20 局同种子一键复盘</sub>
     </td>
   </tr>
 </table>
@@ -102,25 +112,25 @@
 
 | 牌型（中文名） | 构成说明 | 牌型加分 |
 | --- | --- | ---: |
-| **神圣同色序列**（Perfect Same-Suit Straight） | 固定 5 张同花色 `10-J-Q-K-A`（不受缩减效果影响） | `+150` |
-| **神圣序列**（Perfect Straight） | 固定 5 张任意花色 `10-J-Q-K-A` | `+105` |
-| **同色序列**（Same-Suit Straight） | 5 张同花色连续（`EFF_STRAIGHT_4` 下为 4 张） | `+95` |
-| **四重星**（Four of a Kind） | 4 张同点数 | `+80` |
-| **同色星阵**（Flush） | 5 张同花色（`EFF_FLUSH_4` 下为 4 张） | `+65` |
-| **满座**（Full House） | 三条 + 一对 | `+55` |
-| **序列星**（Straight） | 5 张连续点数（`EFF_STRAIGHT_4` 下为 4 张） | `+45` |
-| **三重星**（Three of a Kind） | 3 张同点数 | `+35` |
-| **双偶星**（Two Pair） | 两组不同对子 | `+30` |
-| **偶星**（One Pair） | 一组同点数对子 | `+15` |
+| **完美同色序列**（Perfect Same-Suit Straight） | 固定 5 张同花色 `10-J-Q-K-A`（不受缩减效果影响） | `+150` |
+| **完美序列**（Perfect Straight） | 固定 5 张任意花色 `10-J-Q-K-A`（不受缩减效果影响） | `+135` |
+| **同色序列**（Same-Suit Straight） | 5 张同花色连续（`EFF_STRAIGHT_4` 下为 4 张，含 `J-Q-K-A`） | `+120` |
+| **四骑士**（Four of a Kind） | 4 张同点数（短牌型 4 张起判） | `+80` |
+| **同色**（Flush） | 5 张同花色（`EFF_FLUSH_4` 下为 4 张） | `+60` |
+| **序列**（Straight） | 5 张连续点数（`EFF_STRAIGHT_4` 下为 4 张，禁跨 A 回绕） | `+60` |
+| **满座**（Full House） | 三贤者 + 偶星（`3+2`，固定 5 张） | `+55` |
+| **三贤者**（Three of a Kind） | 3 张同点数（短牌型 3 张起判） | `+30` |
+| **双偶星**（Two Pair） | 两组不同点数对子（短牌型 4 张起判） | `+30` |
+| **偶星**（One Pair） | 一组同点数对子（短牌型 2 张起判） | `+15` |
 
 | 效果 ID | 名称 | 效果摘要（第 1/2/3 回合开始依次揭晓左/中/右场） |
 | --- | --- | --- |
-| `EFF_STRAIGHT_4` | 简捷星轨 | 序列星与同色序列仅需 4 张组成（不影响神圣序列） |
-| `EFF_FLUSH_4` | 聚色星阵 | 同色星阵仅需 4 张组成（不影响同色序列） |
+| `EFF_STRAIGHT_4` | 简短星轨 | 序列与同色序列仅需 4 张组成（不含完美序列） |
+| `EFF_FLUSH_4` | 聚色星阵 | 同色仅需 4 张组成（不影响同色序列） |
 | `EFF_COURT_BONUS` | 宫廷加冕 | 本场我方/公共池内每张实体 `J / Q / K` 额外 `+15` 分 |
 | `EFF_SUIT_SWORDS` | 宝剑共鸣 | 本场内每张实体宝剑（`◆`）牌额外 `+15` 分 |
 | `EFF_SUIT_CUPS` | 奖杯共鸣 | 本场内每张实体奖杯（`♥`）牌额外 `+15` 分 |
-| `EFF_PAIR_FAMILY_BONUS` | 贤者礼赞 | 本场最高牌型为偶星 / 双偶星 / 三重星时额外 `+20` 分 |
+| `EFF_PAIR_FAMILY_BONUS` | 贤者礼赞 | 本场最高牌型为偶星 / 双偶星 / 三贤者时额外 `+20` 分 |
 | `EFF_EXTRA_PLAY` | 疾速落子 | 揭晓后首次向本场投牌，当回合出牌上限 `+1`（全对局限 1 次，撤回可收回） |
 | `EFF_EXTRA_SWAP` | 命运再铸 | 本场揭晓时双方各获 `+2` 次换牌次数（上限 7 次） |
 
@@ -133,13 +143,14 @@
 
 | 界面 | 按键 | 操作说明 |
 | --- | --- | --- |
-| 主菜单 | `Enter` / `H` / `Esc` | 开始单人对局 / 打开牌型与规则图鉴 / 系统设置 |
+| 主菜单 | `Enter` / `C` / `V` / `H` | 开始单人对局 / 打开 55 张 3D 卡牌陈列室 / 打开生涯档案与复盘库 / 牌型规则图鉴 |
+| 陈列室 | `←` / `→` / `F` / `Esc` | 切换上下张卡牌 / 180° 3D 翻转卡背与正面 / 返回主菜单 |
 | 对局中 | `1` – `7` | 选定或取消选定对应序号手牌（同步触发三场地只读预演） |
 | 对局中 | `Q` / `W` / `E` | 将已选手牌暂存投入 **左场（星月庭）/ 中场（潮汐庭）/ 右场（赤曜庭）** |
 | 对局中 | `Z` / `R` | 撤回最近暂存卡牌 / 换掉当前选中手牌（不可撤回） |
 | 对局中 | `Space` | 提交本回合出牌并同步摊牌结算（空过时弹出二次确认） |
 | 对局中 | `D` / `H` / `Esc` | 开关 54 卡隐私安全牌组追踪器 / 牌型图鉴 / 暂停与系统设置 |
-| 结算页 | `Enter` / `Esc` | 再来一局 / 返回主菜单 |
+| 结算页 | `Enter` / `V` / `Esc` | 再来一局 / 打开生涯战绩与复盘库 / 返回主菜单 |
 
 </details>
 
@@ -281,17 +292,17 @@ FoolCards-n/
 - **Blender**（仅修改 3D 模型或重渲图标时需要）: `5.3.x`
 
 <details open>
-<summary><strong>🛠️ Windows PowerShell 编译、9 套件自动化回归与独立打包命令</strong></summary>
+<summary><strong>🛠️ Windows PowerShell 编译、11 套件自动化回归与独立打包命令</strong></summary>
 
 ```powershell
 # 1. 编译编辑器与游戏模块
 & "<UE_5.9_ROOT>\Engine\Build\BatchFiles\Build.bat" FoolCardsNEditor Win64 Development `
   -Project="$PWD\FoolCardsN.uproject" -WaitMutex -FromMsBuild
 
-# 2. 运行全部 9 套 UE 5.9 自动化回归测试（规则边界 + 垂直切片 + 资产/音效去重 + 三档 AI & 8 效果）
+# 2. 运行全部 11 套 UE 5.9 自动化回归测试（规则边界 + 垂直切片 + 资产/音效去重 + 三档 AI & 8 效果 + v1.1 生涯与陈列室）
 & "<UE_5.9_ROOT>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\FoolCardsN.uproject" `
   -NullRHI -NoSound -Unattended -NoSplash `
-  -ExecCmds="Automation RunTests FoolCardsN.Rules.G2.FullBoundarySuite+FoolCardsN.VerticalSlice.M3+FoolCardsN.M4+FoolCardsN.M5; Quit"
+  -ExecCmds="Automation RunTests FoolCardsN.Rules.G2.FullBoundarySuite+FoolCardsN.VerticalSlice.M3+FoolCardsN.M4+FoolCardsN.M5+FoolCardsN.V11; Quit"
 
 # 3. 打包 Windows 独立可执行版本（Cook + IoStore Pak + Archive 至 Packaged/Windows/）
 & "<UE_5.9_ROOT>\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun `
@@ -316,6 +327,7 @@ FoolCards-n/
 | [docs/06-UI走查说明.md](docs/06-UI走查说明.md) | 视觉规范、配色 Token、版本记录与静态占位隔离说明 |
 | [docs/07-M5内容与平衡压测报告.md](docs/07-M5内容与平衡压测报告.md) | 三档 AI 与 8 条场地效果 1,800 局蒙特卡洛压测分析报告 |
 | [docs/08-M6候选版本发布说明.md](docs/08-M6候选版本发布说明.md) | `1.0.0-rc1` 构建清单、SHA-256、双分辨率帧率与 5 局内存实测 |
+| [docs/09-v1.1收藏与生涯迭代说明.md](docs/09-v1.1收藏与生涯迭代说明.md) | `1.1.0-rc1` 55 张 3D 陈列室、生涯/图鉴/20 局种子复盘库与实测数据 |
 | [AGENTS.md](AGENTS.md) | 工程协作入口、技术约束与验证规范 |
 
 ---

@@ -45,22 +45,24 @@ AFoolCardsTabletopStage::AFoolCardsTabletopStage()
 	StageCamera->SetRelativeRotation(FRotator(-43.0f, 0.0f, 0.0f));
 	StageCamera->SetFieldOfView(45.0f);
 	StageCamera->bConstrainAspectRatio = false;
-	// Lock calibrated UE 5.9 EV100 Fate Theater exposure (prevents auto-exposure washing dark velvet into pale grey!)
-	// Note: Under UE 5.9 ExtendDefaultLuminanceRange, Min/MaxBrightness are EV100 stops; ~3.0 gives rich ink blacks & crisp cards.
+	// Lock calibrated UE 5.9 EV100 Fate Theater exposure (EV100=3.22 deepens dark velvet for richer gold/card jewelry contrast!)
 	StageCamera->PostProcessSettings.bOverride_AutoExposureMinBrightness = true;
-	StageCamera->PostProcessSettings.AutoExposureMinBrightness = 3.0f;
+	StageCamera->PostProcessSettings.AutoExposureMinBrightness = 3.22f;
 	StageCamera->PostProcessSettings.bOverride_AutoExposureMaxBrightness = true;
-	StageCamera->PostProcessSettings.AutoExposureMaxBrightness = 3.0f;
+	StageCamera->PostProcessSettings.AutoExposureMaxBrightness = 3.22f;
 	StageCamera->PostProcessSettings.bOverride_AutoExposureBias = true;
 	StageCamera->PostProcessSettings.AutoExposureBias = 0.0f;
 	StageCamera->PostProcessSettings.bOverride_ColorContrast = true;
-	StageCamera->PostProcessSettings.ColorContrast = FVector4(1.08f, 1.08f, 1.08f, 1.0f);
+	StageCamera->PostProcessSettings.ColorContrast = FVector4(1.12f, 1.12f, 1.12f, 1.0f);
 	StageCamera->PostProcessSettings.bOverride_ColorSaturation = true;
-	StageCamera->PostProcessSettings.ColorSaturation = FVector4(1.12f, 1.12f, 1.12f, 1.0f);
+	StageCamera->PostProcessSettings.ColorSaturation = FVector4(1.14f, 1.14f, 1.14f, 1.0f);
 	StageCamera->PostProcessSettings.bOverride_BloomIntensity = true;
-	StageCamera->PostProcessSettings.BloomIntensity = 0.16f;
+	StageCamera->PostProcessSettings.BloomIntensity = 0.22f;
 	StageCamera->PostProcessSettings.bOverride_VignetteIntensity = true;
-	StageCamera->PostProcessSettings.VignetteIntensity = 0.50f;
+	StageCamera->PostProcessSettings.VignetteIntensity = 0.58f;
+	// Disable camera motion blur so gently swaying/flipping 3D Tarot artwork stays razor-sharp at 600+ FPS!
+	StageCamera->PostProcessSettings.bOverride_MotionBlurAmount = true;
+	StageCamera->PostProcessSettings.MotionBlurAmount = 0.0f;
 
 	// Theater Moonlight Directional Key (balanced for EV100=3.0 crisp Tarot artwork & deep velvet contrast)
 	KeyMoonLight = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("KeyMoonLight"));
@@ -220,8 +222,8 @@ void AFoolCardsTabletopStage::LoadStageAssets()
 		if (UMaterialInterface* BaseGlowMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Materials/M_ArenaPlate.M_ArenaPlate")))
 		{
 			StardustGoldMID = UMaterialInstanceDynamic::Create(BaseGlowMat, this);
-			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(0.96f, 0.85f, 0.56f, 1.0f));
-			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 2.4f);
+			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(1.0f, 0.80f, 0.34f, 1.0f));
+			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 5.5f);
 			StardustISM->SetMaterial(0, StardustGoldMID);
 		}
 	}
@@ -276,17 +278,48 @@ void AFoolCardsTabletopStage::SetStageMode(EFoolStageVisualMode NewMode)
 		BuildMainMenuHeroCards();
 		if (StardustGoldMID)
 		{
-			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(0.96f, 0.86f, 0.56f, 1.0f));
-			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 2.3f);
+			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(1.0f, 0.80f, 0.34f, 1.0f));
+			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 5.5f);
 		}
+	}
+	else if (NewMode == EFoolStageVisualMode::CardShowroom)
+	{
+		// Museum spotlight camera framing the grand interactive 3D SM_FoolCard cleanly in the right 44% viewport
+		BaseCamLocation = FVector(-154.0f, 0.0f, 112.0f);
+		BaseCamRotation = FRotator(-33.0f, 0.0f, 0.0f);
+		InteractiveFocusArena = -1;
+		bInteractiveHasSelectedCard = false;
+		if (StardustGoldMID)
+		{
+			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(1.0f, 0.82f, 0.38f, 1.0f));
+			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 5.8f);
+		}
+		// Reset arena plaques to muted ceremonial gold glow
+		for (int32 i = 0; i < ArenaPlaqueGlowMIDs.Num() && i < 3; ++i)
+		{
+			BasePlaqueGlowColors[i] = FLinearColor(0.55f, 0.48f, 0.28f, 1.0f);
+			BasePlaqueGlowStrength[i] = 0.14f;
+			if (UMaterialInstanceDynamic* MID = ArenaPlaqueGlowMIDs[i])
+			{
+				MID->SetVectorParameterValue(TEXT("GlowColor"), BasePlaqueGlowColors[i]);
+				MID->SetScalarParameterValue(TEXT("GlowIntensity"), BasePlaqueGlowStrength[i]);
+			}
+		}
+		SetShowroomInspectCard(ShowroomCardId, bShowroomBackFace);
 	}
 	else if (NewMode == EFoolStageVisualMode::MatchResult)
 	{
-		// Slightly elevated ceremonial overview camera on MatchResult
+		// Slightly elevated ceremonial overview camera on MatchResult; clear any lingering in-flight battle cards cleanly
 		BaseCamLocation = FVector(-166.0f, 0.0f, 160.0f);
 		BaseCamRotation = FRotator(-44.0f, 0.0f, 0.0f);
 		InteractiveFocusArena = -1;
 		bInteractiveHasSelectedCard = false;
+		HideUnusedSlotsFrom(0);
+		if (StardustGoldMID)
+		{
+			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(1.0f, 0.80f, 0.34f, 1.0f));
+			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 5.5f);
+		}
 		if (PrevMode != EFoolStageVisualMode::MatchResult)
 		{
 			TriggerArenaBurst(-1, true);
@@ -299,8 +332,8 @@ void AFoolCardsTabletopStage::SetStageMode(EFoolStageVisualMode NewMode)
 		BaseCamRotation = FRotator(-43.0f, 0.0f, 0.0f);
 		if (StardustGoldMID)
 		{
-			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(0.45f, 0.94f, 0.88f, 1.0f));
-			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 1.9f);
+			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(0.38f, 0.94f, 0.88f, 1.0f));
+			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 4.6f);
 		}
 	}
 
@@ -308,6 +341,111 @@ void AFoolCardsTabletopStage::SetStageMode(EFoolStageVisualMode NewMode)
 	{
 		StageCamera->SetRelativeLocation(BaseCamLocation);
 		StageCamera->SetRelativeRotation(BaseCamRotation);
+	}
+}
+
+void AFoolCardsTabletopStage::SetShowroomInspectCard(int32 CardId, bool bShowBackFace)
+{
+	const bool bSameCard = (ShowroomCardId == CardId && CurrentMode == EFoolStageVisualMode::CardShowroom && CardPool.Num() > 0 && CardPool[0].bActive);
+	const bool bFlipChanged = (bShowroomBackFace != bShowBackFace);
+	ShowroomCardId = FMath::Clamp(CardId, -1, 53);
+	bShowroomBackFace = bShowBackFace;
+
+	// Reset manual orbit drag smoothly on card change or explicit flip so flip lands cleanly square
+	ShowroomTargetOrbitSpin = 0.0f;
+	ShowroomTargetOrbitTilt = 0.0f;
+	if (!bSameCard)
+	{
+		ShowroomOrbitSpin = 0.0f;
+		ShowroomOrbitTilt = 0.0f;
+		ShowroomTargetZoomScale = 1.0f;
+		ShowroomZoomScale = 1.0f;
+	}
+
+	if (CurrentMode != EFoolStageVisualMode::CardShowroom)
+	{
+		return;
+	}
+
+	const FVector TargetPos(-46.0f, 29.5f, 44.0f);
+	const FRotator TargetRot(56.0f, 0.0f, bShowroomBackFace ? 180.0f : 0.0f);
+	const FVector TargetScale = FVector(1.72f * ShowroomZoomScale);
+
+	FVector FromPos = TargetPos + FVector(0.0f, 0.0f, -9.0f);
+	FRotator FromRot = TargetRot + FRotator(0.0f, -14.0f, 0.0f);
+	if (bSameCard && bFlipChanged && CardPool.Num() > 0 && CardPool[0].MeshComp)
+	{
+		// Smooth in-place 180-deg flip around the card's vertical spine without Euler wrap jump!
+		FromPos = TargetPos;
+		FromRot = FRotator(56.0f, 0.0f, bShowroomBackFace ? 0.0f : 180.0f);
+	}
+
+	ConfigureCardSlot(
+		0,
+		ShowroomCardId,
+		FromPos,
+		FromRot,
+		TargetPos,
+		TargetRot,
+		TargetScale,
+		/*bAnimateFlight=*/true,
+		/*bGlow=*/true,
+		FLinearColor(0.96f, 0.85f, 0.56f, 1.0f),
+		/*bIdleSway=*/true,
+		0.0f,
+		/*bHideOnSettle=*/false);
+
+	if (CardPool.Num() > 0)
+	{
+		CardPool[0].ArcHeight = (bSameCard && bFlipChanged) ? 2.5f : (bReducedMotion ? 1.0f : 6.0f);
+		CardPool[0].Duration = bReducedMotion ? 0.05f : 0.42f;
+	}
+	HideUnusedSlotsFrom(1);
+
+	if (!bReducedMotion)
+	{
+		TriggerArenaBurst(2, false);
+	}
+}
+
+void AFoolCardsTabletopStage::AddShowroomDragRotation(float DeltaSpinDeg, float DeltaTiltDeg)
+{
+	if (CurrentMode != EFoolStageVisualMode::CardShowroom)
+	{
+		return;
+	}
+	ShowroomTargetOrbitSpin = FMath::Fmod(ShowroomTargetOrbitSpin + DeltaSpinDeg, 360.0f);
+	ShowroomTargetOrbitTilt = FMath::Clamp(ShowroomTargetOrbitTilt + DeltaTiltDeg, -26.0f, 26.0f);
+	if (bReducedMotion)
+	{
+		ShowroomOrbitSpin = ShowroomTargetOrbitSpin;
+		ShowroomOrbitTilt = ShowroomTargetOrbitTilt;
+	}
+}
+
+void AFoolCardsTabletopStage::AddShowroomZoomDelta(float WheelDelta)
+{
+	if (CurrentMode != EFoolStageVisualMode::CardShowroom)
+	{
+		return;
+	}
+	ShowroomTargetZoomScale = FMath::Clamp(ShowroomTargetZoomScale + WheelDelta * 0.12f, 0.78f, 1.32f);
+	if (bReducedMotion)
+	{
+		ShowroomZoomScale = ShowroomTargetZoomScale;
+	}
+}
+
+void AFoolCardsTabletopStage::ResetShowroomInspectPose()
+{
+	ShowroomTargetOrbitSpin = 0.0f;
+	ShowroomTargetOrbitTilt = 0.0f;
+	ShowroomTargetZoomScale = 1.0f;
+	if (bReducedMotion)
+	{
+		ShowroomOrbitSpin = 0.0f;
+		ShowroomOrbitTilt = 0.0f;
+		ShowroomZoomScale = 1.0f;
 	}
 }
 
@@ -562,12 +700,13 @@ void AFoolCardsTabletopStage::InitStardustPool()
 		{
 			const float Frac = static_cast<float>(i) / static_cast<float>(kAmbientMoteCount);
 			const float Angle = static_cast<float>(i) * 2.3999632f; // Golden angle
-			const float RadiusX = 16.0f + 58.0f * FMath::Sqrt(Frac);
-			const float RadiusY = 24.0f + 92.0f * FMath::Sqrt(Frac);
-			M.BasePos = FVector(FMath::Cos(Angle) * RadiusX, FMath::Sin(Angle) * RadiusY, 10.0f + FMath::Fmod(i * 11.7f, 44.0f));
+			const float RadiusX = 14.0f + 40.0f * FMath::Sqrt(Frac);
+			const float RadiusY = 24.0f + 86.0f * FMath::Sqrt(Frac);
+			// Keep ambient motes well behind camera plane (X >= -26) so no particle ever drifts close to the lens
+			M.BasePos = FVector(FMath::Max(-26.0f, FMath::Cos(Angle) * RadiusX), FMath::Sin(Angle) * RadiusY, 10.0f + FMath::Fmod(i * 11.7f, 40.0f));
 			M.Phase = static_cast<float>(i) * 0.73f;
 			M.Speed = 0.45f + FMath::Fmod(i * 0.19f, 0.55f);
-			M.Scale = 0.0075f + FMath::Fmod(i * 0.0029f, 0.0065f);
+			M.Scale = 0.0060f + FMath::Fmod(i * 0.0022f, 0.0048f);
 			M.Lifetime = 0.0f;
 			M.bActive = true;
 			CachedStardustTransforms[i] = FTransform(
@@ -604,14 +743,15 @@ void AFoolCardsTabletopStage::TriggerArenaBurst(int32 ArenaIndex, bool bVictoryC
 		const int32 TargetLane = (ArenaIndex >= 0 && ArenaIndex < 3) ? ArenaIndex : (k % 3);
 		const float LaneY = kArenaLaneY[TargetLane];
 		const float Theta = (2.0f * PI * static_cast<float>(k)) / static_cast<float>(BurstCount) + AmbientTime * 0.7f;
-		const float RadialSpeed = bVictoryCelebration ? (28.0f + (k % 5) * 7.0f) : (18.0f + (k % 4) * 5.5f);
+		const float RadialSpeed = bVictoryCelebration ? (20.0f + (k % 5) * 4.5f) : (14.0f + (k % 4) * 4.0f);
 
 		FStardustMote& M = StardustMotes[SlotIdx];
-		M.BasePos = FVector(-6.0f + FMath::Cos(Theta) * 8.0f, LaneY + FMath::Sin(Theta) * 10.0f, 5.0f);
-		M.Velocity = FVector(FMath::Cos(Theta) * RadialSpeed, FMath::Sin(Theta) * RadialSpeed, bVictoryCelebration ? 58.0f : 38.0f);
-		M.Scale = bVictoryCelebration ? 0.017f : 0.013f;
+		// Keep bursts over the tabletop far from the camera lens (no near-plane out-of-focus squares!)
+		M.BasePos = FVector(4.0f + FMath::Cos(Theta) * 6.0f, LaneY + FMath::Sin(Theta) * 8.0f, 5.0f);
+		M.Velocity = FVector(FMath::Cos(Theta) * RadialSpeed * 0.65f, FMath::Sin(Theta) * RadialSpeed, bVictoryCelebration ? 34.0f : 26.0f);
+		M.Scale = bVictoryCelebration ? 0.0085f : 0.0072f;
 		M.Age = 0.0f;
-		M.Lifetime = bVictoryCelebration ? 1.05f : 0.62f;
+		M.Lifetime = bVictoryCelebration ? 0.90f : 0.58f;
 		M.Phase = Theta;
 		M.bActive = true;
 	}
@@ -634,11 +774,12 @@ void AFoolCardsTabletopStage::UpdateStardustAndAtmosphere(float DeltaTime)
 			SmoothedNormCursor.Y = FMath::FInterpTo(SmoothedNormCursor.Y, TargetNormCursor.Y, DeltaTime, 4.2f);
 
 			const bool bIsMenu = (CurrentMode == EFoolStageVisualMode::MainMenu);
-			const float BreathZ = FMath::Sin(AmbientTime * 0.75f) * (bIsMenu ? 0.9f : 0.35f);
-			const float ParallaxY = SmoothedNormCursor.X * (bIsMenu ? 4.8f : 1.35f);
-			const float ParallaxZ = -SmoothedNormCursor.Y * (bIsMenu ? 2.4f : 0.70f);
-			const float ParallaxYaw = SmoothedNormCursor.X * (bIsMenu ? 1.35f : 0.35f);
-			const float ParallaxPitch = -SmoothedNormCursor.Y * (bIsMenu ? 0.85f : 0.22f);
+			const bool bIsShowroom = (CurrentMode == EFoolStageVisualMode::CardShowroom);
+			const float BreathZ = FMath::Sin(AmbientTime * 0.75f) * (bIsMenu ? 0.9f : (bIsShowroom ? 0.55f : 0.35f));
+			const float ParallaxY = SmoothedNormCursor.X * (bIsMenu ? 4.8f : (bIsShowroom ? 2.2f : 1.35f));
+			const float ParallaxZ = -SmoothedNormCursor.Y * (bIsMenu ? 2.4f : (bIsShowroom ? 1.1f : 0.70f));
+			const float ParallaxYaw = SmoothedNormCursor.X * (bIsMenu ? 1.35f : (bIsShowroom ? 0.65f : 0.35f));
+			const float ParallaxPitch = -SmoothedNormCursor.Y * (bIsMenu ? 0.85f : (bIsShowroom ? 0.40f : 0.22f));
 
 			const FVector DesiredLoc = BaseCamLocation + FVector(0.0f, ParallaxY, ParallaxZ + BreathZ);
 			const FRotator DesiredRot = BaseCamRotation + FRotator(ParallaxPitch, ParallaxYaw, 0.0f);
@@ -657,12 +798,14 @@ void AFoolCardsTabletopStage::UpdateStardustAndAtmosphere(float DeltaTime)
 
 		if (WarmCenterLight)
 		{
-			WarmCenterLight->SetIntensity(24000.0f * WarmWave);
+			WarmCenterLight->SetIntensity((CurrentMode == EFoolStageVisualMode::CardShowroom ? 29000.0f : 24500.0f) * WarmWave);
 			const float TargetLightY = (CurrentMode == EFoolStageVisualMode::Battle && InteractiveFocusArena >= 0)
 				? (kArenaLaneY[InteractiveFocusArena] * 0.55f)
-				: (22.0f + FMath::Sin(AmbientTime * 0.55f) * 8.0f);
+				: (CurrentMode == EFoolStageVisualMode::CardShowroom
+					? (32.0f + SmoothedNormCursor.X * 18.0f + FMath::Sin(FMath::DegreesToRadians(ShowroomOrbitSpin)) * 16.0f)
+					: (22.0f + FMath::Sin(AmbientTime * 0.55f) * 8.0f));
 			FVector LightLoc = WarmCenterLight->GetRelativeLocation();
-			LightLoc.Y = FMath::FInterpTo(LightLoc.Y, TargetLightY, DeltaTime, 4.5f);
+			LightLoc.Y = FMath::FInterpTo(LightLoc.Y, TargetLightY, DeltaTime, 5.2f);
 			WarmCenterLight->SetRelativeLocation(LightLoc);
 		}
 		if (LeftCandleLight)
@@ -701,6 +844,7 @@ void AFoolCardsTabletopStage::UpdateStardustAndAtmosphere(float DeltaTime)
 	}
 
 	static const FTransform HiddenTransform(FQuat::Identity, FVector(0.0f, 0.0f, -500.0f), FVector::ZeroVector);
+	const bool bShowroomRing = (CurrentMode == EFoolStageVisualMode::CardShowroom);
 	for (int32 i = 0; i < kTotalMoteCapacity; ++i)
 	{
 		FStardustMote& M = StardustMotes[i];
@@ -711,19 +855,41 @@ void AFoolCardsTabletopStage::UpdateStardustAndAtmosphere(float DeltaTime)
 				CachedStardustTransforms[i] = HiddenTransform;
 				continue;
 			}
+			// In CardShowroom, 16 fine gold dust fireflies orbit gently in a constellation ring cleanly behind the 3D Tarot card!
+			if (bShowroomRing)
+			{
+				if (i >= 16)
+				{
+					CachedStardustTransforms[i] = HiddenTransform;
+					continue;
+				}
+				const float BaseAngle = (2.0f * PI * static_cast<float>(i)) / 16.0f + AmbientTime * 0.34f;
+				const float RingRadiusY = 25.0f + 3.0f * FMath::Sin(AmbientTime * 0.9f + i * 0.7f);
+				const float RingRadiusZ = 29.0f + 2.6f * FMath::Cos(AmbientTime * 0.8f + i * 0.5f);
+				const float Twinkle = 0.55f + 0.45f * FMath::Sin(AmbientTime * 2.8f + i * 1.3f);
+				const float S = (0.0034f + (i % 3) * 0.0008f) * Twinkle;
+				const FVector Pos(
+					-18.0f + FMath::Sin(BaseAngle * 2.0f) * 3.0f,
+					29.5f + FMath::Cos(BaseAngle) * RingRadiusY,
+					44.0f + FMath::Sin(BaseAngle) * RingRadiusZ);
+				const FRotator Rot(35.0f + AmbientTime * 28.0f, BaseAngle * 57.3f, 45.0f);
+				CachedStardustTransforms[i] = FTransform(Rot, Pos, FVector(S * 0.62f, S * 0.62f, S * 1.45f));
+				continue;
+			}
+
 			const float Cycle = FMath::Fmod(AmbientTime * M.Speed * 0.16f + M.Phase * 0.15f, 1.0f);
 			const float Envelope = FMath::Sin(Cycle * PI); // Smooth fade in/out at top & bottom
-			const float Twinkle = 0.65f + 0.35f * FMath::Sin(AmbientTime * (2.2f + M.Speed) + M.Phase * 3.1f);
-			const float S = M.Scale * Envelope * Twinkle;
+			const float Twinkle = 0.60f + 0.40f * FMath::Sin(AmbientTime * (2.2f + M.Speed) + M.Phase * 3.1f);
+			const float S = M.Scale * 0.55f * Envelope * Twinkle;
 			const FVector Pos(
 				M.BasePos.X + FMath::Sin(AmbientTime * 0.45f + M.Phase) * 6.0f,
 				M.BasePos.Y + FMath::Cos(AmbientTime * 0.38f + M.Phase) * 7.5f,
 				8.0f + Cycle * 58.0f);
 			const FRotator Rot(
-				45.0f + AmbientTime * 22.0f * M.Speed,
+				25.0f + AmbientTime * 18.0f * M.Speed,
 				35.0f + AmbientTime * 34.0f + M.Phase * 40.0f,
 				45.0f);
-			CachedStardustTransforms[i] = FTransform(Rot, Pos, FVector(S, S, S * 1.55f));
+			CachedStardustTransforms[i] = FTransform(Rot, Pos, FVector(S * 0.62f, S * 0.62f, S * 1.45f));
 		}
 		else
 		{
@@ -746,9 +912,9 @@ void AFoolCardsTabletopStage::UpdateStardustAndAtmosphere(float DeltaTime)
 				M.Velocity.X * Eased,
 				M.Velocity.Y * Eased,
 				M.Velocity.Z * T - 44.0f * T * T);
-			const float S = M.Scale * FMath::Sin(T * PI) * 1.25f;
-			const FRotator Rot(45.0f + T * 240.0f, M.Phase * 57.3f + T * 180.0f, 45.0f);
-			CachedStardustTransforms[i] = FTransform(Rot, Pos, FVector(S, S, S * 1.6f));
+			const float S = M.Scale * 0.62f * FMath::Sin(T * PI) * 1.25f;
+			const FRotator Rot(35.0f + T * 240.0f, M.Phase * 57.3f + T * 180.0f, 45.0f);
+			CachedStardustTransforms[i] = FTransform(Rot, Pos, FVector(S * 0.65f, S * 0.65f, S * 1.50f));
 		}
 	}
 
@@ -853,19 +1019,50 @@ void AFoolCardsTabletopStage::SkipActiveAnimations()
 		StageCamera->SetRelativeLocation(BaseCamLocation);
 		StageCamera->SetRelativeRotation(BaseCamRotation);
 	}
-	for (FFoolAnimated3DCardSlot& Slot : CardPool)
+	ShowroomOrbitSpin = ShowroomTargetOrbitSpin;
+	ShowroomOrbitTilt = ShowroomTargetOrbitTilt;
+	ShowroomZoomScale = ShowroomTargetZoomScale;
+	SmoothedNormCursor = TargetNormCursor;
+
+	for (int32 SlotIdx = 0; SlotIdx < CardPool.Num(); ++SlotIdx)
 	{
+		FFoolAnimated3DCardSlot& Slot = CardPool[SlotIdx];
 		if (Slot.bActive && Slot.MeshComp)
 		{
 			Slot.Elapsed = Slot.Duration;
 			Slot.MeshComp->SetRelativeLocation(Slot.TargetPos);
-			Slot.MeshComp->SetRelativeRotation(Slot.TargetRot);
+			if (CurrentMode == EFoolStageVisualMode::CardShowroom && SlotIdx == 0)
+			{
+				const float BaseFlipRoll = bShowroomBackFace ? 180.0f : 0.0f;
+				const FQuat BaseQuat = FRotator(56.0f, 0.0f, 0.0f).Quaternion();
+				const FQuat TiltLocalY(FVector::RightVector, FMath::DegreesToRadians(ShowroomOrbitTilt));
+				const FQuat SpinLocalX(FVector::ForwardVector, FMath::DegreesToRadians(BaseFlipRoll + ShowroomOrbitSpin));
+				Slot.MeshComp->SetRelativeRotation((BaseQuat * TiltLocalY * SpinLocalX).Rotator());
+				Slot.MeshComp->SetRelativeScale3D(FVector(1.72f * ShowroomZoomScale));
+			}
+			else
+			{
+				Slot.MeshComp->SetRelativeRotation(Slot.TargetRot);
+				Slot.MeshComp->SetRelativeScale3D(Slot.TargetScale);
+			}
 			if (Slot.bHideOnSettle)
 			{
 				Slot.bActive = false;
 				Slot.MeshComp->SetVisibility(false);
 			}
 		}
+	}
+
+	// Dismiss transient burst particles immediately when settling animations
+	if (StardustISM && StardustMotes.Num() >= kTotalMoteCapacity && CachedStardustTransforms.Num() >= kTotalMoteCapacity)
+	{
+		static const FTransform HiddenTransform(FQuat::Identity, FVector(0.0f, 0.0f, -500.0f), FVector::ZeroVector);
+		for (int32 i = kAmbientMoteCount; i < kTotalMoteCapacity; ++i)
+		{
+			StardustMotes[i].bActive = false;
+			CachedStardustTransforms[i] = HiddenTransform;
+		}
+		StardustISM->BatchUpdateInstancesTransforms(0, CachedStardustTransforms, false, true, true);
 	}
 }
 
@@ -936,15 +1133,44 @@ void AFoolCardsTabletopStage::Tick(float DeltaTime)
 				Slot.MeshComp->SetVisibility(false);
 			}
 		}
-		else if (Slot.bIdleSway && !bReducedMotion)
+		else if (Slot.bIdleSway)
 		{
-			// Elegant floating hover sway + subtle magnetic cursor tilt catching theater brass light!
-			const float BobZ = FMath::Sin(AmbientTime * 1.4f + Slot.SwayPhaseOffset) * 1.55f;
-			const float RollDeg = FMath::Cos(AmbientTime * 1.1f + Slot.SwayPhaseOffset) * 2.2f;
-			const float CursorPitch = -SmoothedNormCursor.Y * 3.8f;
-			const float CursorYaw = SmoothedNormCursor.X * 5.2f;
-			Slot.MeshComp->SetRelativeLocation(Slot.TargetPos + FVector(0.0f, 0.0f, BobZ));
-			Slot.MeshComp->SetRelativeRotation(Slot.TargetRot + FRotator(CursorPitch, CursorYaw, RollDeg));
+			const bool bShowroomHero = (CurrentMode == EFoolStageVisualMode::CardShowroom);
+			if (bShowroomHero)
+			{
+				// Spring-damped 360-deg interactive drag turntable + wheel zoom + cursor glint (gimbal-lock-free quaternion!)
+				const float SpringSpeed = bReducedMotion ? 60.0f : 11.0f;
+				ShowroomOrbitSpin = FMath::FInterpTo(ShowroomOrbitSpin, ShowroomTargetOrbitSpin, DeltaTime, SpringSpeed);
+				ShowroomOrbitTilt = FMath::FInterpTo(ShowroomOrbitTilt, ShowroomTargetOrbitTilt, DeltaTime, SpringSpeed);
+				ShowroomZoomScale = FMath::FInterpTo(ShowroomZoomScale, ShowroomTargetZoomScale, DeltaTime, SpringSpeed);
+
+				const float BobZ = bReducedMotion ? 0.0f : (FMath::Sin(AmbientTime * 1.25f) * 1.65f);
+				const float SwaySpin = bReducedMotion ? 0.0f : (FMath::Cos(AmbientTime * 1.05f) * 1.6f);
+				const float CursorPitch = bReducedMotion ? 0.0f : (-SmoothedNormCursor.Y * 5.2f);
+				const float CursorSpin = bReducedMotion ? 0.0f : (SmoothedNormCursor.X * 7.8f);
+
+				const float BaseFlipRoll = bShowroomBackFace ? 180.0f : 0.0f;
+				const float TotalSpinDeg = BaseFlipRoll + ShowroomOrbitSpin + CursorSpin + SwaySpin;
+				const float TotalTiltDeg = ShowroomOrbitTilt + CursorPitch;
+
+				const FQuat BaseQuat = FRotator(56.0f, 0.0f, 0.0f).Quaternion();
+				const FQuat TiltLocalY(FVector::RightVector, FMath::DegreesToRadians(TotalTiltDeg));
+				const FQuat SpinLocalX(FVector::ForwardVector, FMath::DegreesToRadians(TotalSpinDeg));
+
+				Slot.MeshComp->SetRelativeLocation(Slot.TargetPos + FVector(0.0f, 0.0f, BobZ));
+				Slot.MeshComp->SetRelativeRotation((BaseQuat * TiltLocalY * SpinLocalX).Rotator());
+				Slot.MeshComp->SetRelativeScale3D(FVector(1.72f * ShowroomZoomScale));
+			}
+			else if (!bReducedMotion)
+			{
+				// Elegant floating hover sway + magnetic cursor tilt catching theater brass light!
+				const float BobZ = FMath::Sin(AmbientTime * 1.4f + Slot.SwayPhaseOffset) * 1.55f;
+				const float RollDeg = FMath::Cos(AmbientTime * 1.1f + Slot.SwayPhaseOffset) * 2.2f;
+				const float CursorPitch = -SmoothedNormCursor.Y * 3.8f;
+				const float CursorYaw = SmoothedNormCursor.X * 5.2f;
+				Slot.MeshComp->SetRelativeLocation(Slot.TargetPos + FVector(0.0f, 0.0f, BobZ));
+				Slot.MeshComp->SetRelativeRotation(Slot.TargetRot + FRotator(CursorPitch, CursorYaw, RollDeg));
+			}
 		}
 	}
 }

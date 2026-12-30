@@ -11,6 +11,7 @@ public class FoolCardsN : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
+			"ApplicationCore",
 			"InputCore",
 			"EnhancedInput",
 			"UMG",

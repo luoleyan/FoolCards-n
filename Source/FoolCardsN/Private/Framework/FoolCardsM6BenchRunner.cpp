@@ -22,6 +22,7 @@
 #include "Rules/FoolCardsMatchEngine.h"
 #include "Rules/FoolCardsMatchSubsystem.h"
 #include "Scene/FoolCardsTabletopStage.h"
+#include "Settings/FoolCardsCareerSubsystem.h"
 #include "Sound/SoundWave.h"
 #include "UI/FoolCardsRootWidget.h"
 #include "UnrealClient.h"
@@ -63,6 +64,14 @@ void UFoolCardsM6BenchRunner::Start(AFoolCardsPlayerController* InPC)
 	FrameCounter = 0;
 	PhaseElapsed = 0.0;
 	Phase = bSmokeModeOnly ? EBenchPhase::SmokeWaitFrames : EBenchPhase::Warmup;
+	if (InPC && InPC->GetGameInstance())
+	{
+		if (UFoolCardsCareerSubsystem* CareerSub = InPC->GetGameInstance()->GetSubsystem<UFoolCardsCareerSubsystem>())
+		{
+			// Never pollute the player's real local career SaveGame during automated M6 benchmarks/smoke runs
+			CareerSub->SetRecordingSuppressed(true);
+		}
+	}
 	UE_LOG(LogTemp, Display, TEXT("[FoolCards-M6] Runner started (SmokeOnly=%d, OutDir=%s)"), bSmokeModeOnly ? 1 : 0, *OutputDir);
 }
 
@@ -573,6 +582,61 @@ void UFoolCardsM6BenchRunner::Tick(float DeltaSeconds)
 				DispatchBenchKey(UI, EKeys::Escape);
 				bToggleState = false;
 			}
+			// Capture v1.1 55-Card Showroom & Career Vault live packaged screenshots cleanly outside timed FPS windows
+			UI->OpenCardShowroom(53);
+			UI->SkipAnimations();
+			FrameCounter = 0;
+			Phase = EBenchPhase::V11_CaptureShowroom;
+		}
+		break;
+
+	case EBenchPhase::V11_CaptureShowroom:
+		FrameCounter++;
+		if (FrameCounter == 4)
+		{
+			CapturePackagedScreenshot(TEXT("Packaged_06_CardShowroom"));
+			// Briefly record 1 deterministic finished match in-memory only (bPersistToDisk=false) to showcase real populated Career Vault UI
+			if (UFoolCardsCareerSubsystem* CareerSub = OwnerPC->GetGameInstance() ? OwnerPC->GetGameInstance()->GetSubsystem<UFoolCardsCareerSubsystem>() : nullptr)
+			{
+				UI->StartNewMatchFromUI(true, 20261229LL);
+				for (int32 T = 1; T <= 4; ++T) { PlayFullTurnFast(T, false); }
+				const FFoolPlayerVisibleViewUE EndV = MatchSub->GetPlayerVisibleView();
+				CareerSub->SetRecordingSuppressed(false);
+				TArray<FString> DummyNotes;
+				CareerSub->RecordCompletedMatch(EndV, 999001, DummyNotes, /*bPersistToDisk=*/false);
+				CareerSub->SetRecordingSuppressed(true);
+			}
+			UI->OpenMainMenu();
+			UI->OpenCareerVault(0);
+			UI->SkipAnimations();
+			FrameCounter = 0;
+			Phase = EBenchPhase::V11_CaptureCareerVault;
+		}
+		break;
+
+	case EBenchPhase::V11_CaptureCareerVault:
+		FrameCounter++;
+		if (FrameCounter == 4)
+		{
+			CapturePackagedScreenshot(TEXT("Packaged_07_CareerVault"));
+			UI->OpenCareerVault(2);
+			UI->SkipAnimations();
+			FrameCounter = 0;
+			Phase = EBenchPhase::V11_CaptureCareerReplay;
+		}
+		break;
+
+	case EBenchPhase::V11_CaptureCareerReplay:
+		FrameCounter++;
+		if (FrameCounter == 4)
+		{
+			CapturePackagedScreenshot(TEXT("Packaged_08_CareerReplay"));
+			// Restore clean on-disk career data before starting Mem_BaselineMatch
+			if (UFoolCardsCareerSubsystem* CareerSub = OwnerPC->GetGameInstance() ? OwnerPC->GetGameInstance()->GetSubsystem<UFoolCardsCareerSubsystem>() : nullptr)
+			{
+				CareerSub->LoadCareerFromDisk();
+			}
+			UI->OpenMainMenu();
 			// Begin G0-11 Memory Growth Endurance: Baseline Match 0 -> Return MainMenu -> Full GC -> Mem_Base
 			Phase = EBenchPhase::Mem_BaselineMatch;
 		}

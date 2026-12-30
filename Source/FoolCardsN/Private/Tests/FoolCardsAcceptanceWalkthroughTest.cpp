@@ -13,8 +13,10 @@
 #include "Audio/FoolCardsAudioSubsystem.h"
 #include "Data/FoolCardsAssetService.h"
 #include "Framework/FoolCardsPlayerController.h"
+#include "Kismet/GameplayStatics.h"
 #include "Rules/FoolCardsMatchSubsystem.h"
 #include "Scene/FoolCardsTabletopStage.h"
+#include "Settings/FoolCardsCareerSubsystem.h"
 #include "Settings/FoolCardsSettingsSubsystem.h"
 #include "UI/FoolCardsRootWidget.h"
 
@@ -31,6 +33,9 @@ namespace
 		int32 ViewportH = 0;
 		float PausedTimerSnapshot = 0.0f;
 		int32 CompletedTurns = 0;
+		TArray<int32> OpeningHandCardIds;
+		FString TempCareerSlot = TEXT("FoolCardsN_WalkthroughTemp_Career");
+		bool bSettledForShot = false;
 		bool bDone = false;
 	};
 
@@ -142,15 +147,33 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		return true;
 	}
 
-	auto Shot = [&](const TCHAR* Name)
+	auto Shot = [&](const TCHAR* Name, bool bSkipAnims = true)
 	{
+		if (bSkipAnims)
+		{
+			UI->SkipAnimations();
+		}
 		const bool bOk = CaptureWidgetScreenshot(UI, Name, Ctx->ViewportW, Ctx->ViewportH);
 		Ctx->Test->TestTrue(FString::Printf(TEXT("Capture screenshot %s"), Name), bOk);
 	};
 
+	UFoolCardsCareerSubsystem* CareerSub = GI ? GI->GetSubsystem<UFoolCardsCareerSubsystem>() : nullptr;
+
 	switch (Ctx->StepIndex)
 	{
 	case 0:
+		// Isolate CareerSubsystem to a temporary test slot so walkthrough tests real persistence without touching player save!
+		if (CareerSub)
+		{
+			if (UGameplayStatics::DoesSaveGameExist(Ctx->TempCareerSlot, UFoolCardsCareerSubsystem::kUserIndex))
+			{
+				UGameplayStatics::DeleteGameInSlot(Ctx->TempCareerSlot, UFoolCardsCareerSubsystem::kUserIndex);
+			}
+			CareerSub->SetSaveSlotNameOverride(Ctx->TempCareerSlot);
+			CareerSub->SetRecordingSuppressed(false);
+			CareerSub->ResetCareerData(false);
+		}
+
 		// Verify all 55 card textures + 4 backdrops/avatars actually loaded into GPU UTexture2D!
 		for (int32 Id = 0; Id < 54; ++Id)
 		{
@@ -187,12 +210,20 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 	case 1:
 	{
 		// AT-01: Turn 1 started, Arena 0 revealed, Arena 1 & 2 hidden, 54-card conservation
+		if (!Ctx->bSettledForShot)
+		{
+			// First capture live Turn-Start Ceremonial Ribbon overlay (verifies ZOrder=50 renders cleanly ABOVE arenas!)
+			Shot(TEXT("02a_Battle_TurnBannerLive"), /*bSkipAnims=*/false);
+			UI->SkipAnimations();
+			Ctx->bSettledForShot = true;
+			Ctx->WaitFrames = 2;
+			return false;
+		}
+		Ctx->bSettledForShot = false;
 		if (AFoolCardsTabletopStage* Stage = PC->GetTabletopStage())
 		{
-			Stage->SkipActiveAnimations();
 			Ctx->Test->TestTrue(TEXT("M4: Turn 1 has persistent 3D deck card active on TabletopStage"), Stage->GetActive3DCardCount() >= 1);
 		}
-		UI->SkipAnimations();
 		Ctx->Test->TestEqual(TEXT("Entered Battle screen"), UI->GetActiveScreen(), EFoolUIScreen::Battle);
 		const FFoolPlayerVisibleViewUE View = MatchSub->GetPlayerVisibleView();
 		Ctx->Test->TestEqual(TEXT("Turn 1"), View.TurnNumber, 1);
@@ -200,6 +231,11 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		Ctx->Test->TestFalse(TEXT("Arena 1 hidden on Turn 1"), View.Arenas[1].bEffectRevealed);
 		Ctx->Test->TestFalse(TEXT("Arena 2 hidden on Turn 1"), View.Arenas[2].bEffectRevealed);
 		Ctx->Test->TestTrue(TEXT("Deck conservation Turn 1"), MatchSub->VerifyDeckConservation());
+		Ctx->OpeningHandCardIds.Empty();
+		for (const FFoolCardInstanceUE& C : View.PlayerHand)
+		{
+			Ctx->OpeningHandCardIds.Add(C.CardId);
+		}
 		Shot(TEXT("02_Battle_Turn1"));
 
 		// AT-02 / AT-13 / FR-026: Select card 1 via keyboard '1' -> triggers live preview
@@ -364,18 +400,138 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 
 	case 10:
 	{
+		if (!Ctx->bSettledForShot)
+		{
+			UI->SkipAnimations();
+			Ctx->bSettledForShot = true;
+			Ctx->WaitFrames = 2;
+			return false;
+		}
+		Ctx->bSettledForShot = false;
 		Ctx->Test->TestEqual(TEXT("Reached MatchResult screen"), UI->GetActiveScreen(), EFoolUIScreen::MatchResult);
 		const FFoolPlayerVisibleViewUE EndView = MatchSub->GetPlayerVisibleView();
 		Ctx->Test->TestEqual(TEXT("Phase == MatchEnded"), EndView.Phase, EFoolMatchPhase::MatchEnded);
 		Ctx->Test->TestTrue(TEXT("Final outcome decided"), EndView.FinalResult.Outcome != EFoolMatchOutcome::Undecided);
+		if (CareerSub)
+		{
+			Ctx->Test->TestEqual(TEXT("V11: Completed match automatically recorded to CareerSubsystem"),
+				CareerSub->GetCareerData().TotalMatches, 1);
+			Ctx->Test->TestEqual(TEXT("V11: Match history has 1 deterministic seed entry"),
+				CareerSub->GetCareerData().RecentMatches.Num(), 1);
+		}
 		Shot(TEXT("11_MatchResult"));
 
-		// Return to Main Menu via Esc
+		// V11: Press 'V' directly from MatchResult to open CareerVault Tab 0 (Overview & 8 Achievements)
+		DispatchKey(UI, EKeys::V);
+		Ctx->Test->TestEqual(TEXT("V11: CareerVault opened via V from MatchResult"), UI->GetActiveModal(), EFoolUIModal::CareerVault);
+		Ctx->WaitFrames = 3;
+		Ctx->StepIndex++;
+		return false;
+	}
+
+	case 11:
+		Shot(TEXT("12_Modal_CareerVault_Overview"));
+		// Switch to Tab 1: 10 Frozen Hand Rank Mastery Codex
+		UI->OpenCareerVault(1);
+		Ctx->WaitFrames = 3;
+		Ctx->StepIndex++;
+		return false;
+
+	case 12:
+		Shot(TEXT("13_Modal_CareerVault_HandCodex"));
+		// Switch to Tab 2: Match History & One-Click Deterministic Seed Replay
+		UI->OpenCareerVault(2);
+		Ctx->WaitFrames = 3;
+		Ctx->StepIndex++;
+		return false;
+
+	case 13:
+	{
+		Shot(TEXT("14_Modal_CareerVault_Replay"));
+		// Test One-Click Deterministic Replay directly from Career history record!
+		if (CareerSub && CareerSub->GetCareerData().RecentMatches.Num() > 0)
+		{
+			const FFoolMatchHistoryRecord Rec = CareerSub->GetCareerData().RecentMatches[0];
+			UI->ReplayMatchFromHistory(Rec);
+			const FFoolPlayerVisibleViewUE ReplayedView = MatchSub->GetPlayerVisibleView();
+			Ctx->Test->TestEqual(TEXT("V11: Replay restored exact MatchSeed"), ReplayedView.MatchSeed, 20261229LL);
+			Ctx->Test->TestEqual(TEXT("V11: Replay restored exact opening hand count"),
+				ReplayedView.PlayerHand.Num(), Ctx->OpeningHandCardIds.Num());
+			for (int32 i = 0; i < ReplayedView.PlayerHand.Num() && i < Ctx->OpeningHandCardIds.Num(); ++i)
+			{
+				Ctx->Test->TestEqual(TEXT("V11: Replay restored exact opening hand card"),
+					ReplayedView.PlayerHand[i].CardId, Ctx->OpeningHandCardIds[i]);
+			}
+		}
+
+		// Return to Main Menu and press 'C' to open 55-Card 3D Showroom
+		UI->OpenMainMenu();
+		Ctx->Test->TestEqual(TEXT("Returned to MainMenu"), UI->GetActiveScreen(), EFoolUIScreen::MainMenu);
+		DispatchKey(UI, EKeys::C);
+		Ctx->Test->TestEqual(TEXT("V11: Opened CardShowroom via C"), UI->GetActiveScreen(), EFoolUIScreen::CardShowroom);
+		Ctx->WaitFrames = 4;
+		Ctx->StepIndex++;
+		return false;
+	}
+
+	case 14:
+		if (!Ctx->bSettledForShot)
+		{
+			UI->SkipAnimations();
+			Ctx->bSettledForShot = true;
+			Ctx->WaitFrames = 2;
+			return false;
+		}
+		Ctx->bSettledForShot = false;
+		Shot(TEXT("15_CardShowroom_Front"));
+
+		// Test 180-deg card-back flip via 'F' + 3D zoom & reset + step card via Right/Left
+		DispatchKey(UI, EKeys::F);
+		Ctx->Test->TestTrue(TEXT("V11: CardShowroom flipped to back face via F"), UI->IsShowroomFlipped());
+		Ctx->WaitFrames = 4;
+		Ctx->StepIndex++;
+		return false;
+
+	case 15:
+		if (!Ctx->bSettledForShot)
+		{
+			if (AFoolCardsTabletopStage* Stage = PC->GetTabletopStage())
+			{
+				Stage->AddShowroomDragRotation(30.0f, 5.0f);
+				Stage->AddShowroomZoomDelta(2.0f);
+				Stage->ResetShowroomInspectPose();
+				Ctx->Test->TestTrue(TEXT("V11: 3D Showroom reset pose restores zoom 1.0"),
+					FMath::IsNearlyEqual(Stage->GetShowroomZoomScale(), 1.0f, 0.01f));
+			}
+			UI->SkipAnimations();
+			Ctx->bSettledForShot = true;
+			Ctx->WaitFrames = 2;
+			return false;
+		}
+		Ctx->bSettledForShot = false;
+		Shot(TEXT("16_CardShowroom_BackFlip"));
+
+		// Step next/prev card via Right & Left arrow keys
+		DispatchKey(UI, EKeys::Right);
+		Ctx->Test->TestEqual(TEXT("V11: Right key stepped from Grand Joker(53) to Minor Joker(52)"), UI->GetShowroomSelectedCardId(), 52);
+		DispatchKey(UI, EKeys::Left);
+		Ctx->Test->TestEqual(TEXT("V11: Left key stepped back to Grand Joker(53)"), UI->GetShowroomSelectedCardId(), 53);
+
+		// Exit Showroom back to MainMenu via Esc and clean up temp career save slot
 		DispatchKey(UI, EKeys::Escape);
-		Ctx->Test->TestEqual(TEXT("Returned to MainMenu via Esc"), UI->GetActiveScreen(), EFoolUIScreen::MainMenu);
+		Ctx->Test->TestEqual(TEXT("V11: Returned to MainMenu from Showroom via Esc"), UI->GetActiveScreen(), EFoolUIScreen::MainMenu);
+		if (CareerSub)
+		{
+			CareerSub->ResetCareerData(false);
+			if (UGameplayStatics::DoesSaveGameExist(Ctx->TempCareerSlot, UFoolCardsCareerSubsystem::kUserIndex))
+			{
+				UGameplayStatics::DeleteGameInSlot(Ctx->TempCareerSlot, UFoolCardsCareerSubsystem::kUserIndex);
+			}
+			CareerSub->SetSaveSlotNameOverride(UFoolCardsCareerSubsystem::kDefaultSaveSlotName);
+			CareerSub->LoadCareerFromDisk();
+		}
 		Ctx->bDone = true;
 		return true;
-	}
 
 	default:
 		Ctx->bDone = true;
