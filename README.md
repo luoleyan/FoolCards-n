@@ -9,6 +9,7 @@
 <img src="docs/assets/readme-badges.svg" alt="FoolCards-n Release, Engine, Performance, Gates and MIT License Badges" width="100%" />
 
 <p>
+  <a href="#下载即玩"><strong>📥 下载即玩</strong></a> &nbsp;·&nbsp;
   <a href="#实机画廊"><strong>✨ 实机画廊</strong></a> &nbsp;·&nbsp;
   <a href="#核心特性与玩法设计"><strong>🃏 核心玩法</strong></a> &nbsp;·&nbsp;
   <a href="#性能与内存实测"><strong>⚡ 性能实测</strong></a> &nbsp;·&nbsp;
@@ -21,7 +22,19 @@
 </div>
 
 > [!NOTE]
-> **FoolCards-n（愚者牌 · N Edition）** 是基于 **Unreal Engine 5.9（纯 C++20 规则核心 + Slate/UMG）** 与 **Blender 5.3** 实景资产管线打造的单人离线 2.5D 策略卡牌游戏。当前 **`v1.1.0-rc1`** 在严格冻结 `G0 v1.0` 经典对战规则的前提下，新增 **55 张卡牌 3D 交互陈列室** 与 **本地生涯档案 / 10 牌型图鉴 / 20 局同种子一键复盘库**，已通过全部 `G0–G6` 质量门禁、`11 / 11` UE 自动化测试套件、`1,800` 局蒙特卡洛平衡压测与双分辨率 `640–711 FPS` 独立包性能验收。
+> **FoolCards-n（愚者牌 · N Edition）** 是基于 **Unreal Engine 5.9（纯 C++20 规则核心 + Slate/UMG）** 与 **Blender 5.3** 实景资产管线打造的单人离线 2.5D 策略卡牌游戏。当前正式发行版 **[`v1.1.0-rc1`](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.1.0-rc1)** 在严格冻结 `G0 v1.0` 经典对战规则的前提下，新增 **55 张卡牌 3D 交互陈列室（支持 360° 拖拽/缩放/180° 翻转）** 与 **本地生涯档案 / 10 牌型图鉴 / 20 局同种子一键复盘库**，已完成 Art-Deco 鎏金 SDF 视觉精修、双分辨率 17 幕全流程实机走查、`11 / 11` UE 自动化测试套件、`1,800` 局蒙特卡洛平衡压测、**Win64 Shipping 正式打包**与独立包性能内存验收。
+
+<p align="center"><img src="docs/assets/divider-fate-gold.svg" alt="" width="100%" /></p>
+
+## 📥 下载即玩
+
+> 面向 Windows 10 / 11（64 位 · DirectX 12 SM6）的 **Win64 Shipping** 正式发行包已发布于 **[GitHub Releases (`v1.1.0-rc1`)](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.1.0-rc1)**，剔除全部调试符号与 `.pdb`（解压后仅 29 个文件 / `445.85 MB`），单人离线零联网开玩。
+
+| 发行资产 | 大小 | SHA-256（前 16 位） | 说明 |
+| --- | ---: | --- | --- |
+| **[FoolCards-n-v1.1.0-rc1-Windows-x64-Setup.exe](https://github.com/luoleyan/FoolCards-n/releases/download/v1.1.0-rc1/FoolCards-n-v1.1.0-rc1-Windows-x64-Setup.exe)** | `295.24 MB` | `ab61d9ed02e2d45e` | **推荐 · 图形化安装向导**：命运剧场主题界面、免管理员权限安装、桌面/开始菜单快捷方式与 Windows 应用一键卸载 |
+| **[FoolCards-n-v1.1.0-rc1-Windows-x64-Portable.zip](https://github.com/luoleyan/FoolCards-n/releases/download/v1.1.0-rc1/FoolCards-n-v1.1.0-rc1-Windows-x64-Portable.zip)** | `295.02 MB` | `3a4ef0b6fb3bdf31` | **免安装便携版**：解压至任意目录，双击 `FoolCardsN.exe` 即可运行 |
+| **[SHA256SUMS.txt](https://github.com/luoleyan/FoolCards-n/releases/download/v1.1.0-rc1/SHA256SUMS.txt)** | `226 B` | — | 完整 SHA-256 校验值清单 |
 
 <p align="center"><img src="docs/assets/divider-fate-gold.svg" alt="" width="100%" /></p>
 
@@ -170,12 +183,12 @@
 
 <br/>
 
-#### 1. 独立打包双分辨率实测（目标机：`Win11 26H2 · Ryzen 7 9800X3D · 31.1 GB RAM · RX 9070 XT`）
+#### 1. `v1.1.0-rc1` 终版独立打包双分辨率实测（目标机：`Win11 26H2 · Ryzen 7 9800X3D · 31.1 GB RAM · RX 9070 XT`）
 
 | 分辨率 | 进局延迟（`≤3000 ms`） | `S1` 主菜单（`≥60 / 1% ≥45`） | `S2` 满桌面 26 卡（`≥60 / ≥45`） | `S3` 12 次结算峰值（`≥55 / Max ≤50 ms`） | `S4` 54 卡弹窗切屏（`≥60 / ≥45`） | 连续 5 局 GC 内存变化（`≤32 MB`） |
 | --- | ---: | --- | --- | --- | --- | --- |
-| **`1920×1080`** | **`10.58 ms`** | `604.80 FPS` / 1% `288.20` | `602.40 FPS` / 1% `284.91`（Max `12.71 ms`） | `600.32 FPS` / Max `40.40 ms` | `592.62 FPS` / 1% `206.73` | `891.80 → 886.46 MB` (**`-5.35 MB`**) |
-| **`1280×720`** | **`9.94 ms`** | `636.68 FPS` / 1% `297.20` | `663.59 FPS` / 1% `393.76`（Max `6.08 ms`） | `663.37 FPS` / Max `37.51 ms` | `677.85 FPS` / 1% `351.66` | `888.50 → 882.40 MB` (**`-6.11 MB`**) |
+| **`1920×1080`** | **`15.05 ms`** | `546.28 FPS` / 1% `216.32` | `570.56 FPS` / 1% `231.52`（Max `29.95 ms`） | `642.48 FPS` / Max `38.19 ms` | `634.01 FPS` / 1% `252.48` | `1259.61 → 1251.88 MB` (**`-7.73 MB`**) |
+| **`1280×720`** | **`14.01 ms`** | `557.37 FPS` / 1% `227.65` | `541.03 FPS` / 1% `161.53`（Max `29.62 ms`） | `638.89 FPS` / Max `41.10 ms` | `652.88 FPS` / 1% `316.80` | `1265.44 → 1256.96 MB` (**`-8.47 MB`**) |
 
 #### 2. M5 三档合法视野 AI 蒙特卡洛压测（1,800 局 · `0` 非法行动 · `0` 守恒失败）
 
@@ -196,6 +209,7 @@
 | **G1 / G4** | Blender 5.3 网格（误差 `0.00 cm`）、86 份资产、动效、音频与 HDR | **Passed** |
 | **G5** | 三档 AI、8 效果正常/边界/失败用例与 0 重复音频触发守卫 | **Passed** |
 | **G6** | `1.0.0-rc1` Windows 独立打包、烟雾重启、双分辨率基准与 9/9 回归 | **Passed** |
+| **v1.1** | `v1.1.0-rc1` 55 卡 3D 陈列室、生涯与复盘库、SDF 精修、双端 17 幕走查、11/11 回归与 Win64 Shipping 发布 | **Passed & Released** |
 
 </details>
 
@@ -217,17 +231,20 @@ flowchart LR
 
     Sub["UFoolCardsMatchSubsystem\n权威桥接 · 只读落点预演 · 60s计时"]
 
-    subgraph Present["表现与交互层（严格零规则计算）"]
-        UI["UFoolCardsRootWidget\nSlate/UMG · 零重建悬停/弹跳微动效"]
-        Stage["AFoolCardsTabletopStage\nBlender 3D牌桌 · 视差 · 1-DC星尘ISM"]
+    subgraph Present["表现、持久化与交互层（严格零规则计算）"]
+        UI["UFoolCardsRootWidget\nSlate/UMG · GPU SDF鎏金 · 陈列室与生涯页"]
+        Stage["AFoolCardsTabletopStage\nBlender 3D牌桌 · 360°陈列台 · 1-DC星尘ISM"]
         Audio["UFoolCardsAudioSubsystem\nBGM/12 SFX · G5零重复触发守卫"]
         Settings["UFoolCardsSettingsSubsystem\n本地持久化 · 1000nit HDR · 减少动效"]
+        Career["UFoolCardsCareerSubsystem\n只读生涯战绩 · 10牌型图鉴 · 20局种子复盘"]
     end
 
     Core <--> Sub
     Sub --> UI
     Sub --> Stage
     Sub --> Audio
+    Sub -. "终局只读观察" .-> Career
+    Career --> UI
     Settings --> UI
     Settings --> Stage
     Settings --> Audio
@@ -246,9 +263,9 @@ FoolCards-n/
 │   ├── Public|Private/UI/              # UFoolCardsRootWidget（纯 Slate/UMG 全流程、金边悬停、手牌上浮微动效）
 │   ├── Public|Private/Audio/           # UFoolCardsAudioSubsystem（BGM/SFX 与 G5 防重复触发）
 │   ├── Public|Private/Data/            # 55 张卡牌 DataAsset 与 Cooked 纹理加载服务
-│   ├── Public|Private/Settings/        # 本地持久化设置与原生 1000 nit HDR 输出控制
+│   ├── Public|Private/Settings/        # 本地设置（1000 nit HDR）与 v1.1 生涯/图鉴/20 局种子复盘存档子系统
 │   ├── Public|Private/Framework/       # GameMode、PlayerController 与 M6 独立包性能基准器
-│   └── Private/Tests/                  # G2 / M3 / M4 / M5 自动化测试与资产导入管线（共 9 套）
+│   └── Private/Tests/                  # G2 / M3 / M4 / M5 / v1.1 自动化回归与 17 幕真机走查（共 11+1 套）
 ├── Content/                            # Cooked / Editor 实盘资产（Meshes / Materials / Cards / UI / Audio / Maps / Splash）
 ├── Config/                             # DefaultEngine.ini / DefaultGame.ini（含 DX12 SM6、HDR 与 Cook 清单）
 ├── Build/Windows/Application.ico       # 16–256px 7 档多分辨率 Windows PE 内嵌应用图标
@@ -323,12 +340,12 @@ FoolCards-n/
 | [docs/02-产品需求文档.md](docs/02-产品需求文档.md) | 功能需求（FR）、非功能指标（NFR）与验收场景（AT-01–AT-16） |
 | [docs/03-开发里程碑.md](docs/03-开发里程碑.md) | M0–M6 阶段拆解与交付物清单 |
 | [docs/04-开发门禁手册.md](docs/04-开发门禁手册.md) | G0–G6 准入/准出条件、证据格式与回退策略 |
-| [docs/05-AI开发执行门禁.md](docs/05-AI开发执行门禁.md) | 面向多模型协作的验证纪律与真实性约束 |
+| [docs/05-AI开发执行门禁.md](docs/05-AI开发执行门禁.md) | 面向多模型协作的验证纪律、真实性约束，以及模型供应商风险锐评与 Anthropic（「A÷」）工程警示红线（§13） |
 | [docs/06-UI走查说明.md](docs/06-UI走查说明.md) | 视觉规范、配色 Token、版本记录与静态占位隔离说明 |
 | [docs/07-M5内容与平衡压测报告.md](docs/07-M5内容与平衡压测报告.md) | 三档 AI 与 8 条场地效果 1,800 局蒙特卡洛压测分析报告 |
 | [docs/08-M6候选版本发布说明.md](docs/08-M6候选版本发布说明.md) | `1.0.0-rc1` 构建清单、SHA-256、双分辨率帧率与 5 局内存实测 |
-| [docs/09-v1.1收藏与生涯迭代说明.md](docs/09-v1.1收藏与生涯迭代说明.md) | `1.1.0-rc1` 55 张 3D 陈列室、生涯/图鉴/20 局种子复盘库与实测数据 |
-| [AGENTS.md](AGENTS.md) | 工程协作入口、技术约束与验证规范 |
+| [docs/09-v1.1收藏与生涯迭代说明.md](docs/09-v1.1收藏与生涯迭代说明.md) | `v1.1.0-rc1` 55 卡 3D 陈列室、生涯与复盘库、17 幕走查闭环与 Win64 Shipping GitHub Release 清单 |
+| [AGENTS.md](AGENTS.md) | 工程协作入口、技术约束、验证规范与模型供应商红线指引 |
 
 ---
 
