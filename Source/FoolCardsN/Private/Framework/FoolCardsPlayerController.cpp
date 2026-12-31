@@ -66,6 +66,13 @@ void AFoolCardsPlayerController::BeginPlay()
 		if (TabletopStage)
 		{
 			TabletopStage->SetReducedMotion(bReducedMotion);
+			if (UGameInstance* CurGI = GetGameInstance())
+			{
+				if (UFoolCardsSettingsSubsystem* SettingsSub = CurGI->GetSubsystem<UFoolCardsSettingsSubsystem>())
+				{
+					TabletopStage->SetVisualTheme(SettingsSub->GetSettings().TabletopThemeIndex);
+				}
+			}
 			SetViewTarget(TabletopStage);
 		}
 	}

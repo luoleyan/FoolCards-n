@@ -75,6 +75,10 @@ struct FOOLCARDSN_API FFoolMatchHistoryRecord
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
 	TArray<EFoolArenaEffectId> ArenaEffects;
+
+	// v1.2 Daily Fate Seed Challenge badge (default false for full v1.1 SaveGame backward compatibility)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
+	bool bIsDailyChallenge = false;
 };
 
 USTRUCT(BlueprintType)
@@ -125,6 +129,25 @@ struct FOOLCARDSN_API FFoolCardsCareerData
 	// Newest-first capped history of completed matches (max 20) for one-click deterministic seed replay
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
 	TArray<FFoolMatchHistoryRecord> RecentMatches;
+
+	// v1.2 Local Offline Daily Fate Seed Challenge progress (0 new network calls; default 0 for v1.1 backward compat)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
+	int32 TotalDailyCompleted = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
+	int32 TotalDailyWins = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
+	int32 BestDailyScore = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
+	int32 CurrentDailyStreak = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
+	int32 LastDailyCompletedDateKey = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
+	int32 LastDailyWonDateKey = 0;
 
 	void EnsureNormalized();
 };
@@ -179,7 +202,22 @@ public:
 		const FFoolPlayerVisibleViewUE& FinalView,
 		int32 MatchSessionId,
 		TArray<FString>& OutNewlyUnlockedNotes,
-		bool bPersistToDisk = true);
+		bool bPersistToDisk = true,
+		bool bIsDailyChallenge = false,
+		int32 DailyDateKeyOverride = 0);
+
+	/** Deterministic offline local-calendar Daily Fate Seed (YYYYMMDD, zero network calls). */
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Career")
+	static int32 GetTodayDailyChallengeDateKey();
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Career")
+	static int64 GetDailyChallengeSeedForDateKey(int32 DateKey);
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Career")
+	bool HasCompletedDailyChallenge(int32 DateKey) const;
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Career")
+	bool HasWonDailyChallenge(int32 DateKey) const;
 
 	UFUNCTION(BlueprintCallable, Category = "FoolCards|Career")
 	void LoadCareerFromDisk();

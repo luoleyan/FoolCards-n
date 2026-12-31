@@ -22,19 +22,19 @@
 </div>
 
 > [!NOTE]
-> **FoolCards-n（愚者牌 · N Edition）** 是基于 **Unreal Engine 5.9（纯 C++20 规则核心 + Slate/UMG）** 与 **Blender 5.3** 实景资产管线打造的单人离线 2.5D 策略卡牌游戏。当前正式发行版 **[`v1.1.0-rc1`](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.1.0-rc1)** 在严格冻结 `G0 v1.0` 经典对战规则的前提下，新增 **55 张卡牌 3D 交互陈列室（支持 360° 拖拽/缩放/180° 翻转）** 与 **本地生涯档案 / 10 牌型图鉴 / 20 局同种子一键复盘库**，已完成 Art-Deco 鎏金 SDF 视觉精修、双分辨率 17 幕全流程实机走查、`11 / 11` UE 自动化测试套件、`1,800` 局蒙特卡洛平衡压测、**Win64 Shipping 正式打包**与独立包性能内存验收。
+> **FoolCards-n（愚者牌 · N Edition）** 是基于 **Unreal Engine 5.9（纯 C++20 规则核心 + Slate/UMG）** 与 **Blender 5.3** 实景资产管线打造的单人离线 2.5D 策略卡牌游戏。当前公开正式发行版 **[`v1.3.0-rc1`](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.3.0-rc1)** 在严格冻结 `G0 v1.0` 经典对战规则的前提下，集成了 **拖拽出牌与金色引导弧线、右键放大镜、`FR-021` 增强键盘与手柄导航、离线确定性每日命运挑战、Markdown 战报复制、3 套 UI+3D 全联动光影主题、纯 SDF 星盘双环与定制开关/滑块**，已完成 **`12 / 12` UE 自动化测试、双分辨率 22 幕（44 张截图）全流程走查、Win64 Shipping 正式打包、实装冒烟与 `623–694 FPS` 独立包性能验收**。
 
 <p align="center"><img src="docs/assets/divider-fate-gold.svg" alt="" width="100%" /></p>
 
 ## 📥 下载即玩
 
-> 面向 Windows 10 / 11（64 位 · DirectX 12 SM6）的 **Win64 Shipping** 正式发行包已发布于 **[GitHub Releases (`v1.1.0-rc1`)](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.1.0-rc1)**，剔除全部调试符号与 `.pdb`（解压后仅 29 个文件 / `445.85 MB`），单人离线零联网开玩。
+> 面向 Windows 10 / 11（64 位 · DirectX 12 SM6）的 **Win64 Shipping** 正式发行包已发布于 **[GitHub Releases (`v1.3.0-rc1`)](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.3.0-rc1)**，剔除全部调试符号与 `.pdb`（解压后仅 29 个含说明文件 / `445.93 MB`），单人离线零联网开玩。
 
 | 发行资产 | 大小 | SHA-256（前 16 位） | 说明 |
 | --- | ---: | --- | --- |
-| **[FoolCards-n-v1.1.0-rc1-Windows-x64-Setup.exe](https://github.com/luoleyan/FoolCards-n/releases/download/v1.1.0-rc1/FoolCards-n-v1.1.0-rc1-Windows-x64-Setup.exe)** | `295.24 MB` | `ab61d9ed02e2d45e` | **推荐 · 图形化安装向导**：命运剧场主题界面、免管理员权限安装、桌面/开始菜单快捷方式与 Windows 应用一键卸载 |
-| **[FoolCards-n-v1.1.0-rc1-Windows-x64-Portable.zip](https://github.com/luoleyan/FoolCards-n/releases/download/v1.1.0-rc1/FoolCards-n-v1.1.0-rc1-Windows-x64-Portable.zip)** | `295.02 MB` | `3a4ef0b6fb3bdf31` | **免安装便携版**：解压至任意目录，双击 `FoolCardsN.exe` 即可运行 |
-| **[SHA256SUMS.txt](https://github.com/luoleyan/FoolCards-n/releases/download/v1.1.0-rc1/SHA256SUMS.txt)** | `226 B` | — | 完整 SHA-256 校验值清单 |
+| **[FoolCards-n-v1.3.0-rc1-Windows-x64-Setup.exe](https://github.com/luoleyan/FoolCards-n/releases/download/v1.3.0-rc1/FoolCards-n-v1.3.0-rc1-Windows-x64-Setup.exe)** | `295.28 MB` | `ecd820c1a3fe394c` | **推荐 · 图形化安装向导**：命运剧场主题界面、免管理员权限安装、桌面/开始菜单快捷方式与 Windows 应用一键卸载 |
+| **[FoolCards-n-v1.3.0-rc1-Windows-x64-Portable.zip](https://github.com/luoleyan/FoolCards-n/releases/download/v1.3.0-rc1/FoolCards-n-v1.3.0-rc1-Windows-x64-Portable.zip)** | `295.06 MB` | `b76e4d593944ec71` | **免安装便携版**：解压至任意目录，双击 `FoolCardsN.exe` 即可运行 |
+| **[SHA256SUMS.txt](https://github.com/luoleyan/FoolCards-n/releases/download/v1.3.0-rc1/SHA256SUMS.txt)** | `227 B` | — | 完整 SHA-256 校验值清单 |
 
 <p align="center"><img src="docs/assets/divider-fate-gold.svg" alt="" width="100%" /></p>
 
@@ -183,12 +183,12 @@
 
 <br/>
 
-#### 1. `v1.1.0-rc1` 终版独立打包双分辨率实测（目标机：`Win11 26H2 · Ryzen 7 9800X3D · 31.1 GB RAM · RX 9070 XT`）
+#### 1. `v1.3.0-rc1` 终版独立打包双分辨率实测（目标机：`Win11 26H2 · Ryzen 7 9800X3D · 31.1 GB RAM · RX 9070 XT`）
 
 | 分辨率 | 进局延迟（`≤3000 ms`） | `S1` 主菜单（`≥60 / 1% ≥45`） | `S2` 满桌面 26 卡（`≥60 / ≥45`） | `S3` 12 次结算峰值（`≥55 / Max ≤50 ms`） | `S4` 54 卡弹窗切屏（`≥60 / ≥45`） | 连续 5 局 GC 内存变化（`≤32 MB`） |
 | --- | ---: | --- | --- | --- | --- | --- |
-| **`1920×1080`** | **`15.05 ms`** | `546.28 FPS` / 1% `216.32` | `570.56 FPS` / 1% `231.52`（Max `29.95 ms`） | `642.48 FPS` / Max `38.19 ms` | `634.01 FPS` / 1% `252.48` | `1259.61 → 1251.88 MB` (**`-7.73 MB`**) |
-| **`1280×720`** | **`14.01 ms`** | `557.37 FPS` / 1% `227.65` | `541.03 FPS` / 1% `161.53`（Max `29.62 ms`） | `638.89 FPS` / Max `41.10 ms` | `652.88 FPS` / 1% `316.80` | `1265.44 → 1256.96 MB` (**`-8.47 MB`**) |
+| **`1920×1080`** | **`9.50 ms`** | `651.38 FPS` / 1% `420.67` | `635.36 FPS` / 1% `361.38`（Max `6.10 ms`） | `623.40 FPS` / Max `40.34 ms` | `622.58 FPS` / 1% `298.03` | `925.93 → 919.79 MB` (**`-6.14 MB`**) |
+| **`1280×720`** | **`10.04 ms`** | `693.93 FPS` / 1% `435.48` | `686.32 FPS` / 1% `384.37`（Max `6.32 ms`） | `668.49 FPS` / Max `41.41 ms` | `681.70 FPS` / 1% `314.47` | `920.08 → 914.77 MB` (**`-5.32 MB`**) |
 
 #### 2. M5 三档合法视野 AI 蒙特卡洛压测（1,800 局 · `0` 非法行动 · `0` 守恒失败）
 
@@ -345,6 +345,8 @@ FoolCards-n/
 | [docs/07-M5内容与平衡压测报告.md](docs/07-M5内容与平衡压测报告.md) | 三档 AI 与 8 条场地效果 1,800 局蒙特卡洛压测分析报告 |
 | [docs/08-M6候选版本发布说明.md](docs/08-M6候选版本发布说明.md) | `1.0.0-rc1` 构建清单、SHA-256、双分辨率帧率与 5 局内存实测 |
 | [docs/09-v1.1收藏与生涯迭代说明.md](docs/09-v1.1收藏与生涯迭代说明.md) | `v1.1.0-rc1` 55 卡 3D 陈列室、生涯与复盘库、17 幕走查闭环与 Win64 Shipping GitHub Release 清单 |
+| [docs/10-v1.2操控增强与每日挑战迭代说明.md](docs/10-v1.2操控增强与每日挑战迭代说明.md) | `v1.2.0-rc1` 拖拽出牌、右键详览、手柄导航、离线每日挑战、战报导出与 3 套主题本地验收记录 |
+| [docs/11-v1.3视觉光影与交互精修说明.md](docs/11-v1.3视觉光影与交互精修说明.md) | `v1.3.0-rc1` 3 主题全联动、星盘双环、SDF 定制开关/滑块、拖拽弧线、胜负变光与 `624–695 FPS` 本地验收记录 |
 | [AGENTS.md](AGENTS.md) | 工程协作入口、技术约束、验证规范与模型供应商红线指引 |
 
 ---

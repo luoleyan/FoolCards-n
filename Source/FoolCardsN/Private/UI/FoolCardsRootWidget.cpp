@@ -570,13 +570,331 @@ TSharedRef<SWidget> UFoolCardsRootWidget::WrapLuxuryModalFrame(TSharedRef<SWidge
 		.Padding(FMargin(8.f, 8.f, 8.f, 12.f))
 		[
 			SNew(SBorder)
-			.BorderImage(GetRoundedBrush(kColModalPanel, Radius, kColGoldBorder, 1.5f))
+			.BorderImage(GetRoundedBrush(GetThemeModalBg(), Radius, GetThemeGoldBorder(false), 1.5f))
 			.BorderBackgroundColor(FLinearColor::White)
 			.Padding(FMargin(0))
 			[
 				InnerContent
 			]
 		];
+}
+
+int32 UFoolCardsRootWidget::GetActiveThemeIndex() const
+{
+	return GetSettingsSub() ? FMath::Clamp(GetSettingsSub()->GetSettings().TabletopThemeIndex, 0, 2) : 0;
+}
+
+FLinearColor UFoolCardsRootWidget::GetThemePanelBg(float Alpha) const
+{
+	switch (GetActiveThemeIndex())
+	{
+	case 1:  return FLinearColor(0.095f, 0.020f, 0.036f, Alpha); // Crimson Opera velvet
+	case 2:  return FLinearColor(0.016f, 0.074f, 0.056f, Alpha); // Emerald Sanctum jade
+	default: return FLinearColor(0.016f, 0.062f, 0.100f, Alpha); // Midnight Teal
+	}
+}
+
+FLinearColor UFoolCardsRootWidget::GetThemeGlassDark(float Alpha) const
+{
+	switch (GetActiveThemeIndex())
+	{
+	case 1:  return FLinearColor(0.110f, 0.024f, 0.042f, Alpha);
+	case 2:  return FLinearColor(0.018f, 0.088f, 0.066f, Alpha);
+	default: return FLinearColor(0.020f, 0.076f, 0.118f, Alpha);
+	}
+}
+
+FLinearColor UFoolCardsRootWidget::GetThemeModalBg() const
+{
+	switch (GetActiveThemeIndex())
+	{
+	case 1:  return FLinearColor(0.118f, 0.028f, 0.048f, 0.96f);
+	case 2:  return FLinearColor(0.022f, 0.100f, 0.076f, 0.96f);
+	default: return FLinearColor(0.024f, 0.088f, 0.136f, 0.96f);
+	}
+}
+
+FLinearColor UFoolCardsRootWidget::GetThemeArenaPlate() const
+{
+	switch (GetActiveThemeIndex())
+	{
+	case 1:  return FLinearColor(0.165f, 0.042f, 0.062f, 0.78f);
+	case 2:  return FLinearColor(0.030f, 0.150f, 0.110f, 0.78f);
+	default: return FLinearColor(0.032f, 0.125f, 0.178f, 0.76f);
+	}
+}
+
+FLinearColor UFoolCardsRootWidget::GetThemeArenaTarget() const
+{
+	switch (GetActiveThemeIndex())
+	{
+	case 1:  return FLinearColor(0.340f, 0.092f, 0.112f, 0.92f);
+	case 2:  return FLinearColor(0.056f, 0.285f, 0.205f, 0.92f);
+	default: return FLinearColor(0.065f, 0.265f, 0.335f, 0.92f);
+	}
+}
+
+FLinearColor UFoolCardsRootWidget::GetThemeAccent() const
+{
+	switch (GetActiveThemeIndex())
+	{
+	case 1:  return FLinearColor(0.980f, 0.565f, 0.585f, 1.0f); // Opera Rose
+	case 2:  return FLinearColor(0.450f, 0.960f, 0.720f, 1.0f); // Jade Mint
+	default: return kColCyan;                                    // Celestial Cyan
+	}
+}
+
+FLinearColor UFoolCardsRootWidget::GetThemeBorderSubtle() const
+{
+	switch (GetActiveThemeIndex())
+	{
+	case 1:  return FLinearColor(0.680f, 0.290f, 0.340f, 0.50f);
+	case 2:  return FLinearColor(0.240f, 0.620f, 0.450f, 0.50f);
+	default: return kColBorderSubtle;
+	}
+}
+
+FLinearColor UFoolCardsRootWidget::GetThemeGoldBorder(bool bBright) const
+{
+	switch (GetActiveThemeIndex())
+	{
+	case 1:  return bBright ? FLinearColor(0.98f, 0.78f, 0.56f, 0.92f) : FLinearColor(0.88f, 0.58f, 0.40f, 0.52f);
+	case 2:  return bBright ? FLinearColor(0.84f, 0.96f, 0.68f, 0.92f) : FLinearColor(0.64f, 0.80f, 0.48f, 0.50f);
+	default: return bBright ? kColGoldBorderBright : kColGoldBorder;
+	}
+}
+
+FLinearColor UFoolCardsRootWidget::GetThemeScrim(float Alpha) const
+{
+	switch (GetActiveThemeIndex())
+	{
+	case 1:  return FLinearColor(0.165f, 0.015f, 0.036f, FMath::Clamp(Alpha * 1.50f, 0.0f, 0.68f));
+	case 2:  return FLinearColor(0.010f, 0.115f, 0.070f, FMath::Clamp(Alpha * 1.38f, 0.0f, 0.66f));
+	default: return FLinearColor(0.010f, 0.040f, 0.068f, Alpha);
+	}
+}
+
+FLinearColor UFoolCardsRootWidget::GetThemePillLead() const
+{
+	switch (GetActiveThemeIndex())
+	{
+	case 1:  return FLinearColor(0.380f, 0.105f, 0.125f, 0.96f);
+	case 2:  return FLinearColor(0.062f, 0.305f, 0.220f, 0.96f);
+	default: return kColPillLead;
+	}
+}
+
+FLinearColor UFoolCardsRootWidget::GetThemePillDark() const
+{
+	switch (GetActiveThemeIndex())
+	{
+	case 1:  return FLinearColor(0.108f, 0.028f, 0.044f, 0.90f);
+	case 2:  return FLinearColor(0.020f, 0.084f, 0.062f, 0.90f);
+	default: return kColPillDark;
+	}
+}
+
+TSharedRef<SWidget> UFoolCardsRootWidget::MakeLuxuryToggleRow(
+	const FString& Label,
+	bool bIsOn,
+	bool bEnabled,
+	const FLinearColor& OnAccentCol,
+	TFunction<void(bool)> OnToggle)
+{
+	const FLinearColor TrackFill = (!bEnabled)
+		? FLinearColor(0.12f, 0.14f, 0.16f, 0.45f)
+		: (bIsOn ? FLinearColor(OnAccentCol.R * 0.34f, OnAccentCol.G * 0.34f, OnAccentCol.B * 0.34f, 0.96f)
+				 : FLinearColor(0.05f, 0.09f, 0.12f, 0.85f));
+	const FLinearColor TrackRim = (!bEnabled)
+		? FLinearColor(0.30f, 0.34f, 0.38f, 0.30f)
+		: (bIsOn ? OnAccentCol : GetThemeBorderSubtle());
+	const FLinearColor ThumbFill = (!bEnabled)
+		? FLinearColor(0.45f, 0.48f, 0.50f, 0.65f)
+		: (bIsOn ? kColGold : FLinearColor(0.68f, 0.74f, 0.78f, 0.92f));
+
+	return SNew(SButton)
+		.ButtonStyle(FCoreStyle::Get(), "NoBorder")
+		.IsEnabled(bEnabled)
+		.ContentPadding(FMargin(0))
+		.OnClicked_Lambda([bIsOn, OnToggle]()
+		{
+			OnToggle(!bIsOn);
+			return FReply::Handled();
+		})
+		[
+			SNew(SBorder)
+			.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.62f), 8.0f, bIsOn ? FLinearColor(OnAccentCol.R, OnAccentCol.G, OnAccentCol.B, 0.34f) : FLinearColor(1.f, 1.f, 1.f, 0.06f), 1.0f))
+			.BorderBackgroundColor(FLinearColor::White)
+			.Padding(FMargin(10, 6))
+			[
+				SNew(SHorizontalBox)
+				// Sliding SDF Gilded Pill Switch
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(0, 0, 10, 0))
+				[
+					SNew(SBox).WidthOverride(42.f).HeightOverride(22.f)
+					[
+						SNew(SBorder)
+						.BorderImage(GetRoundedBrush(TrackFill, 11.0f, TrackRim, 1.2f))
+						.BorderBackgroundColor(FLinearColor::White)
+						.Padding(FMargin(3.f))
+						.HAlign(bIsOn ? HAlign_Right : HAlign_Left)
+						.VAlign(VAlign_Center)
+						[
+							SNew(SBox).WidthOverride(16.f).HeightOverride(16.f)
+							[
+								SNew(SBorder)
+								.BorderImage(GetRoundedBrush(ThumbFill, 8.0f))
+								.BorderBackgroundColor(FLinearColor::White)
+							]
+						]
+					]
+				]
+				// Text label
+				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+				[
+					SNew(STextBlock)
+					.Text(FText::FromString(Label))
+					.Font(FontRegular(12))
+					.ColorAndOpacity(bEnabled ? (bIsOn ? OnAccentCol : kColTextMain) : kColTextMuted)
+					.AutoWrapText(true)
+				]
+				// State badge
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(8, 0, 0, 0))
+				[
+					SNew(STextBlock)
+					.Text(FText::FromString(bIsOn ? TEXT("开") : TEXT("关")))
+					.Font(FontBold(11))
+					.ColorAndOpacity(bEnabled ? (bIsOn ? kColGold : kColTextMuted) : kColTextMuted)
+				]
+			]
+		];
+}
+
+TSharedRef<SWidget> UFoolCardsRootWidget::MakeLuxurySliderRow(
+	const FString& Label,
+	float Value,
+	TFunction<void(float)> OnChanged)
+{
+	const float ClampedVal = FMath::Clamp(Value, 0.0f, 1.0f);
+	const FLinearColor Accent = GetThemeAccent();
+
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 4))
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+			[
+				SNew(STextBlock).Text(FText::FromString(Label)).Font(FontBold(12)).ColorAndOpacity(kColTextMain)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SBorder)
+				.BorderImage(GetRoundedBrush(GetThemePillDark(), 6.0f, GetThemeGoldBorder(false), 1.0f))
+				.BorderBackgroundColor(FLinearColor::White)
+				.Padding(FMargin(8, 2))
+				[
+					SNew(STextBlock)
+					.Text(FText::FromString(FString::Printf(TEXT("%d%%"), FMath::RoundToInt(ClampedVal * 100.f))))
+					.Font(FontBold(11)).ColorAndOpacity(kColGold)
+				]
+			]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
+		[
+			SNew(SOverlay)
+			// Background chamfered rounded track
+			+ SOverlay::Slot().VAlign(VAlign_Center)
+			[
+				SNew(SBox).HeightOverride(8.0f)
+				[
+					SNew(SBorder)
+					.BorderImage(GetRoundedBrush(FLinearColor(0.03f, 0.05f, 0.08f, 0.90f), 4.0f, GetThemeBorderSubtle(), 1.0f))
+					.BorderBackgroundColor(FLinearColor::White)
+					.Padding(FMargin(0))
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(FMath::Max(0.001f, ClampedVal))
+						[
+							SNew(SBorder)
+							.BorderImage(GetRoundedBrush(FLinearColor::LerpUsingHSV(Accent, kColGold, 0.45f), 4.0f))
+							.BorderBackgroundColor(FLinearColor::White)
+						]
+						+ SHorizontalBox::Slot().FillWidth(FMath::Max(0.001f, 1.0f - ClampedVal))
+						[
+							SNew(SSpacer)
+						]
+					]
+				]
+			]
+			// Interactive invisible-bar slider overlay capturing crisp dragging
+			+ SOverlay::Slot().VAlign(VAlign_Center)
+			[
+				SNew(SSlider)
+				.Value(ClampedVal)
+				.SliderBarColor(FLinearColor(0.f, 0.f, 0.f, 0.f))
+				.SliderHandleColor(kColGold)
+				.OnValueChanged_Lambda([OnChanged](float V) { OnChanged(V); })
+			]
+		];
+}
+
+TSharedRef<SWidget> UFoolCardsRootWidget::MakePrimarySheenButton(
+	const FString& Label,
+	int32 FontSize,
+	FMargin BtnPadding,
+	FOnClicked OnClicked)
+{
+	return SNew(SOverlay)
+		.Clipping(EWidgetClipping::ClipToBounds)
+		+ SOverlay::Slot()
+		[
+			MakeStyledButton(Label, kColGoldBtn, FLinearColor(0.08f, 0.05f, 0.02f, 1.0f), FontSize, BtnPadding, true, OnClicked)
+		]
+		+ SOverlay::Slot()
+		.HAlign(HAlign_Left)
+		.VAlign(VAlign_Fill)
+		[
+			SAssignNew(PrimarySheenStrip, SBorder)
+			.Visibility(EVisibility::HitTestInvisible)
+			.BorderImage(GetRoundedBrush(FLinearColor(1.0f, 0.96f, 0.80f, 0.28f), 2.0f))
+			.BorderBackgroundColor(FLinearColor::White)
+			.RenderTransform(FSlateRenderTransform(FShear2D(-0.32f, 0.0f), FVector2D(-90.0f, 0.0f)))
+			[
+				SNew(SBox).WidthOverride(42.f)
+			]
+		];
+}
+
+void UFoolCardsRootWidget::UpdateDragTetherDots(const FGeometry& RootGeo)
+{
+	if (!bDraggingHandCard)
+	{
+		for (int32 i = 0; i < 8; ++i)
+		{
+			if (DragTetherDots[i].IsValid())
+			{
+				DragTetherDots[i]->SetVisibility(EVisibility::Collapsed);
+			}
+		}
+		return;
+	}
+
+	const FVector2D StartLocal = RootGeo.AbsoluteToLocal(DragStartScreenPos);
+	const FVector2D EndLocal = RootGeo.AbsoluteToLocal(DragCurrentScreenPos);
+	const FVector2D MidCtrl = (StartLocal + EndLocal) * 0.5f + FVector2D(0.0f, -FMath::Clamp(FMath::Abs(EndLocal.X - StartLocal.X) * 0.22f + 42.0f, 40.0f, 120.0f));
+	const FLinearColor DotCol = (DragHoverArenaIndex >= 0) ? kColGold : GetThemeAccent();
+
+	for (int32 i = 0; i < 8; ++i)
+	{
+		if (!DragTetherDots[i].IsValid()) continue;
+		const float T = static_cast<float>(i + 1) / 9.0f;
+		const float OneMinusT = 1.0f - T;
+		const FVector2D Pt = StartLocal * (OneMinusT * OneMinusT) + MidCtrl * (2.0f * OneMinusT * T) + EndLocal * (T * T);
+		const float DotAlpha = 0.28f + 0.68f * FMath::Sin(T * PI);
+		DragTetherDots[i]->SetVisibility(EVisibility::HitTestInvisible);
+		DragTetherDots[i]->SetBorderBackgroundColor(FLinearColor(DotCol.R, DotCol.G, DotCol.B, DotAlpha));
+		DragTetherDots[i]->SetRenderTransform(FSlateRenderTransform(Pt - FVector2D(4.0f, 4.0f)));
+	}
 }
 
 void UFoolCardsRootWidget::OpenMainMenu()
@@ -607,7 +925,7 @@ void UFoolCardsRootWidget::OpenMainMenu()
 	RebuildUI();
 }
 
-void UFoolCardsRootWidget::StartNewMatchFromUI(bool bUseCustomSeed, int64 CustomSeed)
+void UFoolCardsRootWidget::StartNewMatchFromUI(bool bUseCustomSeed, int64 CustomSeed, bool bAsDailyChallenge)
 {
 	UFoolCardsMatchSubsystem* MatchSub = GetMatchSub();
 	if (!MatchSub)
@@ -629,8 +947,14 @@ void UFoolCardsRootWidget::StartNewMatchFromUI(bool bUseCustomSeed, int64 Custom
 		}
 	}
 
+	bCurrentMatchIsDaily = bAsDailyChallenge;
+	CurrentDailyDateKey = bAsDailyChallenge ? UFoolCardsCareerSubsystem::GetTodayDailyChallengeDateKey() : 0;
+	bCopiedReportFeedback = false;
 	const bool bTimerOn = GetSettingsSub() ? GetSettingsSub()->GetSettings().bEnableTurnTimer60s : false;
-	const EFoolAIDifficulty SelectedDifficulty = GetSettingsSub() ? GetSettingsSub()->GetSettings().AIDifficulty : EFoolAIDifficulty::Standard;
+	// Daily Fate Seed Challenge locks opponent to Standard AI so scores/streaks are comparable across days
+	const EFoolAIDifficulty SelectedDifficulty = bAsDailyChallenge
+		? EFoolAIDifficulty::Standard
+		: (GetSettingsSub() ? GetSettingsSub()->GetSettings().AIDifficulty : EFoolAIDifficulty::Standard);
 	MatchSessionCounter++;
 	LastMatchNewUnlocks.Empty();
 	LastCopiedSeed = MIN_int64;
@@ -639,8 +963,13 @@ void UFoolCardsRootWidget::StartNewMatchFromUI(bool bUseCustomSeed, int64 Custom
 	TurnBannerHeadline.Empty();
 	bShouldPulseEndTurn = false;
 	bDraggingShowroomCard = false;
+	bDraggingHandCard = false;
+	PendingDragHandCardId = -1;
+	DragHoverArenaIndex = -1;
+	FocusedArenaIndex = 0;
 	SelectedHandCardId = -1;
 	ActiveModal = EFoolUIModal::None;
+	ModalBeforeInspect = EFoolUIModal::None;
 	PendingConfirm = EFoolUIConfirmKind::None;
 	ActiveScreen = EFoolUIScreen::Battle;
 	LastDisplayedTimerSecond = -1;
@@ -658,9 +987,110 @@ void UFoolCardsRootWidget::StartNewMatchFromUI(bool bUseCustomSeed, int64 Custom
 	}
 
 	MatchSub->StartNewMatch(Seed, bTimerOn, SelectedDifficulty);
-	ShowToast(FString::Printf(TEXT("对局开始 · 第 1 回合（左场效果已揭晓） | %s | Seed: %lld"),
-		*UFoolCardsCardDataAsset::GetAIOpponentTitle(SelectedDifficulty).ToString(), Seed), kColCyan);
+	if (bAsDailyChallenge)
+	{
+		ShowToast(FString::Printf(TEXT("✦ 今日命运挑战 %04d-%02d-%02d | 标准 AI · Seed: %lld（离线确定性种子）"),
+			CurrentDailyDateKey / 10000, (CurrentDailyDateKey / 100) % 100, CurrentDailyDateKey % 100, Seed), kColGold);
+	}
+	else
+	{
+		ShowToast(FString::Printf(TEXT("对局开始 · 第 1 回合（左场效果已揭晓） | %s | Seed: %lld"),
+			*UFoolCardsCardDataAsset::GetAIOpponentTitle(SelectedDifficulty).ToString(), Seed), kColCyan);
+	}
 	RebuildUI();
+}
+
+void UFoolCardsRootWidget::StartDailyChallengeFromUI()
+{
+	const int32 DateKey = UFoolCardsCareerSubsystem::GetTodayDailyChallengeDateKey();
+	const int64 DailySeed = UFoolCardsCareerSubsystem::GetDailyChallengeSeedForDateKey(DateKey);
+	StartNewMatchFromUI(true, DailySeed, true);
+}
+
+void UFoolCardsRootWidget::OpenCardInspectLoupe(int32 CardId)
+{
+	if (CardId < 0)
+	{
+		return;
+	}
+	if (ActiveModal != EFoolUIModal::CardInspect)
+	{
+		ModalBeforeInspect = ActiveModal;
+	}
+	InspectCardId = CardId;
+	ActiveModal = EFoolUIModal::CardInspect;
+	if (UFoolCardsAudioSubsystem* Audio = GetAudioSub())
+	{
+		Audio->PlayCue(EFoolAudioCue::CardSelect);
+	}
+	RebuildUI();
+}
+
+FString UFoolCardsRootWidget::BuildShareableMatchReport(const FFoolPlayerVisibleViewUE& FinalView) const
+{
+	const UFoolCardsCardDataAsset* Catalog = GetAssetSub() ? GetAssetSub()->GetCardCatalog() : nullptr;
+	auto FormatCards = [&](const TArray<FFoolCardInstanceUE>& Cards) -> FString
+	{
+		FString Out;
+		for (int32 i = 0; i < Cards.Num(); ++i)
+		{
+			if (i > 0) Out += TEXT(", ");
+			Out += FormatCardNameForLog(Cards[i].CardId, Catalog);
+		}
+		return Out.IsEmpty() ? TEXT("（无）") : Out;
+	};
+	auto FormatWildcards = [&](const FFoolScoreBreakdownUE& Score) -> FString
+	{
+		FString Out;
+		for (const FFoolWildcardAssignmentUE& W : Score.WildcardAssignments)
+		{
+			Out += FString::Printf(TEXT(" [%s→%s%s]"),
+				*FormatCardNameForLog(W.OriginalCardId, Catalog),
+				*UFoolCardsCardDataAsset::GetSuitDisplayName(W.AssignedSuit).ToString(),
+				*UFoolCardsCardDataAsset::GetRankShortText(W.AssignedRank).ToString());
+		}
+		return Out;
+	};
+
+	const FFoolMatchResultUE& Res = FinalView.FinalResult;
+	const FString OutcomeLabel = (Res.Outcome == EFoolMatchOutcome::PlayerWin)
+		? TEXT("胜利 (VICTORY)")
+		: (Res.Outcome == EFoolMatchOutcome::AIWin ? TEXT("惜败 (DEFEAT)") : TEXT("平局 (DRAW)"));
+	const FString DailyLine = bCurrentMatchIsDaily
+		? FString::Printf(TEXT(" · 今日命运挑战 %04d-%02d-%02d"),
+			CurrentDailyDateKey / 10000, (CurrentDailyDateKey / 100) % 100, CurrentDailyDateKey % 100)
+		: FString();
+
+	FString Report;
+	Report += FString::Printf(TEXT("# FoolCards-n 愚者牌战报（v1.2.0-rc1%s）\n"), *DailyLine);
+	Report += FString::Printf(TEXT("- **结果**：%s（赢场 %d : %d，平场 %d | 全场总分 %d : %d）\n"),
+		*OutcomeLabel, Res.PlayerArenaWins, Res.AIArenaWins, Res.TiedArenas, Res.PlayerTotalScore, Res.AITotalScore);
+	Report += FString::Printf(TEXT("- **对手与种子**：%s | Seed: `%lld`\n\n"),
+		*UFoolCardsCardDataAsset::GetAIOpponentTitle(FinalView.AIDifficulty).ToString(), FinalView.MatchSeed);
+
+	for (int32 i = 0; i < FinalView.Arenas.Num() && i < 3; ++i)
+	{
+		const FFoolArenaViewUE& A = FinalView.Arenas[i];
+		const FString ArenaWinner = (A.Leader == EFoolArenaWinner::Player) ? TEXT("我方胜")
+			: (A.Leader == EFoolArenaWinner::AI ? TEXT("对手胜") : TEXT("平局"));
+		Report += FString::Printf(TEXT("## %s — %s（%d : %d）\n"),
+			GetArenaName(i), *ArenaWinner, A.PlayerScore.TotalScore, A.AIScore.TotalScore);
+		Report += FString::Printf(TEXT("- 效果：【%s】\n"),
+			*UFoolCardsCardDataAsset::GetEffectDisplayName(A.RevealedEffectId).ToString());
+		Report += FString::Printf(TEXT("- 公共牌：%s\n"), *FormatCards(A.PublicCards));
+		Report += FString::Printf(TEXT("- 我方投入：%s → %s(%d) + 点数 %d + 特殊 %d = **%d**%s\n"),
+			*FormatCards(A.PlayerCommitted),
+			*UFoolCardsCardDataAsset::GetHandRankDisplayName(A.PlayerScore.BestHandRank).ToString(),
+			A.PlayerScore.HandBonus, A.PlayerScore.BaseCardPoints, A.PlayerScore.EffectBonus, A.PlayerScore.TotalScore,
+			*FormatWildcards(A.PlayerScore));
+		Report += FString::Printf(TEXT("- 对手投入：%s → %s(%d) + 点数 %d + 特殊 %d = **%d**%s\n\n"),
+			*FormatCards(A.AICommitted),
+			*UFoolCardsCardDataAsset::GetHandRankDisplayName(A.AIScore.BestHandRank).ToString(),
+			A.AIScore.HandBonus, A.AIScore.BaseCardPoints, A.AIScore.EffectBonus, A.AIScore.TotalScore,
+			*FormatWildcards(A.AIScore));
+	}
+	Report += TEXT("> 可在主菜单输入相同 Seed 完整复现本局（G0 v1.0 冻结确定性规则）。\n");
+	return Report;
 }
 
 TArray<int32> UFoolCardsRootWidget::GetFilteredShowroomCardIds() const
@@ -789,17 +1219,21 @@ void UFoolCardsRootWidget::OnMatchViewUpdatedCallback(const FFoolPlayerVisibleVi
 	{
 		if (UFoolCardsCareerSubsystem* CareerSub = GetCareerSub())
 		{
-			CareerSub->RecordCompletedMatch(NewView, MatchSessionCounter, LastMatchNewUnlocks, true);
+			CareerSub->RecordCompletedMatch(NewView, MatchSessionCounter, LastMatchNewUnlocks, true, bCurrentMatchIsDaily, CurrentDailyDateKey);
 		}
 		ActiveScreen = EFoolUIScreen::MatchResult;
 		ActiveModal = EFoolUIModal::None;
+		ModalBeforeInspect = EFoolUIModal::None;
 		PendingConfirm = EFoolUIConfirmKind::None;
 		SelectedHandCardId = -1;
+		bDraggingHandCard = false;
+		PendingDragHandCardId = -1;
 		ToastText.Empty();
 		ToastSecondsRemaining = 0.0f;
 		if (TabletopStage.IsValid())
 		{
 			TabletopStage->SetStageMode(EFoolStageVisualMode::MatchResult);
+			TabletopStage->SetMatchResultAtmosphere(NewView.FinalResult.Outcome);
 		}
 	}
 
@@ -880,6 +1314,7 @@ void UFoolCardsRootWidget::OnSettingsChangedCallback(const FFoolCardsUserSetting
 	if (TabletopStage.IsValid())
 	{
 		TabletopStage->SetReducedMotion(NewSettings.bReducedMotion);
+		TabletopStage->SetVisualTheme(NewSettings.TabletopThemeIndex);
 	}
 	if (NewSettings.bReducedMotion)
 	{
@@ -930,15 +1365,62 @@ void UFoolCardsRootWidget::RefreshTimerBannerIfNeeded(float DeltaSeconds)
 		}
 	}
 
-	// 2. MainMenu Brand Emblem subtle celestial gold-cyan breathing halo
-	if (ActiveScreen == EFoolUIScreen::MainMenu && MainMenuEmblemGlowBorder.IsValid() && !bReduced)
+	// 2. MainMenu Brand Emblem breathing halo + counter-rotating celestial astrolabe rings
+	if (ActiveScreen == EFoolUIScreen::MainMenu && !bReduced)
 	{
-		const float Wave = 0.5f + 0.5f * FMath::Sin(UiAmbientTime * 1.9f);
-		const FLinearColor HaloCol = FLinearColor::LerpUsingHSV(
-			FLinearColor(0.32f, 0.85f, 0.80f, 0.45f),
-			FLinearColor(0.96f, 0.84f, 0.54f, 0.88f),
-			Wave);
-		MainMenuEmblemGlowBorder->SetBorderBackgroundColor(HaloCol);
+		if (MainMenuEmblemGlowBorder.IsValid())
+		{
+			const float Wave = 0.5f + 0.5f * FMath::Sin(UiAmbientTime * 1.9f);
+			const FLinearColor HaloCol = FLinearColor::LerpUsingHSV(
+				FLinearColor(GetThemeAccent().R, GetThemeAccent().G, GetThemeAccent().B, 0.45f),
+				FLinearColor(0.96f, 0.84f, 0.54f, 0.88f),
+				Wave);
+			MainMenuEmblemGlowBorder->SetBorderBackgroundColor(HaloCol);
+		}
+		if (MainMenuAstrolabeOuter.IsValid())
+		{
+			const float AngleRad = UiAmbientTime * 0.09f;
+			MainMenuAstrolabeOuter->SetRenderTransform(FSlateRenderTransform(FQuat2D(AngleRad)));
+		}
+		if (MainMenuAstrolabeInner.IsValid())
+		{
+			const float AngleRad = -UiAmbientTime * 0.14f;
+			const float Breath = 0.985f + 0.025f * FMath::Sin(UiAmbientTime * 1.1f);
+			MainMenuAstrolabeInner->SetRenderTransform(FSlateRenderTransform(Concatenate(FScale2D(Breath, Breath), FQuat2D(AngleRad))));
+		}
+	}
+
+	// 2b. Primary CTA periodic champagne-gold diagonal sheen sweep (0 shaders, clipped SBorder)
+	if (PrimarySheenStrip.IsValid())
+	{
+		if (bReduced)
+		{
+			PrimarySheenStrip->SetVisibility(EVisibility::Collapsed);
+		}
+		else
+		{
+			const float Cycle = FMath::Fmod(UiAmbientTime, 4.4f);
+			if (Cycle < 0.82f)
+			{
+				const float T = Cycle / 0.82f;
+				const float Eased = T * T * (3.0f - 2.0f * T);
+				PrimarySheenStrip->SetVisibility(EVisibility::HitTestInvisible);
+				PrimarySheenStrip->SetRenderTransform(FSlateRenderTransform(FShear2D(-0.32f, 0.0f), FVector2D(-90.0f + Eased * 520.0f, 0.0f)));
+			}
+			else
+			{
+				PrimarySheenStrip->SetVisibility(EVisibility::Collapsed);
+			}
+		}
+	}
+
+	// 2c. Showroom glowing pedestal ring gentle breath
+	if (ActiveScreen == EFoolUIScreen::CardShowroom && ShowroomHaloRing.IsValid() && !bReduced)
+	{
+		const float Pulse = 0.5f + 0.5f * FMath::Sin(UiAmbientTime * 2.1f);
+		const float S = 0.97f + 0.05f * Pulse;
+		ShowroomHaloRing->SetRenderTransform(FSlateRenderTransform(FScale2D(S, S)));
+		ShowroomHaloRing->SetRenderOpacity(0.45f + 0.35f * Pulse);
 	}
 
 	// 3. Smooth Toast Fade-Out before clearing
@@ -968,12 +1450,12 @@ void UFoolCardsRootWidget::RefreshTimerBannerIfNeeded(float DeltaSeconds)
 			if (TurnBannerTimer > 0.0f && !bReduced)
 			{
 				TurnBannerTimer = FMath::Max(0.0f, TurnBannerTimer - DeltaSeconds);
-				const float InAlpha = FMath::Clamp((1.75f - TurnBannerTimer) / 0.22f, 0.0f, 1.0f);
-				const float OutAlpha = FMath::Clamp(TurnBannerTimer / 0.36f, 0.0f, 1.0f);
+				const float InAlpha = FMath::Clamp((1.75f - TurnBannerTimer) / 0.14f, 0.0f, 1.0f);
+				const float OutAlpha = FMath::Clamp(TurnBannerTimer / 0.34f, 0.0f, 1.0f);
 				const float Alpha = FMath::Min(InAlpha, OutAlpha);
 				TurnBannerBorder->SetVisibility(Alpha > 0.02f ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
 				TurnBannerBorder->SetRenderOpacity(Alpha);
-				const float SlideY = (1.0f - InAlpha) * -10.0f + (1.0f - OutAlpha) * -8.0f;
+				const float SlideY = (1.0f - InAlpha) * -6.0f + (1.0f - OutAlpha) * -4.0f;
 				TurnBannerBorder->SetRenderTransform(FSlateRenderTransform(FVector2D(0.0f, SlideY)));
 			}
 			else
@@ -990,7 +1472,7 @@ void UFoolCardsRootWidget::RefreshTimerBannerIfNeeded(float DeltaSeconds)
 			{
 				const float Pulse = 0.5f + 0.5f * FMath::Sin(UiAmbientTime * 4.2f);
 				EndTurnPulseBorder->SetBorderBackgroundColor(FLinearColor::LerpUsingHSV(
-					FLinearColor(0.32f, 0.88f, 0.84f, 0.50f),
+					FLinearColor(GetThemeAccent().R, GetThemeAccent().G, GetThemeAccent().B, 0.52f),
 					FLinearColor(0.98f, 0.88f, 0.54f, 0.98f),
 					Pulse));
 			}
@@ -1008,13 +1490,14 @@ void UFoolCardsRootWidget::RefreshTimerBannerIfNeeded(float DeltaSeconds)
 			{
 				const float Pulse = bReduced ? 0.85f : (0.55f + 0.45f * FMath::Sin(UiAmbientTime * 3.6f + i * 0.6f));
 				ArenaPulseBorders[i]->SetBorderBackgroundColor(FLinearColor::LerpUsingHSV(
-					FLinearColor(0.28f, 0.82f, 0.80f, 0.68f),
+					FLinearColor(GetThemeAccent().R, GetThemeAccent().G, GetThemeAccent().B, 0.72f),
 					FLinearColor(0.96f, 0.86f, 0.56f, 0.96f),
 					Pulse));
 			}
 			else
 			{
-				ArenaPulseBorders[i]->SetBorderBackgroundColor(FLinearColor(0.24f, 0.46f, 0.52f, 0.36f));
+				const FLinearColor IdleRim = GetThemeBorderSubtle();
+				ArenaPulseBorders[i]->SetBorderBackgroundColor(FLinearColor(IdleRim.R, IdleRim.G, IdleRim.B, 0.44f));
 			}
 		}
 
@@ -1400,8 +1883,21 @@ void UFoolCardsRootWidget::HandleOpenModal(EFoolUIModal Modal)
 
 void UFoolCardsRootWidget::HandleCloseModal()
 {
+	if (ActiveModal == EFoolUIModal::CardInspect)
+	{
+		ActiveModal = ModalBeforeInspect;
+		ModalBeforeInspect = EFoolUIModal::None;
+		InspectCardId = -1;
+		if (UFoolCardsAudioSubsystem* Audio = GetAudioSub())
+		{
+			Audio->PlayCue(EFoolAudioCue::UIButtonClick);
+		}
+		RebuildUI();
+		return;
+	}
 	const bool bWasPausedModal = (ActiveModal == EFoolUIModal::PauseAndSettings);
 	ActiveModal = EFoolUIModal::None;
+	ModalBeforeInspect = EFoolUIModal::None;
 	if (UFoolCardsAudioSubsystem* Audio = GetAudioSub())
 	{
 		Audio->PlayCue(EFoolAudioCue::UIButtonClick);
@@ -1433,7 +1929,14 @@ void UFoolCardsRootWidget::HandleConfirmAccepted()
 	}
 	else if (Kind == EFoolUIConfirmKind::RestartMatch)
 	{
-		StartNewMatchFromUI(false, 0);
+		if (bCurrentMatchIsDaily)
+		{
+			StartDailyChallengeFromUI();
+		}
+		else
+		{
+			StartNewMatchFromUI(false, 0);
+		}
 	}
 	else if (Kind == EFoolUIConfirmKind::ReturnToMainMenu)
 	{
@@ -1457,20 +1960,32 @@ void UFoolCardsRootWidget::HandleConfirmCancelled()
 	RebuildUI();
 }
 
-// P1 Minimum Keyboard Main Flow (G0-11 / FR-026 / AT-10)
+// P1 Minimum Keyboard Main Flow + FR-021 Keyboard Enhanced & XInput Gamepad Full Navigation
 FReply UFoolCardsRootWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
 {
 	const FKey Key = InKeyEvent.GetKey();
+	const bool bGamepadKey = Key.IsGamepadKey();
+	if (bGamepadKey != bUsingGamepadInput && (bGamepadKey || Key == EKeys::Escape || Key == EKeys::Enter || Key == EKeys::SpaceBar || Key == EKeys::Q || Key == EKeys::W || Key == EKeys::E))
+	{
+		bUsingGamepadInput = bGamepadKey;
+	}
+
+	const bool bBack = (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right);
+	const bool bAccept = (Key == EKeys::Enter || Key == EKeys::Gamepad_FaceButton_Bottom);
+	const bool bLeft = (Key == EKeys::Left || Key == EKeys::Gamepad_DPad_Left || Key == EKeys::Gamepad_LeftShoulder);
+	const bool bRight = (Key == EKeys::Right || Key == EKeys::Gamepad_DPad_Right || Key == EKeys::Gamepad_RightShoulder);
+	const bool bUp = (Key == EKeys::Up || Key == EKeys::Gamepad_DPad_Up);
+	const bool bDown = (Key == EKeys::Down || Key == EKeys::Gamepad_DPad_Down);
 
 	// 1. Secondary Confirm Dialog priority
 	if (PendingConfirm != EFoolUIConfirmKind::None)
 	{
-		if (Key == EKeys::Escape)
+		if (bBack)
 		{
 			HandleConfirmCancelled();
 			return FReply::Handled();
 		}
-		if (Key == EKeys::Enter || Key == EKeys::SpaceBar)
+		if (bAccept || Key == EKeys::SpaceBar)
 		{
 			HandleConfirmAccepted();
 			return FReply::Handled();
@@ -1478,83 +1993,111 @@ FReply UFoolCardsRootWidget::NativeOnKeyDown(const FGeometry& InGeometry, const 
 		return FReply::Handled();
 	}
 
-	// 2. Active Modal priority
+	// 2. Active Modal priority (including LB/RB tab/filter cycling for mouse-free navigation!)
 	if (ActiveModal != EFoolUIModal::None)
 	{
-		if (Key == EKeys::Escape)
+		if (bBack)
 		{
 			HandleCloseModal();
 			return FReply::Handled();
 		}
+		if (ActiveModal == EFoolUIModal::CareerVault && (bLeft || bRight))
+		{
+			const int32 Delta = bRight ? 1 : -1;
+			CareerTabIndex = (CareerTabIndex + Delta + 3) % 3;
+			if (UFoolCardsAudioSubsystem* Audio = GetAudioSub()) Audio->PlayCue(EFoolAudioCue::UIButtonClick);
+			RebuildUI();
+			return FReply::Handled();
+		}
+		if (ActiveModal == EFoolUIModal::DeckTracker && (bLeft || bRight))
+		{
+			const int32 Delta = bRight ? 1 : -1;
+			DeckTrackerFilterIndex = (DeckTrackerFilterIndex + Delta + 4) % 4;
+			if (UFoolCardsAudioSubsystem* Audio = GetAudioSub()) Audio->PlayCue(EFoolAudioCue::UIButtonClick);
+			RebuildUI();
+			return FReply::Handled();
+		}
+		if (ActiveModal == EFoolUIModal::CardInspect && (Key == EKeys::C || Key == EKeys::Gamepad_FaceButton_Top))
+		{
+			OpenCardShowroom(InspectCardId);
+			return FReply::Handled();
+		}
 		return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
 	}
 
-	// 3. Main Menu keyboard shortcuts
+	// 3. Main Menu keyboard & gamepad shortcuts
 	if (ActiveScreen == EFoolUIScreen::MainMenu)
 	{
-		if (Key == EKeys::Enter)
+		if (bUp || bDown || Key == EKeys::Tab)
 		{
-			StartNewMatchFromUI(false, 0);
+			const int32 Delta = (bUp || (Key == EKeys::Tab && InKeyEvent.IsShiftDown())) ? -1 : 1;
+			MenuFocusIndex = (MenuFocusIndex + Delta + 6) % 6;
+			if (UFoolCardsAudioSubsystem* Audio = GetAudioSub()) Audio->PlayCue(EFoolAudioCue::CardSelect);
+			RebuildUI();
 			return FReply::Handled();
 		}
-		if (Key == EKeys::C)
+		if (bAccept)
 		{
-			OpenCardShowroom(ShowroomSelectedCardId);
+			switch (MenuFocusIndex)
+			{
+			case 1: StartDailyChallengeFromUI(); break;
+			case 2: OpenCardShowroom(ShowroomSelectedCardId); break;
+			case 3: OpenCareerVault(0); break;
+			case 4: HandleOpenModal(EFoolUIModal::HandGuide); break;
+			case 5: HandleOpenModal(EFoolUIModal::PauseAndSettings); break;
+			default: StartNewMatchFromUI(false, 0); break;
+			}
 			return FReply::Handled();
 		}
-		if (Key == EKeys::V)
-		{
-			OpenCareerVault(0);
-			return FReply::Handled();
-		}
-		if (Key == EKeys::H)
-		{
-			HandleOpenModal(EFoolUIModal::HandGuide);
-			return FReply::Handled();
-		}
+		if (Key == EKeys::T) { StartDailyChallengeFromUI(); return FReply::Handled(); }
+		if (Key == EKeys::C || Key == EKeys::Gamepad_FaceButton_Left) { OpenCardShowroom(ShowroomSelectedCardId); return FReply::Handled(); }
+		if (Key == EKeys::V || Key == EKeys::Gamepad_FaceButton_Top) { OpenCareerVault(0); return FReply::Handled(); }
+		if (Key == EKeys::H) { HandleOpenModal(EFoolUIModal::HandGuide); return FReply::Handled(); }
+		if (Key == EKeys::Gamepad_Special_Right) { HandleOpenModal(EFoolUIModal::PauseAndSettings); return FReply::Handled(); }
 		return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
 	}
 
-	// 3B. 55-Card Showroom keyboard shortcuts
+	// 3B. 55-Card Showroom keyboard & gamepad shortcuts
 	if (ActiveScreen == EFoolUIScreen::CardShowroom)
 	{
-		if (Key == EKeys::Escape)
+		if (bBack)
 		{
 			OpenMainMenu();
 			return FReply::Handled();
 		}
-		if (Key == EKeys::F || Key == EKeys::SpaceBar)
+		if (Key == EKeys::F || Key == EKeys::SpaceBar || Key == EKeys::Gamepad_FaceButton_Top)
 		{
 			ToggleShowroomFlip();
 			return FReply::Handled();
 		}
-		if (Key == EKeys::Left)
+		if (Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Gamepad_RightShoulder)
 		{
-			StepShowroomCard(-1);
+			const int32 Delta = (Key == EKeys::Gamepad_RightShoulder) ? 1 : -1;
+			ShowroomFilterIndex = (ShowroomFilterIndex + Delta + 6) % 6;
+			const TArray<int32> NextIds = GetFilteredShowroomCardIds();
+			if (NextIds.Num() > 0) { SelectShowroomCard(NextIds[0]); }
 			return FReply::Handled();
 		}
-		if (Key == EKeys::Right)
-		{
-			StepShowroomCard(1);
-			return FReply::Handled();
-		}
+		if (Key == EKeys::Left || Key == EKeys::Gamepad_DPad_Left) { StepShowroomCard(-1); return FReply::Handled(); }
+		if (Key == EKeys::Right || Key == EKeys::Gamepad_DPad_Right) { StepShowroomCard(1); return FReply::Handled(); }
 		return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
 	}
 
-	// 4. Match Result keyboard shortcuts
+	// 4. Match Result keyboard & gamepad shortcuts
 	if (ActiveScreen == EFoolUIScreen::MatchResult)
 	{
-		if (Key == EKeys::Enter || Key == EKeys::SpaceBar)
+		if (bAccept || Key == EKeys::SpaceBar)
 		{
-			StartNewMatchFromUI(false, 0);
+			if (bCurrentMatchIsDaily) StartDailyChallengeFromUI();
+			else StartNewMatchFromUI(false, 0);
 			return FReply::Handled();
 		}
-		if (Key == EKeys::V)
+		if (Key == EKeys::V || Key == EKeys::Gamepad_FaceButton_Top)
 		{
 			OpenCareerVault(0);
 			return FReply::Handled();
 		}
-		if (Key == EKeys::Escape)
+		if (bBack)
 		{
 			OpenMainMenu();
 			return FReply::Handled();
@@ -1562,14 +2105,19 @@ FReply UFoolCardsRootWidget::NativeOnKeyDown(const FGeometry& InGeometry, const 
 		return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
 	}
 
-	// 5. Battle Tabletop P1 Keyboard Main Flow:
-	//    Esc (cancel selection / pause), 1-7 (select hand), Q/W/E (place arena 0/1/2),
-	//    Z (undo), R (swap), Space (end turn), D (deck tracker), H (hand guide)
+	// 5. Battle Tabletop P1 Keyboard Main Flow + FR-021 Arrow/Tab/Gamepad Enhanced Navigation
 	if (ActiveScreen == EFoolUIScreen::Battle)
 	{
-		if (Key == EKeys::Escape)
+		if (bBack)
 		{
-			if (SelectedHandCardId >= 0)
+			if (bDraggingHandCard)
+			{
+				bDraggingHandCard = false;
+				PendingDragHandCardId = -1;
+				DragHoverArenaIndex = -1;
+				RebuildUI();
+			}
+			else if (SelectedHandCardId >= 0)
 			{
 				SelectedHandCardId = -1;
 				RebuildUI();
@@ -1578,6 +2126,46 @@ FReply UFoolCardsRootWidget::NativeOnKeyDown(const FGeometry& InGeometry, const 
 			{
 				HandleOpenModal(EFoolUIModal::PauseAndSettings);
 			}
+			return FReply::Handled();
+		}
+
+		// Left/Right/LB/RB cycles hand selection cleanly without requiring number keys
+		if (bLeft || bRight)
+		{
+			if (UFoolCardsMatchSubsystem* MatchSub = GetMatchSub())
+			{
+				const FFoolPlayerVisibleViewUE View = MatchSub->GetPlayerVisibleView();
+				const int32 N = View.PlayerHand.Num();
+				if (N > 0)
+				{
+					int32 CurIdx = -1;
+					for (int32 i = 0; i < N; ++i)
+					{
+						if (View.PlayerHand[i].CardId == SelectedHandCardId) { CurIdx = i; break; }
+					}
+					const int32 NextIdx = (CurIdx < 0)
+						? (bRight ? 0 : N - 1)
+						: ((CurIdx + (bRight ? 1 : -1) + N) % N);
+					HandleSelectHandCard(View.PlayerHand[NextIdx].CardId);
+				}
+			}
+			return FReply::Handled();
+		}
+
+		// Up/Down/Tab shifts focused target arena (0/1/2)
+		if (bUp || bDown || Key == EKeys::Tab)
+		{
+			const int32 Delta = (bUp || (Key == EKeys::Tab && InKeyEvent.IsShiftDown())) ? -1 : 1;
+			FocusedArenaIndex = (FocusedArenaIndex + Delta + 3) % 3;
+			if (UFoolCardsAudioSubsystem* Audio = GetAudioSub()) Audio->PlayCue(EFoolAudioCue::CardSelect);
+			RebuildUI();
+			return FReply::Handled();
+		}
+
+		// Enter / Gamepad A places selected card directly into FocusedArenaIndex
+		if (bAccept && SelectedHandCardId >= 0)
+		{
+			HandlePlaceSelectedCardInArena(FocusedArenaIndex);
 			return FReply::Handled();
 		}
 
@@ -1600,17 +2188,46 @@ FReply UFoolCardsRootWidget::NativeOnKeyDown(const FGeometry& InGeometry, const 
 			}
 		}
 
-		if (Key == EKeys::Q) { HandlePlaceSelectedCardInArena(0); return FReply::Handled(); }
-		if (Key == EKeys::W) { HandlePlaceSelectedCardInArena(1); return FReply::Handled(); }
-		if (Key == EKeys::E) { HandlePlaceSelectedCardInArena(2); return FReply::Handled(); }
-		if (Key == EKeys::Z) { HandleUndoLastCard(); return FReply::Handled(); }
-		if (Key == EKeys::R) { HandleSwapSelectedCard(); return FReply::Handled(); }
-		if (Key == EKeys::SpaceBar) { HandleEndTurnPressed(false); return FReply::Handled(); }
-		if (Key == EKeys::D) { HandleOpenModal(EFoolUIModal::DeckTracker); return FReply::Handled(); }
-		if (Key == EKeys::H) { HandleOpenModal(EFoolUIModal::HandGuide); return FReply::Handled(); }
+		if (Key == EKeys::Q) { FocusedArenaIndex = 0; HandlePlaceSelectedCardInArena(0); return FReply::Handled(); }
+		if (Key == EKeys::W) { FocusedArenaIndex = 1; HandlePlaceSelectedCardInArena(1); return FReply::Handled(); }
+		if (Key == EKeys::E) { FocusedArenaIndex = 2; HandlePlaceSelectedCardInArena(2); return FReply::Handled(); }
+		if (Key == EKeys::Z || Key == EKeys::Gamepad_FaceButton_Left) { HandleUndoLastCard(); return FReply::Handled(); }
+		if (Key == EKeys::R || Key == EKeys::Gamepad_RightThumbstick) { HandleSwapSelectedCard(); return FReply::Handled(); }
+		if (Key == EKeys::SpaceBar || Key == EKeys::Gamepad_Special_Right) { HandleEndTurnPressed(false); return FReply::Handled(); }
+		if (Key == EKeys::D || Key == EKeys::Gamepad_Special_Left) { HandleOpenModal(EFoolUIModal::DeckTracker); return FReply::Handled(); }
+		if (Key == EKeys::H || Key == EKeys::Gamepad_FaceButton_Top) { HandleOpenModal(EFoolUIModal::HandGuide); return FReply::Handled(); }
+		if (Key == EKeys::I && SelectedHandCardId >= 0) { OpenCardInspectLoupe(SelectedHandCardId); return FReply::Handled(); }
 	}
 
 	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
+}
+
+FReply UFoolCardsRootWidget::NativeOnPreviewMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	// Track potential left-button drag from any Battle hand card without swallowing normal clicks!
+	if (ActiveScreen == EFoolUIScreen::Battle && ActiveModal == EFoolUIModal::None
+		&& PendingConfirm == EFoolUIConfirmKind::None && InMouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
+	{
+		if (UFoolCardsMatchSubsystem* MatchSub = GetMatchSub())
+		{
+			const FFoolPlayerVisibleViewUE View = MatchSub->GetPlayerVisibleView();
+			if (View.Phase == EFoolMatchPhase::PlayerAction && !View.bPaused)
+			{
+				const FVector2D ScreenPos = InMouseEvent.GetScreenSpacePosition();
+				for (int32 i = 0; i < HandCardWrappers.Num() && i < View.PlayerHand.Num(); ++i)
+				{
+					if (HandCardWrappers[i].IsValid() && HandCardWrappers[i]->GetCachedGeometry().IsUnderLocation(ScreenPos))
+					{
+						PendingDragHandCardId = View.PlayerHand[i].CardId;
+						DragStartScreenPos = ScreenPos;
+						DragCurrentScreenPos = ScreenPos;
+						break;
+					}
+				}
+			}
+		}
+	}
+	return FReply::Unhandled();
 }
 
 FReply UFoolCardsRootWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
@@ -1632,6 +2249,32 @@ FReply UFoolCardsRootWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry
 
 FReply UFoolCardsRootWidget::NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
+	// v1.3 Subtle cursor-driven tilt & sweeping specular sheen inside CardInspect Loupe
+	if (ActiveModal == EFoolUIModal::CardInspect && InspectCardFrame.IsValid())
+	{
+		const FVector2D LocalPos = InGeometry.AbsoluteToLocal(InMouseEvent.GetScreenSpacePosition());
+		const FVector2D Size = InGeometry.GetLocalSize();
+		if (Size.X > 10.0f && Size.Y > 10.0f)
+		{
+			const bool bReduced = GetSettingsSub() ? GetSettingsSub()->GetSettings().bReducedMotion : false;
+			if (!bReduced)
+			{
+				InspectCursorNorm = FVector2D(
+					FMath::Clamp((LocalPos.X / Size.X) * 2.0f - 1.0f, -1.0f, 1.0f),
+					FMath::Clamp((LocalPos.Y / Size.Y) * 2.0f - 1.0f, -1.0f, 1.0f));
+				const float TiltDeg = InspectCursorNorm.X * 2.6f;
+				const float ShiftX = InspectCursorNorm.X * 4.0f;
+				const float ShiftY = InspectCursorNorm.Y * 3.0f;
+				InspectCardFrame->SetRenderTransform(FSlateRenderTransform(FQuat2D(FMath::DegreesToRadians(TiltDeg)), FVector2D(ShiftX, ShiftY)));
+				if (InspectSheenStrip.IsValid())
+				{
+					InspectSheenStrip->SetVisibility(EVisibility::HitTestInvisible);
+					InspectSheenStrip->SetRenderTransform(FSlateRenderTransform(FShear2D(-0.28f, 0.0f), FVector2D(90.0f + InspectCursorNorm.X * 135.0f, 0.0f)));
+				}
+			}
+		}
+	}
+
 	if (bDraggingShowroomCard && ActiveScreen == EFoolUIScreen::CardShowroom && TabletopStage.IsValid())
 	{
 		const FVector2D CurPos = InMouseEvent.GetScreenSpacePosition();
@@ -1639,6 +2282,63 @@ FReply UFoolCardsRootWidget::NativeOnMouseMove(const FGeometry& InGeometry, cons
 		LastShowroomDragPos = CurPos;
 		TabletopStage->AddShowroomDragRotation(Delta.X * 0.52f, -Delta.Y * 0.28f);
 		return FReply::Handled();
+	}
+
+	// Battle Drag-and-Drop Card Play (PRD §2.1 enhancement)
+	if (ActiveScreen == EFoolUIScreen::Battle && PendingDragHandCardId >= 0)
+	{
+		const FVector2D CurPos = InMouseEvent.GetScreenSpacePosition();
+		if (!bDraggingHandCard && InMouseEvent.IsMouseButtonDown(EKeys::LeftMouseButton))
+		{
+			if (FVector2D::Distance(CurPos, DragStartScreenPos) > 12.0f)
+			{
+				bDraggingHandCard = true;
+				SelectedHandCardId = PendingDragHandCardId;
+				DragCurrentScreenPos = CurPos;
+				RebuildUI();
+				return FReply::Handled().CaptureMouse(TakeWidget());
+			}
+		}
+		else if (bDraggingHandCard)
+		{
+			DragCurrentScreenPos = CurPos;
+			int32 HitArena = -1;
+			for (int32 a = 0; a < 3; ++a)
+			{
+				if (ArenaColumnWidgets[a].IsValid() && ArenaColumnWidgets[a]->GetCachedGeometry().IsUnderLocation(CurPos))
+				{
+					HitArena = a;
+					break;
+				}
+			}
+			DragHoverArenaIndex = HitArena;
+			if (HitArena >= 0) FocusedArenaIndex = HitArena;
+			UpdateDragTetherDots(InGeometry);
+
+			if (DragGhostBorder.IsValid())
+			{
+				const FVector2D LocalPos = InGeometry.AbsoluteToLocal(CurPos);
+				DragGhostBorder->SetVisibility(EVisibility::HitTestInvisible);
+				DragGhostBorder->SetRenderTransform(FSlateRenderTransform(LocalPos - FVector2D(46.0f, 67.0f)));
+				if (DragGhostHintText.IsValid())
+				{
+					if (HitArena >= 0 && GetMatchSub())
+					{
+						const FFoolPlacementPreviewUE Pv = GetMatchSub()->SimulatePlacementPreview(SelectedHandCardId, HitArena);
+						DragGhostHintText->SetText(FText::FromString(Pv.bLegal
+							? FString::Printf(TEXT("松开投入 [%s]  %+d 分"), GetArenaHotkey(HitArena), Pv.ScoreDelta)
+							: FString::Printf(TEXT("不可投入：%s"), *TranslateActionError(Pv.Error))));
+						DragGhostHintText->SetColorAndOpacity(Pv.bLegal ? kColGold : kColWarning);
+					}
+					else
+					{
+						DragGhostHintText->SetText(FText::FromString(TEXT("拖至左/中/右场松开出牌")));
+						DragGhostHintText->SetColorAndOpacity(kColCyan);
+					}
+				}
+			}
+			return FReply::Handled();
+		}
 	}
 	return Super::NativeOnMouseMove(InGeometry, InMouseEvent);
 }
@@ -1649,6 +2349,30 @@ FReply UFoolCardsRootWidget::NativeOnMouseButtonUp(const FGeometry& InGeometry, 
 	{
 		bDraggingShowroomCard = false;
 		return FReply::Handled().ReleaseMouseCapture();
+	}
+	if (InMouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
+	{
+		const bool bWasDragging = bDraggingHandCard;
+		const int32 DropArena = DragHoverArenaIndex;
+		bDraggingHandCard = false;
+		PendingDragHandCardId = -1;
+		DragHoverArenaIndex = -1;
+		for (int32 i = 0; i < 8; ++i)
+		{
+			if (DragTetherDots[i].IsValid()) DragTetherDots[i]->SetVisibility(EVisibility::Collapsed);
+		}
+		if (bWasDragging)
+		{
+			if (DropArena >= 0 && SelectedHandCardId >= 0)
+			{
+				HandlePlaceSelectedCardInArena(DropArena);
+			}
+			else
+			{
+				RebuildUI();
+			}
+			return FReply::Handled().ReleaseMouseCapture();
+		}
 	}
 	return Super::NativeOnMouseButtonUp(InGeometry, InMouseEvent);
 }
@@ -1702,12 +2426,24 @@ void UFoolCardsRootWidget::RebuildUI()
 	ActiveScreenWrapper.Reset();
 	ActiveModalWrapper.Reset();
 	MainMenuEmblemGlowBorder.Reset();
+	MainMenuAstrolabeOuter.Reset();
+	MainMenuAstrolabeInner.Reset();
+	ShowroomHaloRing.Reset();
+	PrimarySheenStrip.Reset();
+	InspectSheenStrip.Reset();
+	InspectCardFrame.Reset();
 	ToastStripBorder.Reset();
 	TurnBannerBorder.Reset();
 	TurnBannerText.Reset();
 	EndTurnPulseBorder.Reset();
 	TimerBannerText.Reset();
 	TimerBannerBorder.Reset();
+	DragGhostBorder.Reset();
+	DragGhostHintText.Reset();
+	for (int32 d = 0; d < 8; ++d)
+	{
+		DragTetherDots[d].Reset();
+	}
 	HandCardButtons.Empty();
 	HandCardWrappers.Empty();
 	HandCardHoverAnim.Empty();
@@ -1876,6 +2612,16 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardVisualTile(
 		.BorderImage(GetRoundedBrush(FLinearColor(0.012f, 0.042f, 0.068f, 0.96f), 6.0f, BorderCol, BorderThick))
 		.BorderBackgroundColor(FLinearColor::White)
 		.Padding(FMargin(BorderThick))
+		.OnMouseButtonDown_Lambda([this, CardId](const FGeometry&, const FPointerEvent& MouseEvent) -> FReply
+		{
+			if (CardId >= 0 && MouseEvent.GetEffectingButton() == EKeys::RightMouseButton
+				&& ActiveScreen != EFoolUIScreen::CardShowroom && PendingConfirm == EFoolUIConfirmKind::None)
+			{
+				OpenCardInspectLoupe(CardId);
+				return FReply::Handled();
+			}
+			return FReply::Unhandled();
+		})
 		[
 			SNew(SBox)
 			.WidthOverride(CardSize.X)
@@ -1943,12 +2689,74 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 	}
 	else
 	{
-		// Subtle cool theater vignette letting the lit 3D Blender Tabletop + 5 Floating 3D Tarot Cards shine!
+		// Theme-tinted theater atmospheric glaze letting the lit 3D Blender Tabletop + 5 Floating 3D Tarot Cards shine!
 		MenuOverlay->AddSlot()
 		[
 			SNew(SBorder)
 			.BorderImage(WhiteBrush())
-			.BorderBackgroundColor(FLinearColor(0.015f, 0.045f, 0.075f, 0.24f))
+			.BorderBackgroundColor(GetThemeScrim(0.24f))
+		];
+		// v1.3 Procedural GPU SDF Celestial Astrolabe Dual Rings (0 textures / 0 PSOs / counter-rotating via NativeTick)
+		const FLinearColor AstrolabeGold = GetThemeGoldBorder(true);
+		const FLinearColor AstrolabeSub = GetThemeAccent();
+		MenuOverlay->AddSlot()
+		.HAlign(HAlign_Right)
+		.VAlign(VAlign_Center)
+		.Padding(FMargin(0.f, 0.f, 195.f, 20.f))
+		[
+			SNew(SOverlay)
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SAssignNew(MainMenuAstrolabeOuter, SBorder)
+				.Visibility(EVisibility::HitTestInvisible)
+				.RenderTransformPivot(FVector2D(0.5f, 0.5f))
+				.BorderImage(GetRoundedBrush(FLinearColor::Transparent, 285.0f, FLinearColor(AstrolabeGold.R, AstrolabeGold.G, AstrolabeGold.B, 0.24f), 1.4f))
+				.BorderBackgroundColor(FLinearColor::White)
+				[
+					SNew(SBox).WidthOverride(570.f).HeightOverride(570.f)
+					[
+						SNew(SOverlay)
+						+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0, -6, 0, 0))
+						[
+							SNew(STextBlock).Text(FText::FromString(TEXT("◆"))).Font(FontRegular(10)).ColorAndOpacity(FLinearColor(AstrolabeGold.R, AstrolabeGold.G, AstrolabeGold.B, 0.65f))
+						]
+						+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(0, 0, 0, -6))
+						[
+							SNew(STextBlock).Text(FText::FromString(TEXT("◆"))).Font(FontRegular(10)).ColorAndOpacity(FLinearColor(AstrolabeGold.R, AstrolabeGold.G, AstrolabeGold.B, 0.65f))
+						]
+						+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(FMargin(-5, 0, 0, 0))
+						[
+							SNew(STextBlock).Text(FText::FromString(TEXT("✦"))).Font(FontRegular(10)).ColorAndOpacity(FLinearColor(AstrolabeSub.R, AstrolabeSub.G, AstrolabeSub.B, 0.62f))
+						]
+						+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(FMargin(0, 0, -5, 0))
+						[
+							SNew(STextBlock).Text(FText::FromString(TEXT("✦"))).Font(FontRegular(10)).ColorAndOpacity(FLinearColor(AstrolabeSub.R, AstrolabeSub.G, AstrolabeSub.B, 0.62f))
+						]
+					]
+				]
+			]
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SAssignNew(MainMenuAstrolabeInner, SBorder)
+				.Visibility(EVisibility::HitTestInvisible)
+				.RenderTransformPivot(FVector2D(0.5f, 0.5f))
+				.BorderImage(GetRoundedBrush(FLinearColor(AstrolabeGold.R, AstrolabeGold.G, AstrolabeGold.B, 0.03f), 210.0f, FLinearColor(AstrolabeSub.R, AstrolabeSub.G, AstrolabeSub.B, 0.28f), 1.0f))
+				.BorderBackgroundColor(FLinearColor::White)
+				[
+					SNew(SBox).WidthOverride(420.f).HeightOverride(420.f)
+					[
+						SNew(SOverlay)
+						+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0, -5, 0, 0))
+						[
+							SNew(STextBlock).Text(FText::FromString(TEXT("✦"))).Font(FontRegular(9)).ColorAndOpacity(FLinearColor(AstrolabeGold.R, AstrolabeGold.G, AstrolabeGold.B, 0.58f))
+						]
+						+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(0, 0, 0, -5))
+						[
+							SNew(STextBlock).Text(FText::FromString(TEXT("✦"))).Font(FontRegular(9)).ColorAndOpacity(FLinearColor(AstrolabeGold.R, AstrolabeGold.G, AstrolabeGold.B, 0.58f))
+						]
+					]
+				]
+			]
 		];
 	}
 
@@ -1956,12 +2764,37 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 	const FFoolCardsCareerData CareerSnapshot = CareerSub ? CareerSub->GetCareerData() : FFoolCardsCareerData{};
 	const int32 UnlockedHandsCount = CareerSub ? CareerSub->GetUnlockedHandRankCount() : 0;
 	const int32 UnlockedAchCount = CareerSub ? CareerSub->GetUnlockedAchievementCount() : 0;
+	const int32 TodayDateKey = UFoolCardsCareerSubsystem::GetTodayDailyChallengeDateKey();
+	const bool bDailyDone = CareerSub && CareerSub->HasCompletedDailyChallenge(TodayDateKey);
+	const bool bDailyWon = CareerSub && CareerSub->HasWonDailyChallenge(TodayDateKey);
+	const FString DailyBtnLabel = bDailyWon
+		? FString::Printf(TEXT("✓ 今日命运挑战已胜 · %02d/%02d [T]"), (TodayDateKey / 100) % 100, TodayDateKey % 100)
+		: (bDailyDone
+			? FString::Printf(TEXT("✦ 今日命运挑战再战 · %02d/%02d [T]"), (TodayDateKey / 100) % 100, TodayDateKey % 100)
+			: FString::Printf(TEXT("✦ 今日命运挑战 · %02d/%02d（标准 AI）[T]"), (TodayDateKey / 100) % 100, TodayDateKey % 100));
 	const FString CareerSummaryLine = (CareerSnapshot.TotalMatches > 0)
-		? FString::Printf(TEXT("生涯战绩：%d 胜 / %d 局（%.0f%%） · 牌型图鉴 %d/10 · 成就 %d/8"),
+		? FString::Printf(TEXT("生涯：%d胜/%d局（%.0f%%）· 图鉴 %d/10 · 成就 %d/8 · 每日最佳 %d"),
 			CareerSnapshot.TotalWins, CareerSnapshot.TotalMatches,
 			100.0f * static_cast<float>(CareerSnapshot.TotalWins) / static_cast<float>(CareerSnapshot.TotalMatches),
-			UnlockedHandsCount, UnlockedAchCount)
-		: TEXT("v1.1 收藏与生涯：55 张 3D 塔罗陈列室 · 10 牌型图鉴 · 20 局种子复盘库");
+			UnlockedHandsCount, UnlockedAchCount, CareerSnapshot.BestDailyScore)
+		: TEXT("v1.3：主题联动 · 拖拽弧线 · 定制开关 · 每日挑战 · 3D 陈列室");
+
+	const int32 CurTheme = GetActiveThemeIndex();
+	const FLinearColor ThemeAccent = GetThemeAccent();
+	const FLinearColor ThemeGoldRim = GetThemeGoldBorder(false);
+	const FLinearColor ThemeGlass = GetThemeGlassDark(0.86f);
+	const FLinearColor ThemePillLead = GetThemePillLead();
+	const FLinearColor ThemePillDark = GetThemePillDark();
+	auto SetQuickTheme = [this](int32 NewTheme)
+	{
+		if (UFoolCardsSettingsSubsystem* Sub = GetSettingsSub())
+		{
+			FFoolCardsUserSettingsData Next = Sub->GetSettings();
+			Next.TabletopThemeIndex = FMath::Clamp(NewTheme, 0, 2);
+			Sub->ApplyAndSaveSettings(Next, false);
+		}
+		if (UFoolCardsAudioSubsystem* Audio = GetAudioSub()) Audio->PlayCue(EFoolAudioCue::UIButtonClick);
+	};
 
 	MenuOverlay->AddSlot()
 		.Padding(FMargin(56, 30))
@@ -1978,7 +2811,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 				.Padding(bUseLive3D ? FMargin(6.f, 6.f, 6.f, 10.f) : FMargin(0))
 				[
 					SNew(SBorder)
-					.BorderImage(bUseLive3D ? GetRoundedBrush(FLinearColor(0.018f, 0.066f, 0.104f, 0.88f), 14.0f, kColGoldBorder, 1.5f) : WhiteBrush())
+					.BorderImage(bUseLive3D ? GetRoundedBrush(ThemeGlass, 14.0f, ThemeGoldRim, 1.5f) : WhiteBrush())
 					.BorderBackgroundColor(bUseLive3D ? FLinearColor::White : FLinearColor::Transparent)
 					.Padding(bUseLive3D ? FMargin(26, 20) : FMargin(0))
 					[
@@ -1991,11 +2824,11 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 							[
 								SAssignNew(MainMenuEmblemGlowBorder, SBorder)
 								.BorderImage(GetWhiteRoundedBrush(12.0f))
-								.BorderBackgroundColor(kColGoldBorderBright)
+								.BorderBackgroundColor(GetThemeGoldBorder(true))
 								.Padding(FMargin(2.0f))
 								[
 									SNew(SBorder)
-									.BorderImage(GetRoundedBrush(FLinearColor(0.014f, 0.050f, 0.082f, 0.96f), 10.0f))
+									.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.96f), 10.0f))
 									.BorderBackgroundColor(FLinearColor::White)
 									.Padding(FMargin(3.0f))
 									[
@@ -2012,12 +2845,50 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 								SNew(SVerticalBox)
 								+ SVerticalBox::Slot().AutoHeight()
 								[
-									SNew(STextBlock)
-									.Text(FText::FromString(bUseLive3D
-										? TEXT("命运剧场 · 2.5D 实景牌桌（v1.1 · G0 v1.0 经典规则）")
-										: TEXT("命运剧场 · 策略卡牌（v1.1 · G0 v1.0 经典规则）")))
-									.Font(FontBold(12))
-									.ColorAndOpacity(kColCyan)
+									SNew(SHorizontalBox)
+									+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+									[
+										SNew(STextBlock)
+										.Text(FText::FromString(bUseLive3D
+											? TEXT("命运剧场 · 2.5D 实景牌桌（v1.3）")
+											: TEXT("命运剧场 · 策略卡牌（v1.3）")))
+										.Font(FontBold(12))
+										.ColorAndOpacity(ThemeAccent)
+									]
+									// One-click theme swatch dots right on MainMenu header
+									+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(4, 0))
+									[
+										SNew(SButton).ButtonStyle(FCoreStyle::Get(), "NoBorder").ContentPadding(FMargin(2))
+										.OnClicked_Lambda([SetQuickTheme]() { SetQuickTheme(0); return FReply::Handled(); })
+										[
+											SNew(SBox).WidthOverride(13.f).HeightOverride(13.f)
+											[
+												SNew(SBorder).BorderImage(GetRoundedBrush(FLinearColor(0.24f, 0.84f, 0.82f, 1.0f), 6.5f, CurTheme == 0 ? kColGold : FLinearColor(1,1,1,0.28f), CurTheme == 0 ? 1.8f : 0.8f)).BorderBackgroundColor(FLinearColor::White)
+											]
+										]
+									]
+									+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(2, 0))
+									[
+										SNew(SButton).ButtonStyle(FCoreStyle::Get(), "NoBorder").ContentPadding(FMargin(2))
+										.OnClicked_Lambda([SetQuickTheme]() { SetQuickTheme(1); return FReply::Handled(); })
+										[
+											SNew(SBox).WidthOverride(13.f).HeightOverride(13.f)
+											[
+												SNew(SBorder).BorderImage(GetRoundedBrush(FLinearColor(0.92f, 0.30f, 0.42f, 1.0f), 6.5f, CurTheme == 1 ? kColGold : FLinearColor(1,1,1,0.28f), CurTheme == 1 ? 1.8f : 0.8f)).BorderBackgroundColor(FLinearColor::White)
+											]
+										]
+									]
+									+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(2, 0))
+									[
+										SNew(SButton).ButtonStyle(FCoreStyle::Get(), "NoBorder").ContentPadding(FMargin(2))
+										.OnClicked_Lambda([SetQuickTheme]() { SetQuickTheme(2); return FReply::Handled(); })
+										[
+											SNew(SBox).WidthOverride(13.f).HeightOverride(13.f)
+											[
+												SNew(SBorder).BorderImage(GetRoundedBrush(FLinearColor(0.24f, 0.88f, 0.58f, 1.0f), 6.5f, CurTheme == 2 ? kColGold : FLinearColor(1,1,1,0.28f), CurTheme == 2 ? 1.8f : 0.8f)).BorderBackgroundColor(FLinearColor::White)
+											]
+										]
+									]
 								]
 								+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 2, 0, 0))
 								[
@@ -2053,7 +2924,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 						SNew(SBox).WidthOverride(350)
 						[
 							SNew(SBorder)
-							.BorderImage(GetRoundedBrush(kColGlassDark, 8.0f, kColBorderSubtle, 1.0f))
+							.BorderImage(GetRoundedBrush(ThemeGlass, 8.0f, GetThemeBorderSubtle(), 1.0f))
 							.BorderBackgroundColor(FLinearColor::White)
 							.Padding(FMargin(10, 7))
 							[
@@ -2068,7 +2939,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 								+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(FMargin(2, 0))
 								[
 									MakeStyledButton(TEXT("休闲 AI"),
-										MenuDiff == EFoolAIDifficulty::Casual ? kColPillLead : kColPillDark,
+										MenuDiff == EFoolAIDifficulty::Casual ? ThemePillLead : ThemePillDark,
 										MenuDiff == EFoolAIDifficulty::Casual ? kColGold : kColTextMain,
 										12, FMargin(6, 5), true,
 										FOnClicked::CreateLambda([SetMenuDifficulty]() { SetMenuDifficulty(EFoolAIDifficulty::Casual); return FReply::Handled(); }))
@@ -2076,7 +2947,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 								+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(FMargin(2, 0))
 								[
 									MakeStyledButton(TEXT("标准 AI"),
-										MenuDiff == EFoolAIDifficulty::Standard ? kColPillLead : kColPillDark,
+										MenuDiff == EFoolAIDifficulty::Standard ? ThemePillLead : ThemePillDark,
 										MenuDiff == EFoolAIDifficulty::Standard ? kColGold : kColTextMain,
 										12, FMargin(6, 5), true,
 										FOnClicked::CreateLambda([SetMenuDifficulty]() { SetMenuDifficulty(EFoolAIDifficulty::Standard); return FReply::Handled(); }))
@@ -2084,7 +2955,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 								+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(FMargin(2, 0))
 								[
 									MakeStyledButton(TEXT("专家 AI"),
-										MenuDiff == EFoolAIDifficulty::Master ? kColPillLead : kColPillDark,
+										MenuDiff == EFoolAIDifficulty::Master ? ThemePillLead : ThemePillDark,
 										MenuDiff == EFoolAIDifficulty::Master ? kColGold : kColTextMain,
 										12, FMargin(6, 5), true,
 										FOnClicked::CreateLambda([SetMenuDifficulty]() { SetMenuDifficulty(EFoolAIDifficulty::Master); return FReply::Handled(); }))
@@ -2092,15 +2963,27 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 							]
 						]
 					]
-					+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 9))
+					+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
+					[
+						SNew(SBox).WidthOverride(350)
+						[
+							MakePrimarySheenButton(
+								TEXT("开始单人对局   [Enter]"),
+								18, FMargin(18, 11),
+								FOnClicked::CreateLambda([this]() { StartNewMatchFromUI(false, 0); return FReply::Handled(); }))
+						]
+					]
+					// v1.2 Offline Daily Fate Seed Challenge (zero network, deterministic YYYYMMDD seed)
+					+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
 					[
 						SNew(SBox).WidthOverride(350)
 						[
 							MakeStyledButton(
-								TEXT("开始单人对局   [Enter]"),
-								kColGoldBtn, FLinearColor(0.08f, 0.05f, 0.02f, 1.0f),
-								18, FMargin(18, 12), true,
-								FOnClicked::CreateLambda([this]() { StartNewMatchFromUI(false, 0); return FReply::Handled(); }))
+								DailyBtnLabel,
+								bDailyWon ? FLinearColor(0.09f, 0.28f, 0.22f, 0.96f) : FLinearColor(0.18f, 0.14f, 0.06f, 0.96f),
+								bDailyWon ? ThemeAccent : kColGold,
+								12, FMargin(12, 8), true,
+								FOnClicked::CreateLambda([this]() { StartDailyChallengeFromUI(); return FReply::Handled(); }))
 						]
 					]
 					// v1.1 Collection & Career Pack dual-entry bar (S-04 Card Showroom + Career Vault)
@@ -2113,7 +2996,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 							[
 								MakeStyledButton(
 									TEXT("✦ 卡牌陈列室 [C]"),
-									FLinearColor(0.08f, 0.24f, 0.31f, 0.94f), kColGold,
+									ThemePillLead, kColGold,
 									13, FMargin(10, 10), true,
 									FOnClicked::CreateLambda([this]() { OpenCardShowroom(ShowroomSelectedCardId); return FReply::Handled(); }))
 							]
@@ -2121,7 +3004,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 							[
 								MakeStyledButton(
 									TEXT("★ 生涯与战绩 [V]"),
-									FLinearColor(0.08f, 0.24f, 0.31f, 0.94f), kColCyan,
+									ThemePillLead, ThemeAccent,
 									13, FMargin(10, 10), true,
 									FOnClicked::CreateLambda([this]() { OpenCareerVault(0); return FReply::Handled(); }))
 							]
@@ -2136,7 +3019,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 							[
 								MakeStyledButton(
 									TEXT("牌型规则图鉴 [H]"),
-									kColGlassDark, kColTextMain,
+									ThemeGlass, kColTextMain,
 									13, FMargin(10, 9), true,
 									FOnClicked::CreateLambda([this]() { HandleOpenModal(EFoolUIModal::HandGuide); return FReply::Handled(); }))
 							]
@@ -2144,7 +3027,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 							[
 								MakeStyledButton(
 									TEXT("系统与画面设置"),
-									kColGlassDark, kColTextMain,
+									ThemeGlass, kColTextMain,
 									13, FMargin(10, 9), true,
 									FOnClicked::CreateLambda([this]() { HandleOpenModal(EFoolUIModal::PauseAndSettings); return FReply::Handled(); }))
 							]
@@ -2171,7 +3054,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 						SNew(SBox).WidthOverride(350)
 						[
 							SNew(SBorder)
-							.BorderImage(GetRoundedBrush(kColGlassDark, 8.0f, kColBorderSubtle, 1.0f))
+							.BorderImage(GetRoundedBrush(ThemeGlass, 8.0f, GetThemeBorderSubtle(), 1.0f))
 							.BorderBackgroundColor(FLinearColor::White)
 							.Padding(FMargin(10, 7))
 							[
@@ -2189,7 +3072,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 									.Text(FText::FromString(CustomSeedText))
 									.HintText(FText::FromString(TEXT("例如 20261229")))
 									.Font(FontRegular(12))
-									.BackgroundColor(FLinearColor(0.08f, 0.20f, 0.28f, 1.0f))
+									.BackgroundColor(ThemePillDark)
 									.ForegroundColor(kColTextMain)
 									.OnTextChanged_Lambda([this](const FText& NewText) { CustomSeedText = NewText.ToString(); })
 								]
@@ -2202,7 +3085,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 						SNew(SBox).WidthOverride(350)
 						[
 							SNew(SBorder)
-							.BorderImage(GetRoundedBrush(FLinearColor(0.025f, 0.095f, 0.140f, 0.85f), 8.0f, FLinearColor(0.84f, 0.70f, 0.40f, 0.32f), 1.0f))
+							.BorderImage(GetRoundedBrush(ThemePillDark, 8.0f, ThemeGoldRim, 1.0f))
 							.BorderBackgroundColor(FLinearColor::White)
 							.Padding(FMargin(10, 6))
 							[
@@ -2231,7 +3114,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMainMenuScreen()
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(FMargin(0, 0, 0, bUseLive3D ? 18.f : 0.f))
 				[
 					SNew(SBorder)
-					.BorderImage(GetRoundedBrush(kColGlassDark, 10.0f, kColGoldBorder, 1.2f))
+					.BorderImage(GetRoundedBrush(ThemeGlass, 10.0f, ThemeGoldRim, 1.2f))
 					.BorderBackgroundColor(FLinearColor::White)
 					.Padding(FMargin(22, 10))
 					[
@@ -2282,8 +3165,8 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildScorePill(
 
 	// Clear tri-state Fate Theater visual distinction: Player Lead (Celestial Teal+Gold), AI Lead (Velvet Crimson+Coral), Idle (Obsidian Slate)
 	const FLinearColor PillFill = bIsLeading
-		? (bIsPlayerSide ? kColPillLead : kColPillAILead)
-		: kColPillDark;
+		? (bIsPlayerSide ? GetThemePillLead() : kColPillAILead)
+		: GetThemePillDark();
 	const FLinearColor PillRim = bIsLeading
 		? (bIsPlayerSide ? kColGoldBorderBright : FLinearColor(0.95f, 0.48f, 0.42f, 0.85f))
 		: FLinearColor(0.22f, 0.42f, 0.48f, 0.42f);
@@ -2386,12 +3269,35 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildArenaColumn(
 	}
 	if (Arena.AICommitted.Num() == 0)
 	{
+		// v1.3 Subtle gilded empty-slot card silhouettes (0/4) instead of bare blank space
+		TSharedRef<SHorizontalBox> SlotGhostRow = SNew(SHorizontalBox);
+		for (int32 s = 0; s < 4; ++s)
+		{
+			SlotGhostRow->AddSlot().AutoWidth().Padding(FMargin(3, 0))
+			[
+				SNew(SBox).WidthOverride(48.f).HeightOverride(70.f)
+				[
+					SNew(SBorder)
+					.BorderImage(GetRoundedBrush(FLinearColor(0.015f, 0.032f, 0.048f, 0.36f), 6.0f, FLinearColor(GetThemeGoldBorder(false).R, GetThemeGoldBorder(false).G, GetThemeGoldBorder(false).B, 0.24f), 1.0f))
+					.BorderBackgroundColor(FLinearColor::White)
+					.HAlign(HAlign_Center).VAlign(VAlign_Center)
+					[
+						SNew(STextBlock).Text(FText::FromString(TEXT("◇"))).Font(FontRegular(10)).ColorAndOpacity(FLinearColor(kColTextMuted.R, kColTextMuted.G, kColTextMuted.B, 0.32f))
+					]
+				]
+			];
+		}
 		AICardsRow->AddSlot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(STextBlock)
-			.Text(FText::FromString(TEXT("对手尚未明牌投入（0/4）")))
-			.Font(FontRegular(12))
-			.ColorAndOpacity(kColTextMuted)
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SlotGhostRow]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(FMargin(0, 3, 0, 0))
+			[
+				SNew(STextBlock)
+				.Text(FText::FromString(TEXT("对手尚未明牌投入（0/4）")))
+				.Font(FontRegular(10))
+				.ColorAndOpacity(kColTextMuted)
+			]
 		];
 	}
 
@@ -2438,11 +3344,30 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildArenaColumn(
 	const bool bPlayerArenaFull = (Arena.PlayerCommitted.Num() + StagedInThisArena) >= 4;
 
 	// Drop slot / Preview feedback when a card is selected (avoid cramming a 5th disabled box when arena is already 4/4 full)
+	bool bIsBestPreviewDelta = false;
+	if (bHasSelected && Preview.bLegal && GetMatchSub())
+	{
+		int32 MaxLegalDelta = Preview.ScoreDelta;
+		for (int32 k = 0; k < 3; ++k)
+		{
+			if (k == ArenaIndex) continue;
+			const FFoolPlacementPreviewUE OtherPv = GetMatchSub()->SimulatePlacementPreview(SelectedHandCardId, k);
+			if (OtherPv.bLegal && OtherPv.ScoreDelta > MaxLegalDelta)
+			{
+				MaxLegalDelta = OtherPv.ScoreDelta;
+			}
+		}
+		bIsBestPreviewDelta = (Preview.ScoreDelta == MaxLegalDelta && Preview.ScoreDelta > 0);
+	}
+
 	if (bHasSelected && (Preview.bLegal || !bPlayerArenaFull))
 	{
 		const FString DropLabel = Preview.bLegal
-			? FString::Printf(TEXT("[%s] 投入此区\n预计 %+d 分 → %d"),
-				GetArenaHotkey(ArenaIndex), Preview.ScoreDelta, Preview.AfterScore.TotalScore)
+			? (bIsBestPreviewDelta
+				? FString::Printf(TEXT("★ 最佳增量\n[%s] 投入此区\n预计 %+d 分 → %d"),
+					GetArenaHotkey(ArenaIndex), Preview.ScoreDelta, Preview.AfterScore.TotalScore)
+				: FString::Printf(TEXT("[%s] 投入此区\n预计 %+d 分 → %d"),
+					GetArenaHotkey(ArenaIndex), Preview.ScoreDelta, Preview.AfterScore.TotalScore))
 			: FString::Printf(TEXT("不可投入\n%s"), *TranslateActionError(Preview.Error));
 
 		PlayerCardsRow->AddSlot().AutoWidth().Padding(FMargin(4, 0))
@@ -2455,14 +3380,14 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildArenaColumn(
 			[
 				SNew(SBorder)
 				.BorderImage(GetRoundedBrush(
-					Preview.bLegal ? kColArenaTarget : FLinearColor(0.28f, 0.10f, 0.12f, 0.88f),
+					Preview.bLegal ? GetThemeArenaTarget() : FLinearColor(0.28f, 0.10f, 0.12f, 0.88f),
 					8.0f,
-					Preview.bLegal ? kColGoldBorderBright : FLinearColor(0.85f, 0.35f, 0.35f, 0.70f),
-					1.5f))
+					Preview.bLegal ? (bIsBestPreviewDelta ? kColGold : GetThemeGoldBorder(true)) : FLinearColor(0.85f, 0.35f, 0.35f, 0.70f),
+					bIsBestPreviewDelta ? 2.2f : 1.5f))
 				.BorderBackgroundColor(FLinearColor::White)
-				.Padding(FMargin(8, 10))
+				.Padding(FMargin(8, 8))
 				[
-					SNew(SBox).WidthOverride(92.f).HeightOverride(84.f).VAlign(VAlign_Center).HAlign(HAlign_Center)
+					SNew(SBox).WidthOverride(96.f).HeightOverride(88.f).VAlign(VAlign_Center).HAlign(HAlign_Center)
 					[
 						SNew(STextBlock)
 						.Text(FText::FromString(DropLabel))
@@ -2501,16 +3426,15 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildArenaColumn(
 	const bool bTargetHighlight = bHasSelected && Preview.bLegal;
 	ArenaTargetLegalFlags[ArenaIndex] = bTargetHighlight;
 
-	// High-contrast Midnight Velvet Column with breathing SDF outer glow border (eliminates washed-out full-column cyan veil!)
-	return SAssignNew(ArenaPulseBorders[ArenaIndex], SBorder)
-		.BorderImage(GetWhiteRoundedBrush(12.0f))
-		.BorderBackgroundColor(bTargetHighlight ? kColGoldBorderBright : FLinearColor(0.24f, 0.46f, 0.52f, 0.36f))
-		.Padding(FMargin(bTargetHighlight ? 2.0f : 1.0f))
+	// High-contrast translucent velvet column + hollow HitTestInvisible SDF glow frame (ZERO interior glow bleed!)
+	const FLinearColor ArenaIdleRim = FLinearColor(GetThemeBorderSubtle().R, GetThemeBorderSubtle().G, GetThemeBorderSubtle().B, 0.44f);
+	return SNew(SOverlay)
+		+ SOverlay::Slot()
 		[
 			SNew(SBorder)
-			.BorderImage(GetRoundedBrush(kColGlassPanel, 10.5f))
+			.BorderImage(GetRoundedBrush(GetThemePanelBg(0.74f), 11.0f))
 			.BorderBackgroundColor(FLinearColor::White)
-			.Padding(FMargin(9, 7))
+			.Padding(FMargin(10, 8))
 			[
 				SNew(SVerticalBox)
 				// Arena Title + Slot Count
@@ -2520,9 +3444,11 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildArenaColumn(
 					+ SHorizontalBox::Slot().FillWidth(1.0f)
 					[
 						SNew(STextBlock)
-						.Text(FText::FromString(GetArenaName(ArenaIndex)))
+						.Text(FText::FromString((bHasSelected && FocusedArenaIndex == ArenaIndex)
+							? FString::Printf(TEXT("%s  ◆ 目标"), GetArenaName(ArenaIndex))
+							: FString(GetArenaName(ArenaIndex))))
 						.Font(FontBold(13))
-						.ColorAndOpacity(kColGold)
+						.ColorAndOpacity((bHasSelected && FocusedArenaIndex == ArenaIndex) ? GetThemeAccent() : kColGold)
 					]
 					+ SHorizontalBox::Slot().AutoWidth()
 					[
@@ -2562,9 +3488,9 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildArenaColumn(
 					[
 						SNew(SBorder)
 						.BorderImage(GetRoundedBrush(
-							bTargetHighlight ? FLinearColor(0.055f, 0.215f, 0.275f, 0.92f) : kColArenaPlate,
+							bTargetHighlight ? GetThemeArenaTarget() : GetThemeArenaPlate(),
 							9.0f,
-							bTargetHighlight ? kColGoldBorderBright : (Arena.bEffectRevealed ? kColGoldBorder : kColBorderSubtle),
+							bTargetHighlight ? GetThemeGoldBorder(true) : (Arena.bEffectRevealed ? GetThemeGoldBorder(false) : GetThemeBorderSubtle()),
 							bTargetHighlight ? 1.5f : 1.0f))
 						.BorderBackgroundColor(FLinearColor::White)
 						.Padding(FMargin(10, 8))
@@ -2597,6 +3523,14 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildArenaColumn(
 					SNew(SBox).MinDesiredHeight(106.f).VAlign(VAlign_Center)[PlayerCardsRow]
 				]
 			]
+		]
+		// Hollow SDF glowing outer outline overlay — NEVER tints or fogs the translucent velvet interior!
+		+ SOverlay::Slot()
+		[
+			SAssignNew(ArenaPulseBorders[ArenaIndex], SBorder)
+			.Visibility(EVisibility::HitTestInvisible)
+			.BorderImage(GetRoundedBrush(FLinearColor::Transparent, 11.0f, FLinearColor::White, bTargetHighlight ? 2.2f : 1.1f))
+			.BorderBackgroundColor(bTargetHighlight ? GetThemeGoldBorder(true) : ArenaIdleRim)
 		];
 }
 
@@ -2751,14 +3685,46 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleScreen()
 	}
 	else
 	{
-		// Subtle dark-teal atmospheric scrim so the live 3D Blender Tabletop, brass dividers,
+		// Theme-tinted translucent atmospheric scrim so the live 3D Blender Tabletop, brass dividers,
 		// deck shoe, discard tray & glowing arena plaques stay clearly visible under the crisp HUD
 		BattleOverlay->AddSlot()
 		[
 			SNew(SBorder)
 			.BorderImage(WhiteBrush())
-			.BorderBackgroundColor(FLinearColor(0.010f, 0.038f, 0.062f, 0.28f))
+			.BorderBackgroundColor(GetThemeScrim(0.20f))
 		];
+	}
+
+	// v1.3 4-Pip Gilded Turn Timeline & AT-11 Safe Unknown-Pool Suit Quick Counters
+	TSharedRef<SHorizontalBox> TurnPipsRow = SNew(SHorizontalBox);
+	for (int32 tp = 1; tp <= View.TotalTurns; ++tp)
+	{
+		const bool bReached = (tp <= View.TurnNumber);
+		const bool bCurrent = (tp == View.TurnNumber);
+		TurnPipsRow->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(3, 0))
+		[
+			SNew(SBox).WidthOverride(bCurrent ? 12.f : 9.f).HeightOverride(bCurrent ? 12.f : 9.f)
+			[
+				SNew(SBorder)
+				.BorderImage(GetRoundedBrush(
+					bCurrent ? kColGold : (bReached ? GetThemeAccent() : FLinearColor(0.20f, 0.30f, 0.36f, 0.55f)),
+					bCurrent ? 6.0f : 4.5f,
+					bReached ? GetThemeGoldBorder(true) : FLinearColor::Transparent,
+					bCurrent ? 1.4f : 0.0f))
+				.BorderBackgroundColor(FLinearColor::White)
+			]
+		];
+	}
+
+	int32 UnknownSuitCounts[5] = { 0, 0, 0, 0, 0 }; // Swords, Cups, Wands, Stars, Joker
+	for (const FFoolDeckTrackerEntryUE& E : Tracker.Cards)
+	{
+		if (E.Status != EFoolCardTrackerStatus::UnknownPool) continue;
+		if (E.CardId >= 0 && E.CardId < 13) UnknownSuitCounts[0]++;
+		else if (E.CardId >= 13 && E.CardId < 26) UnknownSuitCounts[1]++;
+		else if (E.CardId >= 26 && E.CardId < 39) UnknownSuitCounts[2]++;
+		else if (E.CardId >= 39 && E.CardId < 52) UnknownSuitCounts[3]++;
+		else UnknownSuitCounts[4]++;
 	}
 
 	BattleOverlay->AddSlot()
@@ -2769,7 +3735,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleScreen()
 			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 6))
 			[
 				SNew(SBorder)
-				.BorderImage(GetRoundedBrush(kColGlassDark, 10.0f, kColGoldBorder, 1.2f))
+				.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.84f), 10.0f, GetThemeGoldBorder(false), 1.2f))
 				.BorderBackgroundColor(FLinearColor::White)
 				.Padding(FMargin(14, 7))
 				[
@@ -2777,41 +3743,45 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleScreen()
 					// Top-Left Actions
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(0, 0, 8, 0))
 					[
-						MakeStyledButton(TEXT("← 返回 [Esc]"), kColPillDark, kColTextMain, 12, FMargin(12, 6), true,
+						MakeStyledButton(TEXT("← 返回 [Esc]"), GetThemePillDark(), kColTextMain, 12, FMargin(12, 6), true,
 							FOnClicked::CreateLambda([this]() { HandleRequestConfirm(EFoolUIConfirmKind::ReturnToMainMenu); return FReply::Handled(); }))
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(0, 0, 8, 0))
 					[
-						MakeStyledButton(TEXT("牌型说明 [H]"), kColPillDark, kColCyan, 12, FMargin(12, 6), true,
+						MakeStyledButton(TEXT("牌型说明 [H]"), GetThemePillDark(), GetThemeAccent(), 12, FMargin(12, 6), true,
 							FOnClicked::CreateLambda([this]() { HandleOpenModal(EFoolUIModal::HandGuide); return FReply::Handled(); }))
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(0, 0, 8, 0))
 					[
-						MakeStyledButton(TEXT("关卡环境"), kColPillDark, kColGold, 12, FMargin(12, 6), true,
+						MakeStyledButton(TEXT("关卡环境"), GetThemePillDark(), kColGold, 12, FMargin(12, 6), true,
 							FOnClicked::CreateLambda([this]() { HandleOpenModal(EFoolUIModal::StageEnvironment); return FReply::Handled(); }))
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 					[
-						MakeStyledButton(TEXT("战局记录"), kColPillDark, kColTextMain, 12, FMargin(12, 6), true,
+						MakeStyledButton(TEXT("战局记录"), GetThemePillDark(), kColTextMain, 12, FMargin(12, 6), true,
 							FOnClicked::CreateLambda([this]() { HandleOpenModal(EFoolUIModal::BattleLog); return FReply::Handled(); }))
 					]
-					// Top-Center Round + Arena Lead + Optional Timer
+					// Top-Center Round + 4-Pip Progress + Arena Lead + Optional Timer
 					+ SHorizontalBox::Slot().FillWidth(1.0f).HAlign(HAlign_Center).VAlign(VAlign_Center)
 					[
 						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(10, 0))
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(8, 0, 4, 0))
 						[
 							SNew(STextBlock)
 							.Text(FText::FromString(FString::Printf(TEXT("回合 : %d / %d"), View.TurnNumber, View.TotalTurns)))
-							.Font(FontBold(20))
+							.Font(FontBold(19))
 							.ColorAndOpacity(kColGold)
 						]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(10, 0))
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(4, 0, 10, 0))
+						[
+							TurnPipsRow
+						]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(8, 0))
 						[
 							SNew(STextBlock)
 							.Text(FText::FromString(FString::Printf(TEXT("场地领先  %d : %d"), PlayerLeadCount, AILeadCount)))
 							.Font(FontBold(16))
-							.ColorAndOpacity(kColCyan)
+							.ColorAndOpacity(GetThemeAccent())
 						]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(10, 0))
 						[
@@ -2821,7 +3791,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleScreen()
 					// Top-Right Pause + Opponent Avatar (NO Lv.5 per S-04!)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(0, 0, 10, 0))
 					[
-						MakeStyledButton(TEXT("暂停 / 设置"), kColPillDark, kColTextMain, 12, FMargin(12, 6), true,
+						MakeStyledButton(TEXT("暂停 / 设置"), GetThemePillDark(), kColTextMain, 12, FMargin(12, 6), true,
 							FOnClicked::CreateLambda([this]() { HandleOpenModal(EFoolUIModal::PauseAndSettings); return FReply::Handled(); }))
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
@@ -2863,10 +3833,10 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleScreen()
 					SAssignNew(ToastStripBorder, SBorder)
 					.BorderImage(GetRoundedBrush(
 						(!ToastText.IsEmpty() && ToastSecondsRemaining > 0.0f)
-							? FLinearColor(0.030f, 0.125f, 0.185f, 0.94f)
-							: FLinearColor(0.016f, 0.064f, 0.098f, 0.68f),
+							? GetThemePillLead()
+							: GetThemeGlassDark(0.70f),
 						8.0f,
-						(!ToastText.IsEmpty() && ToastSecondsRemaining > 0.0f) ? kColGoldBorder : FLinearColor(0.20f, 0.42f, 0.48f, 0.30f),
+						(!ToastText.IsEmpty() && ToastSecondsRemaining > 0.0f) ? GetThemeGoldBorder(false) : GetThemeBorderSubtle(),
 						1.0f))
 					.BorderBackgroundColor(FLinearColor::White)
 					.Padding(FMargin(14, 4))
@@ -2876,8 +3846,10 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleScreen()
 						SNew(STextBlock)
 						.Text(FText::FromString((!ToastText.IsEmpty() && ToastSecondsRemaining > 0.0f)
 							? ToastText
-							: TEXT("快捷键提示：数字 [1–7] 选牌  ·  [Q / W / E] 投入左/中/右场  ·  [Z] 撤回  ·  [R] 换牌  ·  [D] 牌组  ·  [Space] 结束回合")))
-						.Font((!ToastText.IsEmpty() && ToastSecondsRemaining > 0.0f) ? FontBold(13) : FontRegular(12))
+							: (bUsingGamepadInput
+								? TEXT("手柄提示：LB/RB 或 ←/→ 选牌  ·  ↑/↓ 切换场地  ·  [A] 投入  ·  [X] 撤回  ·  [R3] 换牌  ·  [Back] 牌组  ·  [Start] 结束回合")
+								: TEXT("操作提示：左键拖拽或 [Q/W/E] 投牌  ·  右键放大查看卡牌  ·  [Z] 撤回  ·  [R] 换牌  ·  [D] 牌组  ·  [Space] 结束回合  ·  支持手柄"))))
+						.Font((!ToastText.IsEmpty() && ToastSecondsRemaining > 0.0f) ? FontBold(13) : FontRegular(11))
 						.ColorAndOpacity((!ToastText.IsEmpty() && ToastSecondsRemaining > 0.0f) ? ToastColor : kColTextMuted)
 					]
 				]
@@ -2886,34 +3858,43 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleScreen()
 			+ SVerticalBox::Slot().FillHeight(1.0f).Padding(FMargin(0, 2, 0, 8))
 			[
 				SNew(SHorizontalBox)
-				// Left Suit Legend Rail (Dual Shape + Text Accessibility)
+				// Left Unknown-Pool Suit Quick-Count Rail (AT-11 privacy safe + dual shape/text)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(0, 0, 8, 0))
 				[
 					SNew(SBorder)
-					.BorderImage(GetRoundedBrush(kColGlassDark, 10.0f, kColBorderSubtle, 1.0f))
+					.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.80f), 10.0f, GetThemeGoldBorder(false), 1.0f))
 					.BorderBackgroundColor(FLinearColor::White)
-					.Padding(FMargin(10, 14))
+					.Padding(FMargin(10, 12))
 					[
 						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 6))
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(FMargin(0, 0, 0, 6))
 						[
-							SNew(STextBlock).Text(FText::FromString(TEXT("◆ 宝剑"))).Font(FontBold(12))
+							SNew(STextBlock).Text(FText::FromString(TEXT("未知余量"))).Font(FontBold(10)).ColorAndOpacity(kColGold)
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 4))
+						[
+							SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("◆ 宝剑 %2d"), UnknownSuitCounts[0]))).Font(FontBold(11))
 							.ColorAndOpacity(UFoolCardsCardDataAsset::GetSuitAccentColor(EFoolCardSuit::Swords))
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 6))
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 4))
 						[
-							SNew(STextBlock).Text(FText::FromString(TEXT("♥ 奖杯"))).Font(FontBold(12))
+							SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("♥ 奖杯 %2d"), UnknownSuitCounts[1]))).Font(FontBold(11))
 							.ColorAndOpacity(UFoolCardsCardDataAsset::GetSuitAccentColor(EFoolCardSuit::Cups))
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 6))
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 4))
 						[
-							SNew(STextBlock).Text(FText::FromString(TEXT("♣ 权杖"))).Font(FontBold(12))
+							SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("♣ 权杖 %2d"), UnknownSuitCounts[2]))).Font(FontBold(11))
 							.ColorAndOpacity(UFoolCardsCardDataAsset::GetSuitAccentColor(EFoolCardSuit::Wands))
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 6))
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 4))
 						[
-							SNew(STextBlock).Text(FText::FromString(TEXT("★ 星星"))).Font(FontBold(12))
+							SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("★ 星星 %2d"), UnknownSuitCounts[3]))).Font(FontBold(11))
 							.ColorAndOpacity(UFoolCardsCardDataAsset::GetSuitAccentColor(EFoolCardSuit::Stars))
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 4))
+						[
+							SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("✦ 愚者  %d"), UnknownSuitCounts[4]))).Font(FontBold(11))
+							.ColorAndOpacity(kColGold)
 						]
 					]
 				]
@@ -2952,7 +3933,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleScreen()
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 					[
 						SNew(SBorder)
-						.BorderImage(GetRoundedBrush(kColGlassDark, 8.0f, kColBorderSubtle, 1.0f))
+						.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.84f), 8.0f, GetThemeBorderSubtle(), 1.0f))
 						.BorderBackgroundColor(FLinearColor::White)
 						.Padding(FMargin(10, 6))
 						[
@@ -2970,7 +3951,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleScreen()
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(SBorder)
-				.BorderImage(GetRoundedBrush(kColGlassDark, 12.0f, kColGoldBorder, 1.2f))
+				.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.84f), 12.0f, GetThemeGoldBorder(false), 1.2f))
 				.BorderBackgroundColor(FLinearColor::White)
 				.Padding(FMargin(12, 8))
 				[
@@ -3001,7 +3982,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleScreen()
 						[
 							MakeStyledButton(
 								FString::Printf(TEXT("查看牌组 [D]\n未知池 %d/54\n牌库剩 %d"), Tracker.UnknownPoolCount, View.DeckRemainingCount),
-								kColPillDark, kColGold, 12, FMargin(12, 10), true,
+								GetThemePillDark(), kColGold, 12, FMargin(12, 10), true,
 								FOnClicked::CreateLambda([this]() { HandleOpenModal(EFoolUIModal::DeckTracker); return FReply::Handled(); }))
 						]
 					]
@@ -3033,24 +4014,74 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleScreen()
 			]
 		];
 
-	// Non-blocking Turn-Start Ceremonial Ribbon Overlay (explicit ZOrder=50 guarantees clean render ABOVE all 3 arenas!)
+	// Non-blocking Turn-Start Ceremonial Ribbon replaces the Status/Toast band 1:1 (zero peeking text, zero arena overlap on 1080p/720p!)
 	BattleOverlay->AddSlot()
 		.ZOrder(50)
-		.HAlign(HAlign_Center)
+		.HAlign(HAlign_Fill)
 		.VAlign(VAlign_Top)
-		.Padding(FMargin(0.f, 108.f, 0.f, 0.f))
+		.Padding(FMargin(14.f, 72.f, 14.f, 0.f))
 		[
 			SAssignNew(TurnBannerBorder, SBorder)
 			.Visibility((TurnBannerTimer > 0.0f && !Settings.bReducedMotion) ? EVisibility::HitTestInvisible : EVisibility::Collapsed)
-			.BorderImage(GetRoundedBrush(FLinearColor(0.018f, 0.072f, 0.112f, 0.96f), 14.0f, kColGoldBorderBright, 1.6f))
+			.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.99f), 8.0f, GetThemeGoldBorder(true), 1.4f))
 			.BorderBackgroundColor(FLinearColor::White)
-			.Padding(FMargin(28.f, 9.f))
+			.Padding(FMargin(14.f, 4.f))
+			.HAlign(HAlign_Center)
+			.VAlign(VAlign_Center)
 			[
-				SAssignNew(TurnBannerText, STextBlock)
-				.Text(FText::FromString(TurnBannerHeadline))
-				.Font(FontBold(14))
-				.ColorAndOpacity(kColGold)
-				.Justification(ETextJustify::Center)
+				SNew(SBox).HeightOverride(20.f).VAlign(VAlign_Center)
+				[
+					SAssignNew(TurnBannerText, STextBlock)
+					.Text(FText::FromString(TurnBannerHeadline))
+					.Font(FontBold(13))
+					.ColorAndOpacity(kColGold)
+					.Justification(ETextJustify::Center)
+				]
+			]
+		];
+
+	// v1.3 Pooled Golden Dotted Arc Tether for Drag-and-Drop (zero rebuild, HitTestInvisible)
+	for (int32 d = 0; d < 8; ++d)
+	{
+		BattleOverlay->AddSlot()
+			.ZOrder(59)
+			.HAlign(HAlign_Left)
+			.VAlign(VAlign_Top)
+			[
+				SAssignNew(DragTetherDots[d], SBorder)
+				.Visibility(EVisibility::Collapsed)
+				.BorderImage(GetWhiteRoundedBrush(4.0f))
+				.BorderBackgroundColor(kColGold)
+				[
+					SNew(SBox).WidthOverride(8.f).HeightOverride(8.f)
+				]
+			];
+	}
+
+	// v1.2 Floating Drag-and-Drop Card Ghost (HitTestInvisible — zero rebuild while dragging!)
+	BattleOverlay->AddSlot()
+		.ZOrder(60)
+		.HAlign(HAlign_Left)
+		.VAlign(VAlign_Top)
+		[
+			SAssignNew(DragGhostBorder, SBorder)
+			.Visibility(EVisibility::Collapsed)
+			.BorderImage(GetRoundedBrush(FLinearColor(0.015f, 0.055f, 0.088f, 0.94f), 10.0f, kColGoldBorderBright, 2.0f))
+			.BorderBackgroundColor(FLinearColor::White)
+			.Padding(FMargin(6.0f))
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+				[
+					SNew(SImage).Image(GetCardBrush(SelectedHandCardId >= 0 ? SelectedHandCardId : -1, FVector2D(82.f, 118.f)))
+				]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(FMargin(0, 4, 0, 0))
+				[
+					SAssignNew(DragGhostHintText, STextBlock)
+					.Text(FText::FromString(TEXT("拖至左/中/右场松开出牌")))
+					.Font(FontBold(11))
+					.ColorAndOpacity(kColCyan)
+				]
 			]
 		];
 
@@ -3160,7 +4191,16 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMatchResultScreen()
 
 		const FLinearColor CardRimCol = (A.Leader == EFoolArenaWinner::Player)
 			? kColGoldBorderBright
-			: (A.Leader == EFoolArenaWinner::AI ? FLinearColor(0.88f, 0.44f, 0.38f, 0.72f) : kColBorderSubtle);
+			: (A.Leader == EFoolArenaWinner::AI ? FLinearColor(0.82f, 0.30f, 0.32f, 0.65f) : GetThemeBorderSubtle());
+		const FLinearColor CardFillCol = (A.Leader == EFoolArenaWinner::Player)
+			? FLinearColor(GetThemeGlassDark(0.88f).R + 0.03f, GetThemeGlassDark(0.88f).G + 0.04f, GetThemeGlassDark(0.88f).B + 0.03f, 0.90f)
+			: (A.Leader == EFoolArenaWinner::AI ? FLinearColor(0.065f, 0.025f, 0.035f, 0.84f) : GetThemeGlassDark(0.82f));
+		const FLinearColor RibbonFill = (A.Leader == EFoolArenaWinner::Player)
+			? FLinearColor(0.24f, 0.20f, 0.07f, 0.96f)
+			: (A.Leader == EFoolArenaWinner::AI ? FLinearColor(0.22f, 0.07f, 0.09f, 0.90f) : FLinearColor(0.08f, 0.14f, 0.18f, 0.85f));
+		const FString RibbonLabel = (A.Leader == EFoolArenaWinner::Player)
+			? TEXT("✦ 我方胜出占领")
+			: (A.Leader == EFoolArenaWinner::AI ? TEXT("对手占领") : TEXT("本场平局"));
 
 		ArenaCardsBox->AddSlot().FillWidth(1.0f).Padding(FMargin(8, 0))
 		[
@@ -3170,7 +4210,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMatchResultScreen()
 			.Padding(FMargin(4.f, 4.f, 4.f, 8.f))
 			[
 				SNew(SBorder)
-				.BorderImage(GetRoundedBrush(FLinearColor(0.022f, 0.078f, 0.120f, 0.90f), 12.0f, CardRimCol, 1.5f))
+				.BorderImage(GetRoundedBrush(CardFillCol, 12.0f, CardRimCol, (A.Leader == EFoolArenaWinner::Player) ? 2.2f : 1.3f))
 				.BorderBackgroundColor(FLinearColor::White)
 				.Padding(FMargin(16, 13))
 				[
@@ -3178,13 +4218,19 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMatchResultScreen()
 				+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.0f)
+					+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 					[
 						SNew(STextBlock).Text(FText::FromString(GetArenaName(i))).Font(FontBold(16)).ColorAndOpacity(kColGold)
 					]
-					+ SHorizontalBox::Slot().AutoWidth()
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 					[
-						SNew(STextBlock).Text(FText::FromString(WinnerTag)).Font(FontBold(14)).ColorAndOpacity(WinnerCol)
+						SNew(SBorder)
+						.BorderImage(GetRoundedBrush(RibbonFill, 6.0f, CardRimCol, 1.0f))
+						.BorderBackgroundColor(FLinearColor::White)
+						.Padding(FMargin(9, 3))
+						[
+							SNew(STextBlock).Text(FText::FromString(RibbonLabel)).Font(FontBold(12)).ColorAndOpacity(WinnerCol)
+						]
 					]
 				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(FMargin(0, 4))
@@ -3291,7 +4337,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMatchResultScreen()
 	{
 		ResultOverlay->AddSlot()
 		[
-			SNew(SBorder).BorderImage(WhiteBrush()).BorderBackgroundColor(FLinearColor(0.010f, 0.036f, 0.058f, 0.56f))
+			SNew(SBorder).BorderImage(WhiteBrush()).BorderBackgroundColor(GetThemeScrim(0.46f))
 		];
 	}
 
@@ -3330,22 +4376,45 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildMatchResultScreen()
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(10, 0))
+				+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(8, 0))
 				[
-					MakeStyledButton(TEXT("再来一局 [Enter]"), kColGoldBtn, FLinearColor(0.08f, 0.05f, 0.02f, 1.0f),
-						16, FMargin(28, 12), true,
-						FOnClicked::CreateLambda([this]() { StartNewMatchFromUI(false, 0); return FReply::Handled(); }))
+					MakePrimarySheenButton(
+						bCurrentMatchIsDaily ? TEXT("再战今日挑战 [Enter]") : TEXT("再来一局 [Enter]"),
+						15, FMargin(24, 12),
+						FOnClicked::CreateLambda([this]()
+						{
+							if (bCurrentMatchIsDaily) StartDailyChallengeFromUI();
+							else StartNewMatchFromUI(false, 0);
+							return FReply::Handled();
+						}))
 				]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(10, 0))
+				+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(8, 0))
+				[
+					MakeStyledButton(
+						bCopiedReportFeedback ? TEXT("✓ 已复制战报") : TEXT("复制战报"),
+						FLinearColor(0.11f, 0.25f, 0.34f, 0.94f),
+						bCopiedReportFeedback ? kColGold : kColTextMain,
+						14, FMargin(18, 12), true,
+						FOnClicked::CreateLambda([this, View]()
+						{
+							const FString Report = BuildShareableMatchReport(View);
+							FPlatformApplicationMisc::ClipboardCopy(*Report);
+							bCopiedReportFeedback = true;
+							if (UFoolCardsAudioSubsystem* Audio = GetAudioSub()) Audio->PlayCue(EFoolAudioCue::UIButtonClick);
+							RebuildUI();
+							return FReply::Handled();
+						}))
+				]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(8, 0))
 				[
 					MakeStyledButton(TEXT("★ 生涯与复盘 [V]"), FLinearColor(0.08f, 0.24f, 0.31f, 0.94f), kColCyan,
-						15, FMargin(24, 12), true,
+						14, FMargin(20, 12), true,
 						FOnClicked::CreateLambda([this]() { OpenCareerVault(0); return FReply::Handled(); }))
 				]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(10, 0))
+				+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(8, 0))
 				[
-					MakeStyledButton(TEXT("返回主菜单 [Esc]"), kColGlassDark, kColTextMain,
-						15, FMargin(28, 12), true,
+					MakeStyledButton(TEXT("返回主菜单 [Esc]"), GetThemeGlassDark(0.90f), kColTextMain,
+						14, FMargin(22, 12), true,
 						FOnClicked::CreateLambda([this]() { OpenMainMenu(); return FReply::Handled(); }))
 				]
 			]
@@ -3425,7 +4494,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardShowroomScreen()
 		[
 			MakeStyledButton(
 				kFilterLabels[f],
-				bActive ? kColPillLead : kColPillDark,
+				bActive ? GetThemePillLead() : GetThemePillDark(),
 				bActive ? kColGold : kColTextMain,
 				11, FMargin(9, 5), true,
 				FOnClicked::CreateLambda([this, f]()
@@ -3492,13 +4561,32 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardShowroomScreen()
 		CardGrid->AddSlot()[GridBtn.ToSharedRef()];
 	}
 
-	// Right 44% Live 3D Stage Overlay (transparent so Blender SM_FoolCard + orbiting golden constellation ring shine!)
+	// Right 44% Live 3D Stage Overlay (transparent so Blender SM_FoolCard + orbiting constellation shine; pedestal halo sits cleanly BELOW card!)
+	const FLinearColor HaloGold = GetThemeGoldBorder(true);
 	TSharedRef<SWidget> RightStagePanel = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().FillHeight(1.0f).VAlign(VAlign_Center).HAlign(HAlign_Center)
 		[
 			bUseLive3D
-				? SNullWidget::NullWidget
+				? StaticCastSharedRef<SWidget>(SNullWidget::NullWidget)
 				: BuildCardVisualTile(bShowroomFlipped ? -1 : ShowroomSelectedCardId, FVector2D(240.f, 348.f), false, true, false, true, TEXT("鉴赏"), TEXT(""))
+		]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(FMargin(0, 0, 0, 18))
+		[
+			bUseLive3D
+				? StaticCastSharedRef<SWidget>(
+					SAssignNew(ShowroomHaloRing, SBorder)
+					.Visibility(EVisibility::HitTestInvisible)
+					.RenderTransformPivot(FVector2D(0.5f, 0.5f))
+					.BorderImage(GetRoundedBrush(FLinearColor(HaloGold.R, HaloGold.G, HaloGold.B, 0.05f), 20.0f, FLinearColor(HaloGold.R, HaloGold.G, HaloGold.B, 0.45f), 1.3f))
+					.BorderBackgroundColor(FLinearColor::White)
+					[
+						SNew(SBox).WidthOverride(280.f).HeightOverride(38.f)
+						.HAlign(HAlign_Center).VAlign(VAlign_Center)
+						[
+							SNew(STextBlock).Text(FText::FromString(TEXT("✦  3D 典藏展台  ✦"))).Font(FontBold(11)).ColorAndOpacity(FLinearColor(HaloGold.R, HaloGold.G, HaloGold.B, 0.78f))
+						]
+					])
+				: StaticCastSharedRef<SWidget>(SNullWidget::NullWidget)
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(FMargin(0, 0, 0, 10))
 		[
@@ -3508,7 +4596,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardShowroomScreen()
 			.Padding(FMargin(4.f, 4.f, 4.f, 7.f))
 			[
 				SNew(SBorder)
-				.BorderImage(GetRoundedBrush(FLinearColor(0.020f, 0.072f, 0.112f, 0.90f), 11.0f, kColGoldBorder, 1.4f))
+				.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.90f), 11.0f, GetThemeGoldBorder(false), 1.4f))
 				.BorderBackgroundColor(FLinearColor::White)
 				.Padding(FMargin(16, 10))
 				[
@@ -3535,7 +4623,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardShowroomScreen()
 					[
 						MakeStyledButton(
 							TEXT("重置视角"),
-							kColPillDark, kColTextMain,
+							GetThemePillDark(), kColTextMain,
 							11, FMargin(10, 7), true,
 							FOnClicked::CreateLambda([this]()
 							{
@@ -3572,7 +4660,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardShowroomScreen()
 	{
 		ShowroomOverlay->AddSlot()
 		[
-			SNew(SBorder).BorderImage(WhiteBrush()).BorderBackgroundColor(FLinearColor(0.010f, 0.036f, 0.060f, 0.22f))
+			SNew(SBorder).BorderImage(WhiteBrush()).BorderBackgroundColor(GetThemeScrim(0.22f))
 		];
 	}
 
@@ -3589,7 +4677,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardShowroomScreen()
 				.Padding(FMargin(5.f, 5.f, 5.f, 9.f))
 				[
 					SNew(SBorder)
-					.BorderImage(GetRoundedBrush(FLinearColor(0.018f, 0.066f, 0.104f, 0.92f), 13.0f, kColGoldBorder, 1.5f))
+					.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.90f), 13.0f, GetThemeGoldBorder(false), 1.5f))
 					.BorderBackgroundColor(FLinearColor::White)
 					.Padding(FMargin(18, 14))
 					[
@@ -3600,7 +4688,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardShowroomScreen()
 							SNew(SHorizontalBox)
 							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(0, 0, 12, 0))
 							[
-								MakeStyledButton(TEXT("← 返回主菜单 [Esc]"), kColPillDark, kColTextMain, 12, FMargin(12, 6), true,
+								MakeStyledButton(TEXT("← 返回主菜单 [Esc]"), GetThemePillDark(), kColTextMain, 12, FMargin(12, 6), true,
 									FOnClicked::CreateLambda([this]() { OpenMainMenu(); return FReply::Handled(); }))
 							]
 							+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
@@ -3627,7 +4715,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardShowroomScreen()
 						+ SVerticalBox::Slot().FillHeight(1.0f).Padding(FMargin(0, 0, 0, 9))
 						[
 							SNew(SBorder)
-							.BorderImage(GetRoundedBrush(FLinearColor(0.012f, 0.044f, 0.072f, 0.78f), 10.0f, kColBorderSubtle, 1.0f))
+							.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.76f), 10.0f, GetThemeBorderSubtle(), 1.0f))
 							.BorderBackgroundColor(FLinearColor::White)
 							.Padding(FMargin(10, 8))
 							[
@@ -3639,9 +4727,9 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardShowroomScreen()
 						+ SVerticalBox::Slot().AutoHeight()
 						[
 							SNew(SBorder)
-							.BorderImage(GetRoundedBrush(kColPillDark, 10.0f, kColGoldBorder, 1.0f))
+							.BorderImage(GetRoundedBrush(GetThemePillDark(), 10.0f, GetThemeGoldBorder(false), 1.0f))
 							.BorderBackgroundColor(FLinearColor::White)
-							.Padding(FMargin(14, 10))
+							.Padding(FMargin(12, 8))
 							[
 								SNew(SVerticalBox)
 								+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 4))
@@ -3675,7 +4763,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardShowroomScreen()
 								[
 									SNew(STextBlock)
 									.Text(FText::FromString(LoreText))
-									.Font(FontRegular(12))
+									.Font(FontRegular(11))
 									.ColorAndOpacity(kColTextMain)
 									.AutoWrapText(true)
 								]
@@ -3684,12 +4772,12 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardShowroomScreen()
 									SNew(SHorizontalBox)
 									+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 8, 0))
 									[
-										MakeStyledButton(TEXT("← 上一张 [←]"), kColGlassDark, kColTextMain, 12, FMargin(12, 6), true,
+										MakeStyledButton(TEXT("← 上一张 [←]"), GetThemeGlassDark(0.90f), kColTextMain, 12, FMargin(12, 6), true,
 											FOnClicked::CreateLambda([this]() { StepShowroomCard(-1); return FReply::Handled(); }))
 									]
 									+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 8, 0))
 									[
-										MakeStyledButton(TEXT("下一张 → [→]"), kColGlassDark, kColTextMain, 12, FMargin(12, 6), true,
+										MakeStyledButton(TEXT("下一张 → [→]"), GetThemeGlassDark(0.90f), kColTextMain, 12, FMargin(12, 6), true,
 											FOnClicked::CreateLambda([this]() { StepShowroomCard(1); return FReply::Handled(); }))
 									]
 									+ SHorizontalBox::Slot().FillWidth(1.0f)
@@ -3728,6 +4816,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildActiveModalOverlay()
 	case EFoolUIModal::BattleLog:        ModalBody = BuildBattleLogModal(); break;
 	case EFoolUIModal::PauseAndSettings: ModalBody = BuildPauseAndSettingsModal(); break;
 	case EFoolUIModal::CareerVault:      ModalBody = BuildCareerVaultModal(); break;
+	case EFoolUIModal::CardInspect:      ModalBody = BuildCardInspectModal(); break;
 	default: break;
 	}
 
@@ -3783,7 +4872,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildHandGuideModal()
 		ListBox->AddSlot().AutoHeight().Padding(FMargin(0, 3))
 		[
 			SNew(SBorder)
-			.BorderImage(GetRoundedBrush(kColPillDark, 8.0f, kColBorderSubtle, 0.9f))
+			.BorderImage(GetRoundedBrush(GetThemePillDark(), 8.0f, GetThemeBorderSubtle(), 0.9f))
 			.BorderBackgroundColor(FLinearColor::White)
 			.Padding(FMargin(12, 6))
 			[
@@ -3848,7 +4937,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildHandGuideModal()
 					+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 10, 0, 0))
 					[
 						SNew(SBorder)
-						.BorderImage(GetRoundedBrush(kColGlassDark, 8.0f, kColGoldBorder, 1.0f))
+						.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.86f), 8.0f, GetThemeGoldBorder(false), 1.0f))
 						.BorderBackgroundColor(FLinearColor::White)
 						.Padding(FMargin(12, 8))
 						[
@@ -3890,6 +4979,17 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildDeckTrackerModal()
 	};
 
 	// Aggregate strictly legal UnknownPool breakdown by suit & court/joker (never exposes opponent hand!)
+	auto MatchesTrackerFilter = [this](EFoolCardTrackerStatus St) -> bool
+	{
+		switch (DeckTrackerFilterIndex)
+		{
+		case 1: return St == EFoolCardTrackerStatus::UnknownPool;
+		case 2: return St != EFoolCardTrackerStatus::UnknownPool;
+		case 3: return St == EFoolCardTrackerStatus::DiscardPile;
+		default: return true;
+		}
+	};
+
 	int32 UnknownBySuit[4] = { 0, 0, 0, 0 };
 	int32 UnknownJokers = 0;
 	int32 UnknownCourts = 0;
@@ -3917,6 +5017,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildDeckTrackerModal()
 			const int32 CardId = SuitIdx * 13 + r;
 			const FFoolDeckTrackerEntryUE& E = Tracker.Cards[CardId];
 			const bool bUnknown = (E.Status == EFoolCardTrackerStatus::UnknownPool);
+			const bool bMatchFilter = MatchesTrackerFilter(E.Status);
 			if (bUnknown)
 			{
 				UnknownBySuit[SuitIdx]++;
@@ -3924,7 +5025,11 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildDeckTrackerModal()
 			}
 			Row->AddSlot().AutoWidth().Padding(FMargin(1.5f, 0))
 			[
-				BuildCardVisualTile(CardId, FVector2D(48, 70), bUnknown, false, !bUnknown, false, TEXT(""), StatusToLabel(E.Status))
+				BuildCardVisualTile(CardId, FVector2D(48, 70),
+					bUnknown && bMatchFilter,
+					(DeckTrackerFilterIndex == 3 && E.Status == EFoolCardTrackerStatus::DiscardPile),
+					!bUnknown || !bMatchFilter,
+					false, TEXT(""), StatusToLabel(E.Status))
 			];
 		}
 		SuitRows->AddSlot().AutoHeight().Padding(FMargin(0, 3))[Row];
@@ -3943,10 +5048,15 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildDeckTrackerModal()
 	{
 		const FFoolDeckTrackerEntryUE& E = Tracker.Cards[CardId];
 		const bool bUnknown = (E.Status == EFoolCardTrackerStatus::UnknownPool);
+		const bool bMatchFilter = MatchesTrackerFilter(E.Status);
 		if (bUnknown) UnknownJokers++;
 		JokerRow->AddSlot().AutoWidth().Padding(FMargin(1.5f, 0))
 		[
-			BuildCardVisualTile(CardId, FVector2D(48, 70), bUnknown, false, !bUnknown, false, TEXT(""), StatusToLabel(E.Status))
+			BuildCardVisualTile(CardId, FVector2D(48, 70),
+				bUnknown && bMatchFilter,
+				(DeckTrackerFilterIndex == 3 && E.Status == EFoolCardTrackerStatus::DiscardPile),
+				!bUnknown || !bMatchFilter,
+				false, TEXT(""), StatusToLabel(E.Status))
 		];
 	}
 	SuitRows->AddSlot().AutoHeight().Padding(FMargin(0, 3))[JokerRow];
@@ -3991,7 +5101,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildDeckTrackerModal()
 	TSharedRef<SWidget> SuitStatsRail = SNew(SBox).WidthOverride(214.f)
 		[
 			SNew(SBorder)
-			.BorderImage(GetRoundedBrush(kColPillDark, 10.0f, kColGoldBorder, 1.1f))
+			.BorderImage(GetRoundedBrush(GetThemePillDark(), 10.0f, GetThemeGoldBorder(false), 1.1f))
 			.BorderBackgroundColor(FLinearColor::White)
 			.Padding(FMargin(14, 12))
 			[
@@ -4077,13 +5187,45 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildDeckTrackerModal()
 								FOnClicked::CreateLambda([this]() { HandleCloseModal(); return FReply::Handled(); }))
 						]
 					]
-					// Strict S-02 / AT-11 Privacy Clarification Subtitle
-					+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 10))
+					// Strict S-02 / AT-11 Privacy Clarification + Interactive Filter Strip
+					+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
 					[
-						SNew(STextBlock)
-						.Text(FText::FromString(TEXT("亮起卡牌表示「未知牌池」（含牌库剩余牌与对手未揭示手牌，严禁暴露对手底牌）；暗色卡牌为己方及桌面已公开牌。")))
-						.Font(FontRegular(12))
-						.ColorAndOpacity(kColCyan)
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center).Padding(FMargin(0, 0, 12, 0))
+						[
+							SNew(STextBlock)
+							.Text(FText::FromString(TEXT("亮卡为「未知池」（牌库剩余 + 对手暗手）；右键任意牌可放大鉴赏，支持 LB/RB 切换筛选。")))
+							.Font(FontRegular(11))
+							.ColorAndOpacity(kColCyan)
+						]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 4, 0))
+						[
+							MakeStyledButton(TEXT("全部 (54)"),
+								DeckTrackerFilterIndex == 0 ? GetThemePillLead() : GetThemePillDark(),
+								DeckTrackerFilterIndex == 0 ? kColGold : kColTextMain, 11, FMargin(9, 4), true,
+								FOnClicked::CreateLambda([this]() { DeckTrackerFilterIndex = 0; RebuildUI(); return FReply::Handled(); }))
+						]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 4, 0))
+						[
+							MakeStyledButton(FString::Printf(TEXT("未知池 (%d)"), Tracker.UnknownPoolCount),
+								DeckTrackerFilterIndex == 1 ? GetThemePillLead() : GetThemePillDark(),
+								DeckTrackerFilterIndex == 1 ? kColGold : kColTextMain, 11, FMargin(9, 4), true,
+								FOnClicked::CreateLambda([this]() { DeckTrackerFilterIndex = 1; RebuildUI(); return FReply::Handled(); }))
+						]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 4, 0))
+						[
+							MakeStyledButton(FString::Printf(TEXT("合法已知 (%d)"), Tracker.KnownVisibleCount),
+								DeckTrackerFilterIndex == 2 ? GetThemePillLead() : GetThemePillDark(),
+								DeckTrackerFilterIndex == 2 ? kColGold : kColTextMain, 11, FMargin(9, 4), true,
+								FOnClicked::CreateLambda([this]() { DeckTrackerFilterIndex = 2; RebuildUI(); return FReply::Handled(); }))
+						]
+						+ SHorizontalBox::Slot().AutoWidth()
+						[
+							MakeStyledButton(FString::Printf(TEXT("公开弃牌 (%d)"), MatchView.PublicDiscardPile.Num()),
+								DeckTrackerFilterIndex == 3 ? GetThemePillLead() : GetThemePillDark(),
+								DeckTrackerFilterIndex == 3 ? kColGold : kColTextMain, 11, FMargin(9, 4), true,
+								FOnClicked::CreateLambda([this]() { DeckTrackerFilterIndex = 3; RebuildUI(); return FReply::Handled(); }))
+						]
 					]
 					+ SVerticalBox::Slot().FillHeight(1.0f)
 					[
@@ -4095,6 +5237,35 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildDeckTrackerModal()
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)
 						[
 							SuitStatsRail
+						]
+					]
+					// Ordered Public Discard Pile Strip (shows swapped cards clearly without exposing hidden info)
+					+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 8, 0, 0))
+					[
+						SNew(SBorder)
+						.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.86f), 7.0f, GetThemeBorderSubtle(), 0.9f))
+						.BorderBackgroundColor(FLinearColor::White)
+						.Padding(FMargin(12, 6))
+						[
+							SNew(STextBlock)
+							.Text(FText::FromString([&]() -> FString
+							{
+								if (MatchView.PublicDiscardPile.Num() == 0)
+								{
+									return TEXT("公开弃牌堆：当前暂无换牌弃置记录（0 张）");
+								}
+								const UFoolCardsCardDataAsset* Cat = GetAssetSub() ? GetAssetSub()->GetCardCatalog() : nullptr;
+								FString Seq;
+								for (int32 k = 0; k < MatchView.PublicDiscardPile.Num(); ++k)
+								{
+									if (k > 0) Seq += TEXT(" → ");
+									Seq += FormatCardNameForLog(MatchView.PublicDiscardPile[k].CardId, Cat);
+								}
+								return FString::Printf(TEXT("公开弃牌堆顺序（%d 张）：%s"), MatchView.PublicDiscardPile.Num(), *Seq);
+							}()))
+							.Font(FontRegular(11))
+							.ColorAndOpacity(MatchView.PublicDiscardPile.Num() > 0 ? kColGold : kColTextMuted)
+							.AutoWrapText(true)
 						]
 					]
 				]
@@ -4122,7 +5293,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildStageEnvironmentModal()
 		Rows->AddSlot().AutoHeight().Padding(FMargin(0, 4))
 		[
 			SNew(SBorder)
-			.BorderImage(GetRoundedBrush(kColPillDark, 8.0f, A.bEffectRevealed ? kColGoldBorder : kColBorderSubtle, 1.0f))
+			.BorderImage(GetRoundedBrush(GetThemePillDark(), 8.0f, A.bEffectRevealed ? GetThemeGoldBorder(false) : GetThemeBorderSubtle(), 1.0f))
 			.BorderBackgroundColor(FLinearColor::White)
 			.Padding(FMargin(14, 10))
 			[
@@ -4178,7 +5349,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildBattleLogModal()
 		const FString Localized = LocalizeMatchEvent(Ev, Catalog);
 		LogList->AddSlot().AutoHeight().Padding(FMargin(0, 3))
 		[
-			SNew(SBorder).BorderImage(GetRoundedBrush(kColPillDark, 7.0f, kColBorderSubtle, 0.8f)).BorderBackgroundColor(FLinearColor::White).Padding(FMargin(10, 6))
+			SNew(SBorder).BorderImage(GetRoundedBrush(GetThemePillDark(), 7.0f, GetThemeBorderSubtle(), 0.8f)).BorderBackgroundColor(FLinearColor::White).Padding(FMargin(10, 6))
 			[
 				SNew(STextBlock)
 				.Text(FText::FromString(FString::Printf(TEXT("[回合 %d] %s"), Ev.TurnNumber, *Localized)))
@@ -4243,12 +5414,12 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildPauseAndSettingsModal()
 	{
 		LeftColumn->AddSlot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
 		[
-			MakeStyledButton(TEXT("查看牌型与规则"), kColPillDark, kColCyan, 13, FMargin(16, 10), true,
+			MakeStyledButton(TEXT("查看牌型与规则"), GetThemePillDark(), GetThemeAccent(), 13, FMargin(16, 10), true,
 				FOnClicked::CreateLambda([this]() { HandleOpenModal(EFoolUIModal::HandGuide); return FReply::Handled(); }))
 		];
 		LeftColumn->AddSlot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
 		[
-			MakeStyledButton(TEXT("重新开始本局"), kColPillDark, kColGold, 13, FMargin(16, 10), true,
+			MakeStyledButton(TEXT("重新开始本局"), GetThemePillDark(), kColGold, 13, FMargin(16, 10), true,
 				FOnClicked::CreateLambda([this]() { HandleRequestConfirm(EFoolUIConfirmKind::RestartMatch); return FReply::Handled(); }))
 		];
 		LeftColumn->AddSlot().AutoHeight().Padding(FMargin(0, 0, 0, 14))
@@ -4259,7 +5430,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildPauseAndSettingsModal()
 		// Match Info Box (strictly NO fake mid-match save/resume prompt per G0-11 / AT-16!)
 		LeftColumn->AddSlot().AutoHeight()
 		[
-			SNew(SBorder).BorderImage(WhiteBrush()).BorderBackgroundColor(kColGlassDark).Padding(FMargin(12, 10))
+			SNew(SBorder).BorderImage(GetRoundedBrush(GetThemeGlassDark(0.84f), 8.0f, GetThemeBorderSubtle(), 1.0f)).BorderBackgroundColor(FLinearColor::White).Padding(FMargin(12, 10))
 			[
 				SNew(STextBlock)
 				.Text(FText::FromString(FString::Printf(
@@ -4292,7 +5463,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildPauseAndSettingsModal()
 						+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 						[
 							SNew(STextBlock)
-							.Text(FText::FromString(bInBattle ? TEXT("对局暂停 · 系统设置（计时与桌面输入已冻结）") : TEXT("系统设置 · FoolCards-n v1.1.0-rc1（本地自动保存）")))
+							.Text(FText::FromString(bInBattle ? TEXT("对局暂停 · 系统设置（计时与桌面输入已冻结）") : TEXT("系统设置 · FoolCards-n v1.3.0-rc1（本地自动保存）")))
 							.Font(FontBold(20)).ColorAndOpacity(kColGold)
 						]
 					]
@@ -4306,36 +5477,21 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildPauseAndSettingsModal()
 					+ SHorizontalBox::Slot().FillWidth(0.62f)
 					[
 						SNew(SVerticalBox)
-						// Volume sliders
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
+						// v1.3 Art-Deco Chamfered Champagne-Gold Volume Sliders
+						+ SVerticalBox::Slot().AutoHeight()
 						[
-							SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("总音量：%d%%"), FMath::RoundToInt(Settings.MasterVolume * 100.f))))
-							.Font(FontBold(13)).ColorAndOpacity(kColTextMain)
+							MakeLuxurySliderRow(TEXT("总音量"), Settings.MasterVolume,
+								[SaveMutated](float V) { SaveMutated([V](FFoolCardsUserSettingsData& D) { D.MasterVolume = V; }, false); })
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 10))
+						+ SVerticalBox::Slot().AutoHeight()
 						[
-							SNew(SSlider).Value(Settings.MasterVolume)
-							.OnValueChanged_Lambda([SaveMutated](float V) { SaveMutated([V](FFoolCardsUserSettingsData& D) { D.MasterVolume = V; }, false); })
+							MakeLuxurySliderRow(TEXT("背景音乐"), Settings.MusicVolume,
+								[SaveMutated](float V) { SaveMutated([V](FFoolCardsUserSettingsData& D) { D.MusicVolume = V; }, false); })
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 6))
 						[
-							SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("背景音乐：%d%%"), FMath::RoundToInt(Settings.MusicVolume * 100.f))))
-							.Font(FontBold(13)).ColorAndOpacity(kColTextMain)
-						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 10))
-						[
-							SNew(SSlider).Value(Settings.MusicVolume)
-							.OnValueChanged_Lambda([SaveMutated](float V) { SaveMutated([V](FFoolCardsUserSettingsData& D) { D.MusicVolume = V; }, false); })
-						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
-						[
-							SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("卡牌与结算音效：%d%%"), FMath::RoundToInt(Settings.SfxVolume * 100.f))))
-							.Font(FontBold(13)).ColorAndOpacity(kColTextMain)
-						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 12))
-						[
-							SNew(SSlider).Value(Settings.SfxVolume)
-							.OnValueChanged_Lambda([SaveMutated](float V) { SaveMutated([V](FFoolCardsUserSettingsData& D) { D.SfxVolume = V; }, false); })
+							MakeLuxurySliderRow(TEXT("卡牌与结算音效"), Settings.SfxVolume,
+								[SaveMutated](float V) { SaveMutated([V](FFoolCardsUserSettingsData& D) { D.SfxVolume = V; }, false); })
 						]
 						// AI Difficulty Tier selector (applies to next match, persisted locally)
 						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 10))
@@ -4347,19 +5503,19 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildPauseAndSettingsModal()
 							]
 							+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 6, 0))
 							[
-								MakeStyledButton(TEXT("休闲 AI"), Settings.AIDifficulty == EFoolAIDifficulty::Casual ? kColPillLead : kColPillDark,
+								MakeStyledButton(TEXT("休闲 AI"), Settings.AIDifficulty == EFoolAIDifficulty::Casual ? GetThemePillLead() : GetThemePillDark(),
 									Settings.AIDifficulty == EFoolAIDifficulty::Casual ? kColGold : kColTextMain, 12, FMargin(10, 5), true,
 									FOnClicked::CreateLambda([SaveMutated]() { SaveMutated([](FFoolCardsUserSettingsData& D) { D.AIDifficulty = EFoolAIDifficulty::Casual; }, false); return FReply::Handled(); }))
 							]
 							+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 6, 0))
 							[
-								MakeStyledButton(TEXT("标准 AI"), Settings.AIDifficulty == EFoolAIDifficulty::Standard ? kColPillLead : kColPillDark,
+								MakeStyledButton(TEXT("标准 AI"), Settings.AIDifficulty == EFoolAIDifficulty::Standard ? GetThemePillLead() : GetThemePillDark(),
 									Settings.AIDifficulty == EFoolAIDifficulty::Standard ? kColGold : kColTextMain, 12, FMargin(10, 5), true,
 									FOnClicked::CreateLambda([SaveMutated]() { SaveMutated([](FFoolCardsUserSettingsData& D) { D.AIDifficulty = EFoolAIDifficulty::Standard; }, false); return FReply::Handled(); }))
 							]
 							+ SHorizontalBox::Slot().AutoWidth()
 							[
-								MakeStyledButton(TEXT("专家 AI"), Settings.AIDifficulty == EFoolAIDifficulty::Master ? kColPillLead : kColPillDark,
+								MakeStyledButton(TEXT("专家 AI"), Settings.AIDifficulty == EFoolAIDifficulty::Master ? GetThemePillLead() : GetThemePillDark(),
 									Settings.AIDifficulty == EFoolAIDifficulty::Master ? kColGold : kColTextMain, 12, FMargin(10, 5), true,
 									FOnClicked::CreateLambda([SaveMutated]() { SaveMutated([](FFoolCardsUserSettingsData& D) { D.AIDifficulty = EFoolAIDifficulty::Master; }, false); return FReply::Handled(); }))
 							]
@@ -4374,87 +5530,72 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildPauseAndSettingsModal()
 							]
 							+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 8, 0))
 							[
-								MakeStyledButton(TEXT("1920 × 1080"), Settings.ResolutionIndex == 0 ? kColPillLead : kColPillDark, kColTextMain, 12, FMargin(12, 6), true,
+								MakeStyledButton(TEXT("1920 × 1080"), Settings.ResolutionIndex == 0 ? GetThemePillLead() : GetThemePillDark(), kColTextMain, 12, FMargin(12, 6), true,
 									FOnClicked::CreateLambda([SaveMutated]() { SaveMutated([](FFoolCardsUserSettingsData& D) { D.ResolutionIndex = 0; }, true); return FReply::Handled(); }))
 							]
 							+ SHorizontalBox::Slot().AutoWidth()
 							[
-								MakeStyledButton(TEXT("1280 × 720"), Settings.ResolutionIndex == 1 ? kColPillLead : kColPillDark, kColTextMain, 12, FMargin(12, 6), true,
+								MakeStyledButton(TEXT("1280 × 720"), Settings.ResolutionIndex == 1 ? GetThemePillLead() : GetThemePillDark(), kColTextMain, 12, FMargin(12, 6), true,
 									FOnClicked::CreateLambda([SaveMutated]() { SaveMutated([](FFoolCardsUserSettingsData& D) { D.ResolutionIndex = 1; }, true); return FReply::Handled(); }))
 							]
 						]
-						// Toggles (with live timer sync & crisp on/off pill labels)
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 4))
+						// v1.3 Velvet Theater 3D + UI Linked Lighting Theme selector with color swatch dots
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 10))
 						[
-							SNew(SCheckBox)
-							.IsChecked((bInBattle ? View.bTurnTimerEnabled : Settings.bEnableTurnTimer60s) ? ECheckBoxState::Checked : ECheckBoxState::Unchecked)
-							.OnCheckStateChanged_Lambda([SaveMutated](ECheckBoxState State)
-							{
-								const bool bOn = (State == ECheckBoxState::Checked);
-								SaveMutated([bOn](FFoolCardsUserSettingsData& D) { D.bEnableTurnTimer60s = bOn; }, false);
-							})
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(0, 0, 12, 0))
 							[
-								SNew(STextBlock)
-								.Text(FText::FromString(FString::Printf(TEXT(" [%s] 开启 60 秒挑战计时（默认关闭，最后 10 秒双提醒）"),
-									(bInBattle ? View.bTurnTimerEnabled : Settings.bEnableTurnTimer60s) ? TEXT("已开启") : TEXT("已关闭"))))
-								.Font(FontRegular(13))
-								.ColorAndOpacity((bInBattle ? View.bTurnTimerEnabled : Settings.bEnableTurnTimer60s) ? kColCyan : kColTextMain)
+								SNew(STextBlock).Text(FText::FromString(TEXT("牌桌光影："))).Font(FontBold(13)).ColorAndOpacity(kColTextMain)
+							]
+							+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 6, 0))
+							[
+								MakeStyledButton(TEXT("● 午夜青金"), Settings.TabletopThemeIndex == 0 ? FLinearColor(0.08f, 0.30f, 0.36f, 0.96f) : GetThemePillDark(),
+									Settings.TabletopThemeIndex == 0 ? kColCyan : kColTextMain, 12, FMargin(10, 5), true,
+									FOnClicked::CreateLambda([SaveMutated]() { SaveMutated([](FFoolCardsUserSettingsData& D) { D.TabletopThemeIndex = 0; }, false); return FReply::Handled(); }))
+							]
+							+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 6, 0))
+							[
+								MakeStyledButton(TEXT("● 绯红歌剧"), Settings.TabletopThemeIndex == 1 ? FLinearColor(0.42f, 0.10f, 0.16f, 0.96f) : GetThemePillDark(),
+									Settings.TabletopThemeIndex == 1 ? FLinearColor(0.99f, 0.62f, 0.62f, 1.0f) : kColTextMain, 12, FMargin(10, 5), true,
+									FOnClicked::CreateLambda([SaveMutated]() { SaveMutated([](FFoolCardsUserSettingsData& D) { D.TabletopThemeIndex = 1; }, false); return FReply::Handled(); }))
+							]
+							+ SHorizontalBox::Slot().AutoWidth()
+							[
+								MakeStyledButton(TEXT("● 翠玉星殿"), Settings.TabletopThemeIndex == 2 ? FLinearColor(0.06f, 0.32f, 0.22f, 0.96f) : GetThemePillDark(),
+									Settings.TabletopThemeIndex == 2 ? FLinearColor(0.50f, 0.96f, 0.74f, 1.0f) : kColTextMain, 12, FMargin(10, 5), true,
+									FOnClicked::CreateLambda([SaveMutated]() { SaveMutated([](FFoolCardsUserSettingsData& D) { D.TabletopThemeIndex = 2; }, false); return FReply::Handled(); }))
 							]
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 4))
+						// v1.3 Custom Art-Deco SDF Sliding Pill Toggle Switches (replacing plain default blue Slate checkboxes!)
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 3))
 						[
-							SNew(SCheckBox)
-							.IsChecked(Settings.bReducedMotion ? ECheckBoxState::Checked : ECheckBoxState::Unchecked)
-							.OnCheckStateChanged_Lambda([SaveMutated](ECheckBoxState State)
-							{
-								const bool bOn = (State == ECheckBoxState::Checked);
-								SaveMutated([bOn](FFoolCardsUserSettingsData& D) { D.bReducedMotion = bOn; }, false);
-							})
-							[
-								SNew(STextBlock)
-								.Text(FText::FromString(FString::Printf(TEXT(" [%s] 减少动态效果（缩短翻牌与高亮动画）"),
-									Settings.bReducedMotion ? TEXT("已开启") : TEXT("已关闭"))))
-								.Font(FontRegular(13))
-								.ColorAndOpacity(Settings.bReducedMotion ? kColCyan : kColTextMain)
-							]
+							MakeLuxuryToggleRow(TEXT("开启 60 秒挑战计时（默认关闭，最后 10 秒双提醒）"),
+								bInBattle ? View.bTurnTimerEnabled : Settings.bEnableTurnTimer60s, true, GetThemeAccent(),
+								[SaveMutated](bool bOn) { SaveMutated([bOn](FFoolCardsUserSettingsData& D) { D.bEnableTurnTimer60s = bOn; }, false); })
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 4))
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 3))
 						[
-							SNew(SCheckBox)
-							.IsChecked(Settings.bShowSuitTextAndShapeHints ? ECheckBoxState::Checked : ECheckBoxState::Unchecked)
-							.OnCheckStateChanged_Lambda([SaveMutated](ECheckBoxState State)
-							{
-								const bool bOn = (State == ECheckBoxState::Checked);
-								SaveMutated([bOn](FFoolCardsUserSettingsData& D) { D.bShowSuitTextAndShapeHints = bOn; }, false);
-							})
-							[
-								SNew(STextBlock)
-								.Text(FText::FromString(FString::Printf(TEXT(" [%s] 花色形状与文字双提示（无障碍辅助）"),
-									Settings.bShowSuitTextAndShapeHints ? TEXT("已开启") : TEXT("已关闭"))))
-								.Font(FontRegular(13))
-								.ColorAndOpacity(Settings.bShowSuitTextAndShapeHints ? kColCyan : kColTextMain)
-							]
+							MakeLuxuryToggleRow(TEXT("减少动态效果（缩短翻牌与高亮动画）"),
+								Settings.bReducedMotion, true, GetThemeAccent(),
+								[SaveMutated](bool bOn) { SaveMutated([bOn](FFoolCardsUserSettingsData& D) { D.bReducedMotion = bOn; }, false); })
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 4))
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 3))
 						[
-							SNew(SCheckBox)
-							.IsEnabled(GetSettingsSub() ? GetSettingsSub()->IsHDRDisplaySupported() : false)
-							.IsChecked(Settings.bEnableHDRDisplay ? ECheckBoxState::Checked : ECheckBoxState::Unchecked)
-							.OnCheckStateChanged_Lambda([SaveMutated](ECheckBoxState State)
-							{
-								const bool bOn = (State == ECheckBoxState::Checked);
-								SaveMutated([bOn](FFoolCardsUserSettingsData& D) { D.bEnableHDRDisplay = bOn; }, true);
-							})
-							[
-								SNew(STextBlock)
-								.Text(FText::FromString(FString::Printf(TEXT(" [%s] 原生 HDR 高动态范围输出（%s）"),
-									Settings.bEnableHDRDisplay ? TEXT("已开启") : TEXT("已关闭"),
+							MakeLuxuryToggleRow(TEXT("花色形状与文字双提示（无障碍辅助）"),
+								Settings.bShowSuitTextAndShapeHints, true, GetThemeAccent(),
+								[SaveMutated](bool bOn) { SaveMutated([bOn](FFoolCardsUserSettingsData& D) { D.bShowSuitTextAndShapeHints = bOn; }, false); })
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 3))
+						[
+							MakeLuxuryToggleRow(
+								FString::Printf(TEXT("原生 HDR 输出（%s）"),
 									(GetSettingsSub() && GetSettingsSub()->IsHDRDisplaySupported())
-										? TEXT("当前显示器支持 1000 nit HDR")
-										: TEXT("当前为 SDR 显示模式"))))
-								.Font(FontRegular(13))
-								.ColorAndOpacity(Settings.bEnableHDRDisplay ? kColGold : kColTextMuted)
-							]
+										? TEXT("支持 1000 nit HDR")
+										: TEXT("当前为 SDR 模式")),
+								Settings.bEnableHDRDisplay,
+								GetSettingsSub() ? GetSettingsSub()->IsHDRDisplaySupported() : false,
+								kColGold,
+								[SaveMutated](bool bOn) { SaveMutated([bOn](FFoolCardsUserSettingsData& D) { D.bEnableHDRDisplay = bOn; }, true); })
 						]
 					]
 				]
@@ -4480,7 +5621,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 		const bool bSelected = (CareerTabIndex == TabIdx);
 		return MakeStyledButton(
 			Label,
-			bSelected ? kColPillLead : kColPillDark,
+			bSelected ? GetThemePillLead() : GetThemePillDark(),
 			bSelected ? kColGold : kColTextMain,
 			13, FMargin(14, 7), true,
 			FOnClicked::CreateLambda([this, TabIdx]()
@@ -4500,7 +5641,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 		auto MakeKpiCard = [this](const FString& Title, const FString& BigVal, const FString& SubText, const FLinearColor& ValCol) -> TSharedRef<SWidget>
 		{
 			return SNew(SBorder)
-				.BorderImage(GetRoundedBrush(kColPillDark, 9.0f, kColGoldBorder, 1.0f))
+				.BorderImage(GetRoundedBrush(GetThemePillDark(), 9.0f, GetThemeGoldBorder(false), 1.0f))
 				.BorderBackgroundColor(FLinearColor::White)
 				.Padding(FMargin(14, 10))
 				[
@@ -4531,7 +5672,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 			DiffRow->AddSlot().FillWidth(1.0f).Padding(FMargin(d == 0 ? 0.f : 6.f, 0.f, 0.f, 0.f))
 			[
 				SNew(SBorder)
-				.BorderImage(GetRoundedBrush(kColGlassDark, 8.0f, kColBorderSubtle, 1.0f))
+				.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.84f), 8.0f, GetThemeBorderSubtle(), 1.0f))
 				.BorderBackgroundColor(FLinearColor::White)
 				.Padding(FMargin(12, 7))
 				[
@@ -4571,9 +5712,9 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 				[
 					SNew(SBorder)
 					.BorderImage(GetRoundedBrush(
-						bUnlocked ? FLinearColor(0.065f, 0.185f, 0.225f, 0.94f) : kColPillDark,
+						bUnlocked ? GetThemePillLead() : GetThemePillDark(),
 						8.5f,
-						bUnlocked ? kColGoldBorderBright : FLinearColor(0.20f, 0.36f, 0.42f, 0.45f),
+						bUnlocked ? GetThemeGoldBorder(true) : GetThemeBorderSubtle(),
 						bUnlocked ? 1.4f : 1.0f))
 					.BorderBackgroundColor(FLinearColor::White)
 					.Padding(FMargin(12, 8))
@@ -4632,8 +5773,8 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 				]
 				+ SHorizontalBox::Slot().FillWidth(1.0f)
 				[
-					MakeKpiCard(TEXT("最高总分 / 单场"), FString::Printf(TEXT("%d / %d"), Data.HighestMatchScore, Data.HighestSingleArenaScore),
-						FString::Printf(TEXT("命运成就：%d / 8"), UnlockedAchs), kColTextMain)
+					MakeKpiCard(TEXT("最高总分 / 每日"), FString::Printf(TEXT("%d / %d"), Data.HighestMatchScore, Data.BestDailyScore),
+						FString::Printf(TEXT("成就 %d/8 · 每日胜 %d 场"), UnlockedAchs, Data.TotalDailyWins), kColTextMain)
 				]
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 10))
@@ -4682,9 +5823,9 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 				[
 					SNew(SBorder)
 					.BorderImage(GetRoundedBrush(
-						bUnlocked ? FLinearColor(0.055f, 0.175f, 0.220f, 0.94f) : kColPillDark,
+						bUnlocked ? GetThemePillLead() : GetThemePillDark(),
 						8.5f,
-						bUnlocked ? kColGoldBorder : FLinearColor(0.20f, 0.36f, 0.42f, 0.45f),
+						bUnlocked ? GetThemeGoldBorder(false) : GetThemeBorderSubtle(),
 						bUnlocked ? 1.3f : 1.0f))
 					.BorderBackgroundColor(FLinearColor::White)
 					.Padding(FMargin(14, 10))
@@ -4728,7 +5869,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 		TabBody = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 10))
 			[
-				SNew(SBorder).BorderImage(WhiteBrush()).BorderBackgroundColor(kColGlassDark).Padding(FMargin(14, 10))
+				SNew(SBorder).BorderImage(GetRoundedBrush(GetThemeGlassDark(0.84f), 8.0f, GetThemeBorderSubtle(), 1.0f)).BorderBackgroundColor(FLinearColor::White).Padding(FMargin(14, 10))
 				[
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 6))
@@ -4778,16 +5919,24 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 		TSharedRef<SVerticalBox> HistoryList = SNew(SVerticalBox);
 		if (Data.RecentMatches.Num() == 0)
 		{
-			HistoryList->AddSlot().AutoHeight().Padding(FMargin(0, 32))
+			HistoryList->AddSlot().AutoHeight().Padding(FMargin(0, 18, 0, 10))
 			[
-				SNew(SBorder).BorderImage(WhiteBrush()).BorderBackgroundColor(kColPillDark).Padding(FMargin(28, 28))
+				SNew(SBorder)
+				.BorderImage(GetRoundedBrush(GetThemePillDark(), 10.0f, GetThemeGoldBorder(false), 1.0f))
+				.BorderBackgroundColor(FLinearColor::White)
+				.Padding(FMargin(28, 22))
 				[
-					SNew(STextBlock)
-					.Text(FText::FromString(TEXT("尚无已完成的对局记录。\n完成任意一局 4 回合单人对战后，系统会自动记录本局比分、场地效果与随机种子，支持随时一键同种子复盘！")))
-					.Font(FontBold(14))
-					.ColorAndOpacity(kColTextMuted)
-					.Justification(ETextJustify::Center)
-					.AutoWrapText(true)
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(FMargin(0, 0, 0, 6))
+					[
+						SNew(STextBlock).Text(FText::FromString(TEXT("✦ 命运档案待启封 ✦"))).Font(FontBold(16)).ColorAndOpacity(kColGold)
+					]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+					[
+						SNew(STextBlock)
+						.Text(FText::FromString(TEXT("完成任意一局 4 回合单人对战后，系统会自动记录比分、场地效果与随机种子。\n现在也可以直接点击下方推荐种子开启挑战！")))
+						.Font(FontRegular(13)).ColorAndOpacity(kColTextMuted).Justification(ETextJustify::Center).AutoWrapText(true)
+					]
 				]
 			];
 		}
@@ -4823,7 +5972,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 				HistoryList->AddSlot().AutoHeight().Padding(FMargin(0, 0, 0, 7))
 				[
 					SNew(SBorder)
-					.BorderImage(GetRoundedBrush(kColPillDark, 8.5f, kColBorderSubtle, 1.0f))
+					.BorderImage(GetRoundedBrush(GetThemePillDark(), 8.5f, GetThemeBorderSubtle(), 1.0f))
 					.BorderBackgroundColor(FLinearColor::White)
 					.Padding(FMargin(12, 9))
 					[
@@ -4847,7 +5996,8 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 							[
 								SNew(STextBlock)
 								.Text(FText::FromString(FString::Printf(
-									TEXT("%s  ·  %s  ·  赢场 %d:%d（总分 %d:%d）  ·  最佳牌型：%s"),
+									TEXT("%s%s  ·  %s  ·  赢场 %d:%d（总分 %d:%d）  ·  最佳牌型：%s"),
+									Rec.bIsDailyChallenge ? TEXT("✦ [每日] ") : TEXT(""),
 									*Rec.TimestampText,
 									*UFoolCardsCardDataAsset::GetAIDifficultyShortName(Rec.AIDifficulty).ToString(),
 									Rec.PlayerArenaWins, Rec.AIArenaWins,
@@ -4866,7 +6016,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 						[
 							MakeStyledButton(
 								bJustCopied ? TEXT("✓ 已复制") : TEXT("复制种子"),
-								kColGlassDark, bJustCopied ? kColCyan : kColTextMain, 11, FMargin(10, 6), true,
+								GetThemeGlassDark(0.90f), bJustCopied ? GetThemeAccent() : kColTextMain, 11, FMargin(10, 6), true,
 								FOnClicked::CreateLambda([this, Rec]()
 								{
 									FPlatformApplicationMisc::ClipboardCopy(*FString::Printf(TEXT("%lld"), Rec.MatchSeed));
@@ -4892,6 +6042,51 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 			}
 		}
 
+		if (Data.RecentMatches.Num() <= 2)
+		{
+			HistoryList->AddSlot().AutoHeight().Padding(FMargin(0, 12, 0, 4))
+			[
+				SNew(STextBlock).Text(FText::FromString(TEXT("✦ 推荐种子快速挑战"))).Font(FontBold(12)).ColorAndOpacity(kColGold)
+			];
+			HistoryList->AddSlot().AutoHeight().Padding(FMargin(0, 4, 0, 6))
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(FMargin(0, 0, 6, 0))
+				[
+					SNew(SBorder).BorderImage(GetRoundedBrush(GetThemeGlassDark(0.84f), 9.0f, GetThemeGoldBorder(false), 1.0f)).BorderBackgroundColor(FLinearColor::White).Padding(FMargin(14, 12))
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(TEXT("每日命运挑战"))).Font(FontBold(13)).ColorAndOpacity(kColGold)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 3, 0, 8))[SNew(STextBlock).Text(FText::FromString(TEXT("离线确定性今日日历种子\n固定标准 AI，计入每日连胜"))).Font(FontRegular(11)).ColorAndOpacity(kColTextMuted).AutoWrapText(true)]
+						+ SVerticalBox::Slot().AutoHeight()[MakeStyledButton(TEXT("✦ 立即挑战"), kColGoldBtn, FLinearColor(0.08f, 0.05f, 0.02f, 1.0f), 11, FMargin(10, 5), true,
+							FOnClicked::CreateLambda([this]() { StartDailyChallengeFromUI(); return FReply::Handled(); }))]
+					]
+				]
+				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(FMargin(3, 0, 3, 0))
+				[
+					SNew(SBorder).BorderImage(GetRoundedBrush(GetThemeGlassDark(0.84f), 9.0f, GetThemeBorderSubtle(), 1.0f)).BorderBackgroundColor(FLinearColor::White).Padding(FMargin(14, 12))
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(TEXT("经典基准 · 20261229"))).Font(FontBold(13)).ColorAndOpacity(GetThemeAccent())]
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 3, 0, 8))[SNew(STextBlock).Text(FText::FromString(TEXT("官方回归与走查经典种子\n贤者礼赞 / 宝剑共鸣 / 疾速落子"))).Font(FontRegular(11)).ColorAndOpacity(kColTextMuted).AutoWrapText(true)]
+						+ SVerticalBox::Slot().AutoHeight()[MakeStyledButton(TEXT("载入种子"), GetThemePillLead(), kColTextMain, 11, FMargin(10, 5), true,
+							FOnClicked::CreateLambda([this]() { StartNewMatchFromUI(true, 20261229LL); return FReply::Handled(); }))]
+					]
+				]
+				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(FMargin(6, 0, 0, 0))
+				[
+					SNew(SBorder).BorderImage(GetRoundedBrush(GetThemeGlassDark(0.84f), 9.0f, GetThemeBorderSubtle(), 1.0f)).BorderBackgroundColor(FLinearColor::White).Padding(FMargin(14, 12))
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(TEXT("双王演练 · 20261238"))).Font(FontBold(13)).ColorAndOpacity(kColWarning)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 3, 0, 8))[SNew(STextBlock).Text(FText::FromString(TEXT("适合练手牌型与通配判定\n疾速落子 / 命运再铸 / 贤者礼赞"))).Font(FontRegular(11)).ColorAndOpacity(kColTextMuted).AutoWrapText(true)]
+						+ SVerticalBox::Slot().AutoHeight()[MakeStyledButton(TEXT("挑战样本"), GetThemePillLead(), kColTextMain, 11, FMargin(10, 5), true,
+							FOnClicked::CreateLambda([this]() { StartNewMatchFromUI(true, 20261238LL); return FReply::Handled(); }))]
+					]
+				]
+			];
+		}
+
 		TabBody = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
 			[
@@ -4908,7 +6103,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 8, 0, 0))
 			[
 				SNew(SBorder)
-				.BorderImage(GetRoundedBrush(kColGlassDark, 8.0f, kColGoldBorder, 1.0f))
+				.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.86f), 8.0f, GetThemeGoldBorder(false), 1.0f))
 				.BorderBackgroundColor(FLinearColor::White)
 				.Padding(FMargin(14, 8))
 				[
@@ -4916,12 +6111,18 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 					+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 					[
 						SNew(STextBlock)
-						.Text(FText::FromString(TEXT("✦ 快捷固定种子挑战：复制任意对局 Seed 发给好友，或在下方直接以经典基准种子（20261229）快速开局检验策略！")))
+						.Text(FText::FromString(FString::Printf(TEXT("✦ 每日命运挑战：当前连胜 %d 天 · 历史最佳 %d 分 · 可直接挑战今日种子或经典种子（20261229）！"),
+							Data.CurrentDailyStreak, Data.BestDailyScore)))
 						.Font(FontRegular(11)).ColorAndOpacity(kColTextMuted).AutoWrapText(true)
 					]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(12, 0, 0, 0))
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(10, 0, 6, 0))
 					[
-						MakeStyledButton(TEXT("挑战经典种子 20261229"), kColPillLead, kColGold, 11, FMargin(12, 6), true,
+						MakeStyledButton(TEXT("✦ 挑战今日种子"), kColGoldBtn, FLinearColor(0.08f, 0.05f, 0.02f, 1.0f), 11, FMargin(12, 6), true,
+							FOnClicked::CreateLambda([this]() { StartDailyChallengeFromUI(); return FReply::Handled(); }))
+					]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+					[
+						MakeStyledButton(TEXT("经典种子 20261229"), GetThemePillLead(), kColGold, 11, FMargin(12, 6), true,
 							FOnClicked::CreateLambda([this]() { StartNewMatchFromUI(true, 20261229LL); return FReply::Handled(); }))
 					]
 				]
@@ -5000,6 +6201,130 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildCareerVaultModal()
 		];
 }
 
+TSharedRef<SWidget> UFoolCardsRootWidget::BuildCardInspectModal()
+{
+	const UFoolCardsCardDataAsset* Catalog = GetAssetSub() ? GetAssetSub()->GetCardCatalog() : nullptr;
+	const UFoolCardsCareerSubsystem* CareerSub = GetCareerSub();
+
+	FString CardTitle = TEXT("塔罗卡牌详览");
+	FString Subtitle = TEXT("命运剧场原创塔罗资产");
+	FString PointsLine = TEXT("基础点数：0 分");
+	FLinearColor AccentCol = kColGold;
+	EFoolCardSuit Suit = EFoolCardSuit::Joker;
+	EFoolCardRank Rank = EFoolCardRank::None;
+
+	if (Catalog && InspectCardId >= 0)
+	{
+		FFoolCardVisualEntry Entry;
+		if (Catalog->FindCardEntry(InspectCardId, Entry))
+		{
+			Suit = Entry.Suit;
+			Rank = Entry.Rank;
+			AccentCol = UFoolCardsCardDataAsset::GetSuitAccentColor(Suit);
+			CardTitle = FString::Printf(TEXT("%s %s"),
+				*UFoolCardsCardDataAsset::GetSuitSymbolText(Suit).ToString(),
+				*Entry.DisplayName.ToString());
+			Subtitle = Entry.TitleSubtitle.ToString();
+			PointsLine = (Suit == EFoolCardSuit::Joker)
+				? TEXT("基础点数：0 分  ·  万能牌型通配（G0-06 禁复制实体牌，不触发花色/点数效果）")
+				: FString::Printf(TEXT("基础点数：%d 分  ·  花色：%s"),
+					static_cast<int32>(Rank),
+					*UFoolCardsCardDataAsset::GetSuitDisplayName(Suit).ToString());
+		}
+	}
+
+	const int32 PlayedCount = (CareerSub && InspectCardId >= 0) ? CareerSub->GetCardPlayCount(InspectCardId) : 0;
+	const FString LoreText = UFoolCardsCareerSubsystem::GetCardShowroomLore(InspectCardId, Suit, Rank).ToString();
+
+	return SNew(SBox).WidthOverride(680.f)
+		[
+			WrapLuxuryModalFrame(
+				SNew(SBorder).BorderImage(WhiteBrush()).BorderBackgroundColor(FLinearColor::Transparent).Padding(FMargin(24, 20))
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(FMargin(0, 0, 22, 0))
+					[
+						SAssignNew(InspectCardFrame, SBorder)
+						.RenderTransformPivot(FVector2D(0.5f, 0.5f))
+						.BorderImage(GetRoundedBrush(GetThemeGlassDark(0.96f), 10.0f, GetThemeGoldBorder(true), 2.0f))
+						.BorderBackgroundColor(FLinearColor::White)
+						.Padding(FMargin(4.f))
+						[
+							SNew(SOverlay)
+							.Clipping(EWidgetClipping::ClipToBounds)
+							+ SOverlay::Slot()
+							[
+								SNew(SImage).Image(GetCardBrush(InspectCardId, FVector2D(200.f, 290.f)))
+							]
+							+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Fill)
+							[
+								SAssignNew(InspectSheenStrip, SBorder)
+								.Visibility(EVisibility::Collapsed)
+								.BorderImage(GetRoundedBrush(FLinearColor(1.0f, 0.96f, 0.84f, 0.22f), 2.0f))
+								.BorderBackgroundColor(FLinearColor::White)
+								.RenderTransform(FSlateRenderTransform(FShear2D(-0.28f, 0.0f), FVector2D(90.0f, 0.0f)))
+								[
+									SNew(SBox).WidthOverride(44.f)
+								]
+							]
+						]
+					]
+					+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 4))
+						[
+							SNew(STextBlock).Text(FText::FromString(TEXT("卡牌详览放大镜（右键点击任意卡牌开启）"))).Font(FontBold(11)).ColorAndOpacity(kColCyan)
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 6))
+						[
+							SNew(STextBlock).Text(FText::FromString(CardTitle)).Font(FontBold(22)).ColorAndOpacity(AccentCol)
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 8))
+						[
+							SNew(STextBlock).Text(FText::FromString(Subtitle)).Font(FontRegular(13)).ColorAndOpacity(kColTextMuted)
+						]
+						+ SVerticalBox::Slot().AutoHeight()
+						[
+							MakeArtDecoDivider(4.0f)
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 8, 0, 6))
+						[
+							SNew(STextBlock).Text(FText::FromString(PointsLine)).Font(FontBold(12)).ColorAndOpacity(kColGold).AutoWrapText(true)
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 10))
+						[
+							SNew(STextBlock).Text(FText::FromString(LoreText)).Font(FontRegular(12)).ColorAndOpacity(kColTextMain).AutoWrapText(true)
+						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0, 0, 0, 14))
+						[
+							SNew(STextBlock)
+							.Text(FText::FromString(FString::Printf(TEXT("生涯累计投入：%d 次"), PlayedCount)))
+							.Font(FontBold(12)).ColorAndOpacity(kColCyan)
+						]
+						+ SVerticalBox::Slot().AutoHeight()
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 10, 0))
+							[
+								MakeStyledButton(
+									(ActiveScreen != EFoolUIScreen::Battle) ? TEXT("✦ 前往 3D 陈列室 [C]") : TEXT("对局中不可离场"),
+									kColGoldBtn, FLinearColor(0.08f, 0.05f, 0.02f, 1.0f), 12, FMargin(14, 8),
+									ActiveScreen != EFoolUIScreen::Battle,
+									FOnClicked::CreateLambda([this]() { OpenCardShowroom(InspectCardId); return FReply::Handled(); }))
+							]
+							+ SHorizontalBox::Slot().AutoWidth()
+							[
+								MakeStyledButton(TEXT("关闭 [Esc]"), kColDanger, kColTextMain, 12, FMargin(14, 8), true,
+									FOnClicked::CreateLambda([this]() { HandleCloseModal(); return FReply::Handled(); }))
+							]
+						]
+					]
+				]
+			)
+		];
+}
+
 TSharedRef<SWidget> UFoolCardsRootWidget::BuildConfirmDialogOverlay()
 {
 	FString Title = TEXT("确认操作");
@@ -5057,7 +6382,7 @@ TSharedRef<SWidget> UFoolCardsRootWidget::BuildConfirmDialogOverlay()
 							SNew(SHorizontalBox)
 							+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0, 0, 10, 0))
 							[
-								MakeStyledButton(TEXT("取消 [Esc]"), kColGlassDark, kColTextMain, 13, FMargin(16, 8), true,
+								MakeStyledButton(TEXT("取消 [Esc]"), GetThemeGlassDark(0.90f), kColTextMain, 13, FMargin(16, 8), true,
 									FOnClicked::CreateLambda([this]() { HandleConfirmCancelled(); return FReply::Handled(); }))
 							]
 							+ SHorizontalBox::Slot().AutoWidth()

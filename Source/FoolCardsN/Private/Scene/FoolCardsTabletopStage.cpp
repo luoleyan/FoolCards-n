@@ -272,15 +272,17 @@ void AFoolCardsTabletopStage::SetStageMode(EFoolStageVisualMode NewMode)
 		BaseCamRotation = FRotator(-34.0f, 0.0f, 0.0f);
 		InteractiveFocusArena = -1;
 		bInteractiveHasSelectedCard = false;
+		bHasResultAtmosphere = false;
+		SweepTimer = 0.0f;
 		KnownCardWorldPositions.Empty();
 		LastSyncedSeed = MIN_int64;
 		LastRevealedMaskForBurst = 0;
 		BuildMainMenuHeroCards();
 		if (StardustGoldMID)
 		{
-			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(1.0f, 0.80f, 0.34f, 1.0f));
 			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 5.5f);
 		}
+		SetVisualTheme(CurrentThemeIndex);
 	}
 	else if (NewMode == EFoolStageVisualMode::CardShowroom)
 	{
@@ -289,11 +291,13 @@ void AFoolCardsTabletopStage::SetStageMode(EFoolStageVisualMode NewMode)
 		BaseCamRotation = FRotator(-33.0f, 0.0f, 0.0f);
 		InteractiveFocusArena = -1;
 		bInteractiveHasSelectedCard = false;
+		bHasResultAtmosphere = false;
+		SweepTimer = 0.0f;
 		if (StardustGoldMID)
 		{
-			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(1.0f, 0.82f, 0.38f, 1.0f));
 			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 5.8f);
 		}
+		SetVisualTheme(CurrentThemeIndex);
 		// Reset arena plaques to muted ceremonial gold glow
 		for (int32 i = 0; i < ArenaPlaqueGlowMIDs.Num() && i < 3; ++i)
 		{
@@ -314,11 +318,19 @@ void AFoolCardsTabletopStage::SetStageMode(EFoolStageVisualMode NewMode)
 		BaseCamRotation = FRotator(-44.0f, 0.0f, 0.0f);
 		InteractiveFocusArena = -1;
 		bInteractiveHasSelectedCard = false;
+		SweepTimer = 0.0f;
 		HideUnusedSlotsFrom(0);
 		if (StardustGoldMID)
 		{
-			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(1.0f, 0.80f, 0.34f, 1.0f));
-			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 5.5f);
+			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 5.8f);
+		}
+		if (bHasResultAtmosphere)
+		{
+			SetMatchResultAtmosphere(LastResultOutcome);
+		}
+		else
+		{
+			SetVisualTheme(CurrentThemeIndex);
 		}
 		if (PrevMode != EFoolStageVisualMode::MatchResult)
 		{
@@ -330,11 +342,12 @@ void AFoolCardsTabletopStage::SetStageMode(EFoolStageVisualMode NewMode)
 		// Symmetric overhead 2.5D tabletop framing aligned with 3 lanes
 		BaseCamLocation = FVector(-156.0f, 0.0f, 152.0f);
 		BaseCamRotation = FRotator(-43.0f, 0.0f, 0.0f);
+		bHasResultAtmosphere = false;
 		if (StardustGoldMID)
 		{
-			StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(0.38f, 0.94f, 0.88f, 1.0f));
 			StardustGoldMID->SetScalarParameterValue(TEXT("GlowIntensity"), 4.6f);
 		}
+		SetVisualTheme(CurrentThemeIndex);
 	}
 
 	if (bReducedMotion && StageCamera)
@@ -520,6 +533,7 @@ void AFoolCardsTabletopStage::SyncWithMatchView(const FFoolPlayerVisibleViewUE& 
 			if ((LastRevealedMaskForBurst & static_cast<uint8>(1u << i)) == 0)
 			{
 				TriggerArenaBurst(i, false);
+				TriggerTurnRevealSweep(i);
 			}
 		}
 	}
@@ -798,23 +812,32 @@ void AFoolCardsTabletopStage::UpdateStardustAndAtmosphere(float DeltaTime)
 
 		if (WarmCenterLight)
 		{
-			WarmCenterLight->SetIntensity((CurrentMode == EFoolStageVisualMode::CardShowroom ? 29000.0f : 24500.0f) * WarmWave);
-			const float TargetLightY = (CurrentMode == EFoolStageVisualMode::Battle && InteractiveFocusArena >= 0)
-				? (kArenaLaneY[InteractiveFocusArena] * 0.55f)
-				: (CurrentMode == EFoolStageVisualMode::CardShowroom
-					? (32.0f + SmoothedNormCursor.X * 18.0f + FMath::Sin(FMath::DegreesToRadians(ShowroomOrbitSpin)) * 16.0f)
-					: (22.0f + FMath::Sin(AmbientTime * 0.55f) * 8.0f));
+			const bool bSweeping = (SweepTimer > 0.0f && CurrentMode == EFoolStageVisualMode::Battle && SweepArenaIndex >= 0 && SweepArenaIndex < 3);
+			if (bSweeping)
+			{
+				SweepTimer = FMath::Max(0.0f, SweepTimer - DeltaTime);
+			}
+			const float SweepBoost = bSweeping ? (1.0f + 0.55f * FMath::Sin((SweepTimer / 0.65f) * PI)) : 1.0f;
+			const float ModeBase = (CurrentMode == EFoolStageVisualMode::CardShowroom) ? (ThemeWarmBaseIntensity * 1.18f) : ThemeWarmBaseIntensity;
+			WarmCenterLight->SetIntensity(ModeBase * WarmWave * SweepBoost);
+			const float TargetLightY = bSweeping
+				? kArenaLaneY[SweepArenaIndex]
+				: ((CurrentMode == EFoolStageVisualMode::Battle && InteractiveFocusArena >= 0)
+					? (kArenaLaneY[InteractiveFocusArena] * 0.58f)
+					: (CurrentMode == EFoolStageVisualMode::CardShowroom
+						? (32.0f + SmoothedNormCursor.X * 18.0f + FMath::Sin(FMath::DegreesToRadians(ShowroomOrbitSpin)) * 16.0f)
+						: (22.0f + FMath::Sin(AmbientTime * 0.55f) * 8.0f)));
 			FVector LightLoc = WarmCenterLight->GetRelativeLocation();
-			LightLoc.Y = FMath::FInterpTo(LightLoc.Y, TargetLightY, DeltaTime, 5.2f);
+			LightLoc.Y = FMath::FInterpTo(LightLoc.Y, TargetLightY, DeltaTime, bSweeping ? 8.5f : 5.2f);
 			WarmCenterLight->SetRelativeLocation(LightLoc);
 		}
 		if (LeftCandleLight)
 		{
-			LeftCandleLight->SetIntensity(7500.0f * CyanWave);
+			LeftCandleLight->SetIntensity(ThemeLeftBaseIntensity * CyanWave);
 		}
 		if (RightCandleLight)
 		{
-			RightCandleLight->SetIntensity(8500.0f * AmberWave);
+			RightCandleLight->SetIntensity(ThemeRightBaseIntensity * AmberWave);
 		}
 
 		// 3. Interactive 3D Arena Plaque Breathing Pulse
@@ -1003,6 +1026,119 @@ void AFoolCardsTabletopStage::HideUnusedSlotsFrom(int32 FirstUnusedIndex)
 	}
 }
 
+void AFoolCardsTabletopStage::SetVisualTheme(int32 ThemeIndex)
+{
+	CurrentThemeIndex = FMath::Clamp(ThemeIndex, 0, 2);
+
+	FLinearColor MoonCol(0.76f, 0.90f, 1.0f);
+	FLinearColor WarmCol(1.0f, 0.89f, 0.68f);
+	FLinearColor LeftCol(0.24f, 0.90f, 0.84f);
+	FLinearColor RightCol(1.0f, 0.78f, 0.44f);
+	FLinearColor DustCol(1.0f, 0.82f, 0.36f, 1.0f);
+	FLinearColor PlaqueCol(0.24f, 0.70f, 0.76f, 1.0f);
+	ThemeWarmBaseIntensity = 24500.0f;
+	ThemeLeftBaseIntensity = 8200.0f;
+	ThemeRightBaseIntensity = 9000.0f;
+
+	if (CurrentThemeIndex == 1)
+	{
+		// Crimson Opera: dramatic burgundy-ruby theater lighting + gilded amber key + rose-gold stardust
+		MoonCol   = FLinearColor(1.0f, 0.52f, 0.56f);
+		WarmCol   = FLinearColor(1.0f, 0.58f, 0.34f);
+		LeftCol   = FLinearColor(0.98f, 0.16f, 0.30f);
+		RightCol  = FLinearColor(1.0f, 0.44f, 0.22f);
+		DustCol   = FLinearColor(1.0f, 0.68f, 0.48f, 1.0f);
+		PlaqueCol = FLinearColor(0.95f, 0.28f, 0.38f, 1.0f);
+		ThemeWarmBaseIntensity = 29000.0f;
+		ThemeLeftBaseIntensity = 13500.0f;
+		ThemeRightBaseIntensity = 13000.0f;
+	}
+	else if (CurrentThemeIndex == 2)
+	{
+		// Emerald Sanctum: lush jade-emerald canopy lighting + pale brass center + silver-mint stardust
+		MoonCol   = FLinearColor(0.58f, 0.98f, 0.78f);
+		WarmCol   = FLinearColor(0.84f, 1.0f, 0.76f);
+		LeftCol   = FLinearColor(0.12f, 0.96f, 0.56f);
+		RightCol  = FLinearColor(0.46f, 0.98f, 0.68f);
+		DustCol   = FLinearColor(0.56f, 1.0f, 0.76f, 1.0f);
+		PlaqueCol = FLinearColor(0.20f, 0.88f, 0.58f, 1.0f);
+		ThemeWarmBaseIntensity = 27500.0f;
+		ThemeLeftBaseIntensity = 12800.0f;
+		ThemeRightBaseIntensity = 12200.0f;
+	}
+
+	if (KeyMoonLight)     KeyMoonLight->SetLightColor(MoonCol);
+	if (WarmCenterLight)
+	{
+		WarmCenterLight->SetLightColor(WarmCol);
+		WarmCenterLight->SetIntensity(CurrentMode == EFoolStageVisualMode::CardShowroom ? (ThemeWarmBaseIntensity * 1.18f) : ThemeWarmBaseIntensity);
+	}
+	if (LeftCandleLight)
+	{
+		LeftCandleLight->SetLightColor(LeftCol);
+		LeftCandleLight->SetIntensity(ThemeLeftBaseIntensity);
+	}
+	if (RightCandleLight)
+	{
+		RightCandleLight->SetLightColor(RightCol);
+		RightCandleLight->SetIntensity(ThemeRightBaseIntensity);
+	}
+	if (StardustGoldMID)  StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), DustCol);
+
+	if (CurrentMode == EFoolStageVisualMode::MainMenu)
+	{
+		for (int32 i = 0; i < ArenaPlaqueGlowMIDs.Num() && i < 3; ++i)
+		{
+			BasePlaqueGlowColors[i] = PlaqueCol;
+			BasePlaqueGlowStrength[i] = (CurrentThemeIndex == 0) ? 0.22f : 0.42f;
+			if (UMaterialInstanceDynamic* MID = ArenaPlaqueGlowMIDs[i])
+			{
+				MID->SetVectorParameterValue(TEXT("GlowColor"), PlaqueCol);
+				MID->SetScalarParameterValue(TEXT("GlowIntensity"), BasePlaqueGlowStrength[i]);
+			}
+		}
+	}
+}
+
+void AFoolCardsTabletopStage::SetMatchResultAtmosphere(EFoolMatchOutcome Outcome)
+{
+	LastResultOutcome = Outcome;
+	bHasResultAtmosphere = true;
+
+	if (Outcome == EFoolMatchOutcome::PlayerWin)
+	{
+		// Celebratory warm champagne-gold cathedral lighting
+		if (KeyMoonLight)     KeyMoonLight->SetLightColor(FLinearColor(1.0f, 0.88f, 0.58f));
+		if (WarmCenterLight)  { WarmCenterLight->SetLightColor(FLinearColor(1.0f, 0.84f, 0.44f)); WarmCenterLight->SetIntensity(36000.0f); }
+		if (LeftCandleLight)  { LeftCandleLight->SetLightColor(FLinearColor(0.98f, 0.78f, 0.34f)); LeftCandleLight->SetIntensity(14000.0f); }
+		if (RightCandleLight) { RightCandleLight->SetLightColor(FLinearColor(0.42f, 0.96f, 0.86f)); RightCandleLight->SetIntensity(12500.0f); }
+		if (StardustGoldMID)  StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(1.0f, 0.86f, 0.38f, 1.0f));
+	}
+	else if (Outcome == EFoolMatchOutcome::AIWin)
+	{
+		// Restrained cool twilight indigo atmosphere
+		if (KeyMoonLight)     KeyMoonLight->SetLightColor(FLinearColor(0.56f, 0.68f, 0.96f));
+		if (WarmCenterLight)  { WarmCenterLight->SetLightColor(FLinearColor(0.76f, 0.64f, 0.78f)); WarmCenterLight->SetIntensity(18500.0f); }
+		if (LeftCandleLight)  { LeftCandleLight->SetLightColor(FLinearColor(0.38f, 0.46f, 0.88f)); LeftCandleLight->SetIntensity(9000.0f); }
+		if (RightCandleLight) { RightCandleLight->SetLightColor(FLinearColor(0.84f, 0.36f, 0.42f)); RightCandleLight->SetIntensity(9500.0f); }
+		if (StardustGoldMID)  StardustGoldMID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(0.68f, 0.76f, 0.96f, 1.0f));
+	}
+	else
+	{
+		SetVisualTheme(CurrentThemeIndex);
+	}
+}
+
+void AFoolCardsTabletopStage::TriggerTurnRevealSweep(int32 ArenaIndex)
+{
+	if (bReducedMotion || ArenaIndex < 0 || ArenaIndex >= 3)
+	{
+		return;
+	}
+	SweepArenaIndex = ArenaIndex;
+	SweepTimer = 0.65f;
+}
+
 void AFoolCardsTabletopStage::SetReducedMotion(bool bInReducedMotion)
 {
 	bReducedMotion = bInReducedMotion;
@@ -1145,13 +1281,14 @@ void AFoolCardsTabletopStage::Tick(float DeltaTime)
 				ShowroomZoomScale = FMath::FInterpTo(ShowroomZoomScale, ShowroomTargetZoomScale, DeltaTime, SpringSpeed);
 
 				const float BobZ = bReducedMotion ? 0.0f : (FMath::Sin(AmbientTime * 1.25f) * 1.65f);
-				const float SwaySpin = bReducedMotion ? 0.0f : (FMath::Cos(AmbientTime * 1.05f) * 1.6f);
+				const float SwaySpin = bReducedMotion ? 0.0f : (FMath::Cos(AmbientTime * 1.05f) * 2.1f + FMath::Sin(AmbientTime * 0.52f) * 1.4f);
+				const float SwayTilt = bReducedMotion ? 0.0f : (FMath::Sin(AmbientTime * 0.72f) * 1.1f);
 				const float CursorPitch = bReducedMotion ? 0.0f : (-SmoothedNormCursor.Y * 5.2f);
 				const float CursorSpin = bReducedMotion ? 0.0f : (SmoothedNormCursor.X * 7.8f);
 
 				const float BaseFlipRoll = bShowroomBackFace ? 180.0f : 0.0f;
 				const float TotalSpinDeg = BaseFlipRoll + ShowroomOrbitSpin + CursorSpin + SwaySpin;
-				const float TotalTiltDeg = ShowroomOrbitTilt + CursorPitch;
+				const float TotalTiltDeg = ShowroomOrbitTilt + CursorPitch + SwayTilt;
 
 				const FQuat BaseQuat = FRotator(56.0f, 0.0f, 0.0f).Quaternion();
 				const FQuat TiltLocalY(FVector::RightVector, FMath::DegreesToRadians(TotalTiltDeg));

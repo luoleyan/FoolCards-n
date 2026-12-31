@@ -22,7 +22,8 @@ void UFoolCardsSettingsSubsystem::LoadSettingsFromDisk()
 				CurrentSettings.MusicVolume = FMath::Clamp(CurrentSettings.MusicVolume, 0.0f, 1.0f);
 				CurrentSettings.SfxVolume = FMath::Clamp(CurrentSettings.SfxVolume, 0.0f, 1.0f);
 				CurrentSettings.ResolutionIndex = FMath::Clamp(CurrentSettings.ResolutionIndex, 0, 1);
-	CurrentSettings.HDRDisplayNits = FMath::Clamp(CurrentSettings.HDRDisplayNits, 400, 2000);
+				CurrentSettings.HDRDisplayNits = FMath::Clamp(CurrentSettings.HDRDisplayNits, 400, 2000);
+				CurrentSettings.TabletopThemeIndex = FMath::Clamp(CurrentSettings.TabletopThemeIndex, 0, 2);
 				return;
 			}
 		}
@@ -39,6 +40,7 @@ bool UFoolCardsSettingsSubsystem::ApplyAndSaveSettings(
 	CurrentSettings.SfxVolume = FMath::Clamp(CurrentSettings.SfxVolume, 0.0f, 1.0f);
 	CurrentSettings.ResolutionIndex = FMath::Clamp(CurrentSettings.ResolutionIndex, 0, 1);
 	CurrentSettings.HDRDisplayNits = FMath::Clamp(CurrentSettings.HDRDisplayNits, 400, 2000);
+	CurrentSettings.TabletopThemeIndex = FMath::Clamp(CurrentSettings.TabletopThemeIndex, 0, 2);
 
 	if (bApplyDisplayMode)
 	{

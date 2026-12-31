@@ -80,6 +80,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "FoolCards|Stage")
 	void SyncWithMatchView(const FFoolPlayerVisibleViewUE& View);
 
+	/** v1.2/v1.3 Velvet Theater Lighting Theme (0=Midnight Teal, 1=Crimson Opera, 2=Emerald Sanctum; 0 new shaders/PSOs). */
+	UFUNCTION(BlueprintCallable, Category = "FoolCards|Stage")
+	void SetVisualTheme(int32 ThemeIndex);
+
+	/** v1.3 Celebratory Victory (gold) vs Defeat (cool twilight) vs Draw lighting atmosphere on MatchResult. */
+	UFUNCTION(BlueprintCallable, Category = "FoolCards|Stage")
+	void SetMatchResultAtmosphere(EFoolMatchOutcome Outcome);
+
+	/** v1.3 Smooth 0.65s warm spotlight sweep across the newly revealed arena lane (0, 1, or 2). */
+	void TriggerTurnRevealSweep(int32 ArenaIndex);
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Stage")
+	int32 GetVisualTheme() const { return CurrentThemeIndex; }
+
 	UFUNCTION(BlueprintCallable, Category = "FoolCards|Stage")
 	void SetReducedMotion(bool bInReducedMotion);
 
@@ -234,6 +248,14 @@ private:
 	TMap<int32, FVector> KnownCardWorldPositions;
 	EFoolStageVisualMode CurrentMode = EFoolStageVisualMode::MainMenu;
 	int32 ShowroomCardId = 53;
+	int32 CurrentThemeIndex = 0;
+	EFoolMatchOutcome LastResultOutcome = EFoolMatchOutcome::Draw;
+	bool bHasResultAtmosphere = false;
+	int32 SweepArenaIndex = -1;
+	float SweepTimer = 0.0f;
+	float ThemeWarmBaseIntensity = 24500.0f;
+	float ThemeLeftBaseIntensity = 7500.0f;
+	float ThemeRightBaseIntensity = 8500.0f;
 	bool bShowroomBackFace = false;
 	float ShowroomOrbitSpin = 0.0f;
 	float ShowroomTargetOrbitSpin = 0.0f;

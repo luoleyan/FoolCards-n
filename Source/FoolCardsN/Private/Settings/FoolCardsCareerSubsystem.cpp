@@ -84,7 +84,9 @@ bool UFoolCardsCareerSubsystem::RecordCompletedMatch(
 	const FFoolPlayerVisibleViewUE& FinalView,
 	int32 MatchSessionId,
 	TArray<FString>& OutNewlyUnlockedNotes,
-	bool bPersistToDisk)
+	bool bPersistToDisk,
+	bool bIsDailyChallenge,
+	int32 DailyDateKeyOverride)
 {
 	OutNewlyUnlockedNotes.Empty();
 
@@ -178,11 +180,53 @@ bool UFoolCardsCareerSubsystem::RecordCompletedMatch(
 	Entry.AITotalScore = Res.AITotalScore;
 	Entry.BestHandRank = BestMatchHand;
 	Entry.ArenaEffects = ArenaEffects;
+	Entry.bIsDailyChallenge = bIsDailyChallenge;
 
 	CareerData.RecentMatches.Insert(Entry, 0);
 	if (CareerData.RecentMatches.Num() > kMaxHistoryRecords)
 	{
 		CareerData.RecentMatches.SetNum(kMaxHistoryRecords);
+	}
+
+	// Track offline Daily Fate Seed Challenge progress (zero G0 rule change!)
+	if (bIsDailyChallenge)
+	{
+		const int32 DateKey = (DailyDateKeyOverride > 0) ? DailyDateKeyOverride : GetTodayDailyChallengeDateKey();
+		const bool bFirstCompletionToday = (CareerData.LastDailyCompletedDateKey != DateKey);
+		const bool bFirstWinToday = (Res.Outcome == EFoolMatchOutcome::PlayerWin && CareerData.LastDailyWonDateKey != DateKey);
+
+		if (bFirstCompletionToday)
+		{
+			CareerData.TotalDailyCompleted++;
+			CareerData.LastDailyCompletedDateKey = DateKey;
+			OutNewlyUnlockedNotes.Add(FString::Printf(TEXT("完成今日命运挑战（%04d-%02d-%02d）"),
+				DateKey / 10000, (DateKey / 100) % 100, DateKey % 100));
+		}
+		if (Res.PlayerTotalScore > CareerData.BestDailyScore)
+		{
+			CareerData.BestDailyScore = Res.PlayerTotalScore;
+		}
+		if (bFirstWinToday)
+		{
+			// Check if previous won date was literally yesterday in local calendar
+			const int32 PrevY = CareerData.LastDailyWonDateKey / 10000;
+			const int32 PrevM = (CareerData.LastDailyWonDateKey / 100) % 100;
+			const int32 PrevD = CareerData.LastDailyWonDateKey % 100;
+			const int32 CurY = DateKey / 10000;
+			const int32 CurM = (DateKey / 100) % 100;
+			const int32 CurD = DateKey % 100;
+			bool bConsecutiveDay = false;
+			if (PrevY >= 2020 && PrevM >= 1 && PrevM <= 12 && PrevD >= 1 && PrevD <= 31
+				&& CurY >= 2020 && CurM >= 1 && CurM <= 12 && CurD >= 1 && CurD <= 31)
+			{
+				const FDateTime PrevDate(PrevY, PrevM, PrevD);
+				const FDateTime CurDate(CurY, CurM, CurD);
+				bConsecutiveDay = ((CurDate - PrevDate).GetDays() == 1);
+			}
+			CareerData.CurrentDailyStreak = bConsecutiveDay ? (CareerData.CurrentDailyStreak + 1) : 1;
+			CareerData.TotalDailyWins++;
+			CareerData.LastDailyWonDateKey = DateKey;
+		}
 	}
 
 	// Evaluate 8 Career Milestones
@@ -247,6 +291,27 @@ int32 UFoolCardsCareerSubsystem::GetCardPlayCount(int32 CardId) const
 		return CareerData.CardPlayCounts[CardId];
 	}
 	return 0;
+}
+
+int32 UFoolCardsCareerSubsystem::GetTodayDailyChallengeDateKey()
+{
+	const FDateTime Now = FDateTime::Now();
+	return Now.GetYear() * 10000 + Now.GetMonth() * 100 + Now.GetDay();
+}
+
+int64 UFoolCardsCareerSubsystem::GetDailyChallengeSeedForDateKey(int32 DateKey)
+{
+	return static_cast<int64>(FMath::Max(20260101, DateKey));
+}
+
+bool UFoolCardsCareerSubsystem::HasCompletedDailyChallenge(int32 DateKey) const
+{
+	return DateKey > 0 && CareerData.LastDailyCompletedDateKey == DateKey;
+}
+
+bool UFoolCardsCareerSubsystem::HasWonDailyChallenge(int32 DateKey) const
+{
+	return DateKey > 0 && CareerData.LastDailyWonDateKey == DateKey;
 }
 
 FText UFoolCardsCareerSubsystem::GetAchievementTitle(EFoolCareerAchievementId Id)

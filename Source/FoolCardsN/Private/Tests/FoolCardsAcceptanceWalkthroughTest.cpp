@@ -290,6 +290,21 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 
 	case 4:
 		Shot(TEXT("05_Modal_DeckTracker"));
+		// v1.2: Verify DeckTracker filter cycling & CardInspect Loupe
+		UI->SetDeckTrackerFilterForTesting(1);
+		Ctx->Test->TestEqual(TEXT("V12: DeckTracker filter set to UnknownPool(1)"), UI->GetDeckTrackerFilterIndex(), 1);
+		UI->SetDeckTrackerFilterForTesting(0);
+		UI->OpenCardInspectLoupe(53);
+		Ctx->Test->TestEqual(TEXT("V12: CardInspect Loupe opened for Grand Joker(53)"), UI->GetActiveModal(), EFoolUIModal::CardInspect);
+		Ctx->WaitFrames = 3;
+		Ctx->StepIndex++;
+		return false;
+
+	case 5:
+		Shot(TEXT("05b_Modal_CardInspectLoupe"));
+		// Esc from CardInspect restores prior DeckTracker modal seamlessly!
+		DispatchKey(UI, EKeys::Escape);
+		Ctx->Test->TestEqual(TEXT("V12: Closing CardInspect restores DeckTracker"), UI->GetActiveModal(), EFoolUIModal::DeckTracker);
 		DispatchKey(UI, EKeys::Escape);
 		Ctx->Test->TestEqual(TEXT("DeckTracker closed by Esc"), UI->GetActiveModal(), EFoolUIModal::None);
 
@@ -300,7 +315,7 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		Ctx->StepIndex++;
 		return false;
 
-	case 5:
+	case 6:
 		Shot(TEXT("06_Modal_HandGuide"));
 		DispatchKey(UI, EKeys::Escape);
 
@@ -310,7 +325,7 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		Ctx->StepIndex++;
 		return false;
 
-	case 6:
+	case 7:
 		Shot(TEXT("07_Modal_StageEnv"));
 		DispatchKey(UI, EKeys::Escape);
 
@@ -320,7 +335,7 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		Ctx->StepIndex++;
 		return false;
 
-	case 7:
+	case 8:
 		Shot(TEXT("08_Modal_BattleLog"));
 		DispatchKey(UI, EKeys::Escape);
 
@@ -344,7 +359,7 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		Ctx->StepIndex++;
 		return false;
 
-	case 8:
+	case 9:
 	{
 		Shot(TEXT("09_Modal_PauseSettings"));
 		const float AfterPauseTime = MatchSub->GetPlayerVisibleView().TurnTimeRemainingSeconds;
@@ -373,7 +388,7 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		return false;
 	}
 
-	case 9:
+	case 10:
 		Shot(TEXT("10_Confirm_EmptyPass"));
 		// Cancel empty pass with Esc
 		DispatchKey(UI, EKeys::Escape);
@@ -398,7 +413,7 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		Ctx->StepIndex++;
 		return false;
 
-	case 10:
+	case 11:
 	{
 		if (!Ctx->bSettledForShot)
 		{
@@ -429,7 +444,7 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		return false;
 	}
 
-	case 11:
+	case 12:
 		Shot(TEXT("12_Modal_CareerVault_Overview"));
 		// Switch to Tab 1: 10 Frozen Hand Rank Mastery Codex
 		UI->OpenCareerVault(1);
@@ -437,7 +452,7 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		Ctx->StepIndex++;
 		return false;
 
-	case 12:
+	case 13:
 		Shot(TEXT("13_Modal_CareerVault_HandCodex"));
 		// Switch to Tab 2: Match History & One-Click Deterministic Seed Replay
 		UI->OpenCareerVault(2);
@@ -445,7 +460,7 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		Ctx->StepIndex++;
 		return false;
 
-	case 13:
+	case 14:
 	{
 		Shot(TEXT("14_Modal_CareerVault_Replay"));
 		// Test One-Click Deterministic Replay directly from Career history record!
@@ -474,7 +489,7 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		return false;
 	}
 
-	case 14:
+	case 15:
 		if (!Ctx->bSettledForShot)
 		{
 			UI->SkipAnimations();
@@ -492,7 +507,7 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		Ctx->StepIndex++;
 		return false;
 
-	case 15:
+	case 16:
 		if (!Ctx->bSettledForShot)
 		{
 			if (AFoolCardsTabletopStage* Stage = PC->GetTabletopStage())
@@ -517,9 +532,74 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 		DispatchKey(UI, EKeys::Left);
 		Ctx->Test->TestEqual(TEXT("V11: Left key stepped back to Grand Joker(53)"), UI->GetShowroomSelectedCardId(), 53);
 
-		// Exit Showroom back to MainMenu via Esc and clean up temp career save slot
+		// Exit Showroom back to MainMenu via Esc and test full UI+3D Crimson Opera & Emerald Sanctum themes
 		DispatchKey(UI, EKeys::Escape);
 		Ctx->Test->TestEqual(TEXT("V11: Returned to MainMenu from Showroom via Esc"), UI->GetActiveScreen(), EFoolUIScreen::MainMenu);
+		if (UFoolCardsSettingsSubsystem* SettingsSub = GI->GetSubsystem<UFoolCardsSettingsSubsystem>())
+		{
+			FFoolCardsUserSettingsData Next = SettingsSub->GetSettings();
+			Next.TabletopThemeIndex = 1; // Crimson Opera (UI + 3D lighting)
+			SettingsSub->ApplyAndSaveSettings(Next, false);
+		}
+		if (AFoolCardsTabletopStage* Stage = PC->GetTabletopStage())
+		{
+			Stage->SkipActiveAnimations();
+		}
+		Ctx->WaitFrames = 4;
+		Ctx->StepIndex++;
+		return false;
+
+	case 17:
+		Shot(TEXT("17_MainMenu_CrimsonOperaTheme"));
+		if (UFoolCardsSettingsSubsystem* SettingsSub = GI->GetSubsystem<UFoolCardsSettingsSubsystem>())
+		{
+			FFoolCardsUserSettingsData Next = SettingsSub->GetSettings();
+			Next.TabletopThemeIndex = 2; // Emerald Sanctum (UI + 3D lighting)
+			SettingsSub->ApplyAndSaveSettings(Next, false);
+		}
+		if (AFoolCardsTabletopStage* Stage = PC->GetTabletopStage())
+		{
+			Stage->SkipActiveAnimations();
+		}
+		Ctx->WaitFrames = 4;
+		Ctx->StepIndex++;
+		return false;
+
+	case 18:
+		Shot(TEXT("18_MainMenu_EmeraldSanctumTheme"));
+		if (UFoolCardsSettingsSubsystem* SettingsSub = GI->GetSubsystem<UFoolCardsSettingsSubsystem>())
+		{
+			FFoolCardsUserSettingsData Next = SettingsSub->GetSettings();
+			Next.TabletopThemeIndex = 1; // Crimson Opera cross-screen Battle & Modal cohesion test!
+			SettingsSub->ApplyAndSaveSettings(Next, false);
+		}
+		UI->StartNewMatchFromUI(true, 20261229LL);
+		if (AFoolCardsTabletopStage* Stage = PC->GetTabletopStage())
+		{
+			Stage->SkipActiveAnimations();
+		}
+		Ctx->WaitFrames = 4;
+		Ctx->StepIndex++;
+		return false;
+
+	case 19:
+		UI->SkipAnimations();
+		Shot(TEXT("19_Battle_CrimsonOperaTheme"));
+		DispatchKey(UI, EKeys::D); // Open DeckTracker in Crimson Opera theme
+		Ctx->WaitFrames = 3;
+		Ctx->StepIndex++;
+		return false;
+
+	case 20:
+		Shot(TEXT("20_Modal_DeckTracker_CrimsonOperaTheme"));
+		DispatchKey(UI, EKeys::Escape);
+		UI->OpenMainMenu();
+		if (UFoolCardsSettingsSubsystem* SettingsSub = GI->GetSubsystem<UFoolCardsSettingsSubsystem>())
+		{
+			FFoolCardsUserSettingsData Next = SettingsSub->GetSettings();
+			Next.TabletopThemeIndex = 0; // Restore Midnight Teal default
+			SettingsSub->ApplyAndSaveSettings(Next, false);
+		}
 		if (CareerSub)
 		{
 			CareerSub->ResetCareerData(false);

@@ -49,6 +49,10 @@ struct FOOLCARDSN_API FFoolCardsUserSettingsData
 	// M5 AI Difficulty Tier (default Standard)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Gameplay")
 	EFoolAIDifficulty AIDifficulty = EFoolAIDifficulty::Standard;
+
+	// v1.2 Tabletop Velvet Theater Lighting Theme (0 = Midnight Teal, 1 = Crimson Opera, 2 = Emerald Sanctum; 0 new PSOs)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Display")
+	int32 TabletopThemeIndex = 0;
 };
 
 UCLASS()
