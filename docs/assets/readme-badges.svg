@@ -22,7 +22,7 @@
       <rect width="174" height="34" rx="8" fill="url(#pillBg)" stroke="url(#goldEdge)" stroke-width="1.2"/>
       <circle cx="18" cy="17" r="4" fill="#69F0DF" class="dot-live"/>
       <text x="32" y="21.5" fill="#A9C6D0">Release</text>
-      <text x="90" y="21.5" fill="#F5DC9B" font-weight="700">v1.0.0-rc1</text>
+      <text x="90" y="21.5" fill="#F5DC9B" font-weight="700">v1.3.0-rc1</text>
     </g>
 
     <!-- 2. Engine -->
@@ -43,19 +43,19 @@
     <g transform="translate(612,5)">
       <rect width="198" height="34" rx="8" fill="url(#pillBg)" stroke="#69F0DF" stroke-opacity="0.65" stroke-width="1.2"/>
       <text x="16" y="21.5" fill="#A9C6D0">1080p</text>
-      <text x="64" y="21.5" fill="#69F0DF" font-weight="700">600+ FPS · HDR</text>
+      <text x="64" y="21.5" fill="#69F0DF" font-weight="700">620+ FPS · HDR</text>
     </g>
 
     <!-- 5. Quality Gates -->
-    <g transform="translate(824,5)">
-      <rect width="178" height="34" rx="8" fill="url(#pillBg)" stroke="#69F0DF" stroke-opacity="0.55" stroke-width="1.2"/>
+    <g transform="translate(822,5)">
+      <rect width="186" height="34" rx="8" fill="url(#pillBg)" stroke="#69F0DF" stroke-opacity="0.55" stroke-width="1.2"/>
       <text x="16" y="21.5" fill="#A9C6D0">Gates</text>
-      <text x="62" y="21.5" fill="#69F0DF" font-weight="700">G0–G6 · 9/9 ✓</text>
+      <text x="62" y="21.5" fill="#69F0DF" font-weight="700">G0–G6 · 12/12 ✓</text>
     </g>
 
     <!-- 6. License -->
-    <g transform="translate(1016,5)">
-      <rect width="160" height="34" rx="8" fill="url(#pillBg)" stroke="url(#goldEdge)" stroke-width="1.2"/>
+    <g transform="translate(1022,5)">
+      <rect width="154" height="34" rx="8" fill="url(#pillBg)" stroke="url(#goldEdge)" stroke-width="1.2"/>
       <text x="16" y="21.5" fill="#A9C6D0">License</text>
       <text x="74" y="21.5" fill="#F5DC9B" font-weight="700">MIT</text>
     </g>
