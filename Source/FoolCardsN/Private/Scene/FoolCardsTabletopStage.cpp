@@ -451,6 +451,7 @@ void AFoolCardsTabletopStage::AddShowroomZoomDelta(float WheelDelta)
 
 void AFoolCardsTabletopStage::ResetShowroomInspectPose()
 {
+	bShowroomAutoTurntable = false;
 	ShowroomTargetOrbitSpin = 0.0f;
 	ShowroomTargetOrbitTilt = 0.0f;
 	ShowroomTargetZoomScale = 1.0f;
@@ -460,6 +461,11 @@ void AFoolCardsTabletopStage::ResetShowroomInspectPose()
 		ShowroomOrbitTilt = 0.0f;
 		ShowroomZoomScale = 1.0f;
 	}
+}
+
+void AFoolCardsTabletopStage::SetShowroomAutoTurntable(bool bEnabled)
+{
+	bShowroomAutoTurntable = bEnabled;
 }
 
 void AFoolCardsTabletopStage::BuildMainMenuHeroCards()
@@ -532,7 +538,7 @@ void AFoolCardsTabletopStage::SyncWithMatchView(const FFoolPlayerVisibleViewUE& 
 			RevealedMask |= static_cast<uint8>(1u << i);
 			if ((LastRevealedMaskForBurst & static_cast<uint8>(1u << i)) == 0)
 			{
-				TriggerArenaBurst(i, false);
+				TriggerRevealComet(i);
 				TriggerTurnRevealSweep(i);
 			}
 		}
@@ -789,10 +795,16 @@ void AFoolCardsTabletopStage::UpdateStardustAndAtmosphere(float DeltaTime)
 
 			const bool bIsMenu = (CurrentMode == EFoolStageVisualMode::MainMenu);
 			const bool bIsShowroom = (CurrentMode == EFoolStageVisualMode::CardShowroom);
+			const bool bIsBattle = (CurrentMode == EFoolStageVisualMode::Battle);
 			const float BreathZ = FMath::Sin(AmbientTime * 0.75f) * (bIsMenu ? 0.9f : (bIsShowroom ? 0.55f : 0.35f));
-			const float ParallaxY = SmoothedNormCursor.X * (bIsMenu ? 4.8f : (bIsShowroom ? 2.2f : 1.35f));
+			// v1.4 Subtle theater camera focus lean toward active battle arena lane (max ±1.0 deg / ±2.4 cm)
+			const float FocusLaneBiasY = (bIsBattle && InteractiveFocusArena >= 0 && InteractiveFocusArena < 3)
+				? (kArenaLaneY[InteractiveFocusArena] * 0.042f) : 0.0f;
+			const float FocusLaneBiasYaw = (bIsBattle && InteractiveFocusArena >= 0 && InteractiveFocusArena < 3)
+				? (static_cast<float>(InteractiveFocusArena - 1) * 1.0f) : 0.0f;
+			const float ParallaxY = SmoothedNormCursor.X * (bIsMenu ? 4.8f : (bIsShowroom ? 2.2f : 1.35f)) + FocusLaneBiasY;
 			const float ParallaxZ = -SmoothedNormCursor.Y * (bIsMenu ? 2.4f : (bIsShowroom ? 1.1f : 0.70f));
-			const float ParallaxYaw = SmoothedNormCursor.X * (bIsMenu ? 1.35f : (bIsShowroom ? 0.65f : 0.35f));
+			const float ParallaxYaw = SmoothedNormCursor.X * (bIsMenu ? 1.35f : (bIsShowroom ? 0.65f : 0.35f)) + FocusLaneBiasYaw;
 			const float ParallaxPitch = -SmoothedNormCursor.Y * (bIsMenu ? 0.85f : (bIsShowroom ? 0.40f : 0.22f));
 
 			const FVector DesiredLoc = BaseCamLocation + FVector(0.0f, ParallaxY, ParallaxZ + BreathZ);
@@ -860,20 +872,48 @@ void AFoolCardsTabletopStage::UpdateStardustAndAtmosphere(float DeltaTime)
 		}
 	}
 
-	// 4. Single-draw-call Instanced Celestial Stardust + Burst Update
+	// 4. Single-draw-call Instanced Celestial Stardust + Burst + MatchResult Celebratory Fountain / Twilight Dust
 	if (!StardustISM || StardustMotes.Num() < kTotalMoteCapacity || CachedStardustTransforms.Num() < kTotalMoteCapacity)
 	{
 		return;
 	}
 
+	if (CurrentMode == EFoolStageVisualMode::MatchResult && !bReducedMotion)
+	{
+		ResultAmbientBurstCooldown -= DeltaTime;
+		if (ResultAmbientBurstCooldown <= 0.0f)
+		{
+			ResultAmbientBurstCooldown = (CurrentGraphicsQualityPreset == 0) ? 3.2f : 2.1f;
+			const bool bWin = (LastResultOutcome == EFoolMatchOutcome::PlayerWin);
+			const int32 EmitCount = (CurrentGraphicsQualityPreset == 0) ? 4 : 8;
+			for (int32 k = 0; k < EmitCount; ++k)
+			{
+				const int32 SlotIdx = kAmbientMoteCount + ((NextBurstSlot - kAmbientMoteCount + k) % kBurstMoteCount);
+				const float LaneY = kArenaLaneY[k % 3] + FMath::Sin(AmbientTime * 1.3f + k * 1.9f) * 18.0f;
+				FStardustMote& M = StardustMotes[SlotIdx];
+				M.BasePos = bWin ? FVector(-6.0f + (k % 3) * 8.0f, LaneY, 4.0f) : FVector(-8.0f + (k % 3) * 7.0f, LaneY, 54.0f);
+				M.Velocity = bWin
+					? FVector(FMath::Cos(k * 1.7f) * 5.0f, FMath::Sin(k * 1.7f) * 8.0f, 32.0f + (k % 3) * 5.0f)
+					: FVector(FMath::Cos(k * 1.3f) * 3.0f, FMath::Sin(k * 1.3f) * 4.0f, -12.0f);
+				M.Scale = bWin ? 0.0076f : 0.0056f;
+				M.Age = 0.0f;
+				M.Lifetime = bWin ? 1.35f : 1.70f;
+				M.Phase = static_cast<float>(k) * 0.9f;
+				M.bActive = true;
+			}
+			NextBurstSlot = kAmbientMoteCount + ((NextBurstSlot - kAmbientMoteCount + EmitCount) % kBurstMoteCount);
+		}
+	}
+
 	static const FTransform HiddenTransform(FQuat::Identity, FVector(0.0f, 0.0f, -500.0f), FVector::ZeroVector);
 	const bool bShowroomRing = (CurrentMode == EFoolStageVisualMode::CardShowroom);
+	const int32 ActiveAmbientCap = (CurrentGraphicsQualityPreset == 0) ? 10 : kAmbientMoteCount;
 	for (int32 i = 0; i < kTotalMoteCapacity; ++i)
 	{
 		FStardustMote& M = StardustMotes[i];
 		if (i < kAmbientMoteCount)
 		{
-			if (bReducedMotion)
+			if (bReducedMotion || i >= ActiveAmbientCap)
 			{
 				CachedStardustTransforms[i] = HiddenTransform;
 				continue;
@@ -1139,6 +1179,42 @@ void AFoolCardsTabletopStage::TriggerTurnRevealSweep(int32 ArenaIndex)
 	SweepTimer = 0.65f;
 }
 
+void AFoolCardsTabletopStage::TriggerRevealComet(int32 ArenaIndex)
+{
+	if (bReducedMotion || ArenaIndex < 0 || ArenaIndex >= 3 || StardustMotes.Num() < kTotalMoteCapacity)
+	{
+		return;
+	}
+	// Arc 10 golden motes smoothly from the deck shoe into the newly revealed arena lane (0 extra draw calls)
+	const FVector TargetLanePos(2.0f, kArenaLaneY[ArenaIndex], 10.0f);
+	const FVector TravelVec = TargetLanePos - kDeckOrigin;
+	const int32 CometCount = (CurrentGraphicsQualityPreset == 0) ? 5 : 10;
+	for (int32 k = 0; k < CometCount; ++k)
+	{
+		const int32 SlotIdx = kAmbientMoteCount + ((NextBurstSlot - kAmbientMoteCount + k) % kBurstMoteCount);
+		const float Stagger = static_cast<float>(k) / static_cast<float>(CometCount);
+		const float Spread = (static_cast<float>(k % 3) - 1.0f) * 4.5f;
+		FStardustMote& M = StardustMotes[SlotIdx];
+		M.BasePos = kDeckOrigin + TravelVec * (Stagger * 0.28f) + FVector(Spread, 0.0f, 3.0f);
+		M.Velocity = TravelVec * (1.28f - Stagger * 0.18f) + FVector(0.0f, Spread * 1.4f, 38.0f);
+		M.Scale = 0.0082f - Stagger * 0.0018f;
+		M.Age = 0.0f;
+		M.Lifetime = 0.72f + Stagger * 0.14f;
+		M.Phase = Stagger * 3.14f;
+		M.bActive = true;
+	}
+	NextBurstSlot = kAmbientMoteCount + ((NextBurstSlot - kAmbientMoteCount + CometCount) % kBurstMoteCount);
+}
+
+void AFoolCardsTabletopStage::SetGraphicsQualityPreset(int32 PresetIndex)
+{
+	CurrentGraphicsQualityPreset = FMath::Clamp(PresetIndex, 0, 2);
+	const bool bEnableCandleShadows = (CurrentGraphicsQualityPreset >= 2);
+	if (LeftCandleLight)  LeftCandleLight->SetCastShadows(bEnableCandleShadows);
+	if (RightCandleLight) RightCandleLight->SetCastShadows(bEnableCandleShadows);
+	if (WarmCenterLight)  WarmCenterLight->SetCastShadows(CurrentGraphicsQualityPreset >= 1);
+}
+
 void AFoolCardsTabletopStage::SetReducedMotion(bool bInReducedMotion)
 {
 	bReducedMotion = bInReducedMotion;
@@ -1274,6 +1350,12 @@ void AFoolCardsTabletopStage::Tick(float DeltaTime)
 			const bool bShowroomHero = (CurrentMode == EFoolStageVisualMode::CardShowroom);
 			if (bShowroomHero)
 			{
+				// v1.4 Zero-cost slow 3D museum turntable orbit (respects ReducedMotion)
+				if (bShowroomAutoTurntable && !bReducedMotion)
+				{
+					ShowroomTargetOrbitSpin = FMath::Fmod(ShowroomTargetOrbitSpin + DeltaTime * 24.0f, 360.0f);
+				}
+
 				// Spring-damped 360-deg interactive drag turntable + wheel zoom + cursor glint (gimbal-lock-free quaternion!)
 				const float SpringSpeed = bReducedMotion ? 60.0f : 11.0f;
 				ShowroomOrbitSpin = FMath::FInterpTo(ShowroomOrbitSpin, ShowroomTargetOrbitSpin, DeltaTime, SpringSpeed);

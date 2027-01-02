@@ -70,6 +70,7 @@ public:
 	virtual void NativeDestruct() override;
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual FReply NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent) override;
+	virtual FReply NativeOnAnalogValueChanged(const FGeometry& InGeometry, const FAnalogInputEvent& InAnalogEvent) override;
 	virtual FReply NativeOnPreviewMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 	virtual FReply NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
@@ -91,6 +92,12 @@ public:
 	void OpenMainMenu();
 	void StartNewMatchFromUI(bool bUseCustomSeed = false, int64 CustomSeed = 0, bool bAsDailyChallenge = false);
 	void StartDailyChallengeFromUI();
+	void StartFateTrialFromUI(int32 TrialIndex);
+	void StartGuidedTutorialMatchFromUI();
+	void OpenFateTrials() { OpenCareerVault(3); }
+	void ToggleOnboardingCoach();
+	void CycleHandSortMode();
+	void ToggleShowroomAutoTurntable();
 	void OpenCardShowroom(int32 InitialCardId = 53);
 	void OpenCardInspectLoupe(int32 CardId);
 	void SelectShowroomCard(int32 CardId);
@@ -99,15 +106,35 @@ public:
 	void OpenCareerVault(int32 TabIndex = 0);
 	void ReplayMatchFromHistory(const FFoolMatchHistoryRecord& Record);
 	void SetDeckTrackerFilterForTesting(int32 FilterIdx) { DeckTrackerFilterIndex = FMath::Clamp(FilterIdx, 0, 3); RebuildUI(); }
+	void SetBattleLogTurnFilterForTesting(int32 TurnFilter) { BattleLogTurnFilter = FMath::Clamp(TurnFilter, 0, 4); RebuildUI(); }
 	void OpenModalForTesting(EFoolUIModal Modal) { HandleOpenModal(Modal); }
 	int32 GetShowroomSelectedCardId() const { return ShowroomSelectedCardId; }
 	bool IsShowroomFlipped() const { return bShowroomFlipped; }
 	int32 GetFocusedArenaIndex() const { return FocusedArenaIndex; }
 	bool IsUsingGamepadHints() const { return bUsingGamepadInput; }
+	void SetUsingGamepadForTesting(bool bInGamepad) { bUsingGamepadInput = bInGamepad; }
+	int32 GetRumbleTriggerCountForTesting() const { return RumbleTriggerCount; }
+	void TriggerGamepadRumble(float Intensity, float Duration, bool bLeftLarge = false, bool bRightSmall = true);
 	bool IsCurrentMatchDailyChallenge() const { return bCurrentMatchIsDaily; }
+	int32 GetActiveTrialIndex() const { return ActiveTrialIndex; }
+	bool IsOnboardingCoachActive() const { return bOnboardingCoachActive; }
+	int32 GetOnboardingStepIndex() const { return OnboardingStepIndex; }
 	int32 GetDeckTrackerFilterIndex() const { return DeckTrackerFilterIndex; }
+	int32 GetBattleLogTurnFilter() const { return BattleLogTurnFilter; }
 	int32 GetInspectCardId() const { return InspectCardId; }
 	FString BuildShareableMatchReport(const FFoolPlayerVisibleViewUE& FinalView) const;
+
+	// v1.4 Presentation-only hand sort & dynamic FR-021 keybind label helpers (zero rule mutation!)
+	static TArray<FFoolCardInstanceUE> SortPlayerHandForDisplay(const TArray<FFoolCardInstanceUE>& InHand, int32 SortMode);
+	static FString GetHandSortModeLabel(int32 SortMode);
+	static FString GetKeybindPresetLabel(int32 PresetIndex);
+	static FString GetGraphicsQualityPresetLabel(int32 PresetIndex);
+	static FString GetArenaKeyLabelForPreset(int32 PresetIndex, int32 ArenaIndex);
+	static FString GetUndoKeyLabelForPreset(int32 PresetIndex);
+	static FString GetSwapKeyLabelForPreset(int32 PresetIndex);
+	static FString GetSortKeyLabelForPreset(int32 PresetIndex);
+	static FString GetDeckKeyLabelForPreset(int32 PresetIndex);
+	static FString GetLogKeyLabelForPreset(int32 PresetIndex);
 
 private:
 	UFoolCardsMatchSubsystem* GetMatchSub() const;
@@ -117,6 +144,10 @@ private:
 	UFoolCardsCareerSubsystem* GetCareerSub() const;
 	bool IsLive3DStageReady() const;
 	TArray<int32> GetFilteredShowroomCardIds() const;
+	int32 GetActiveKeybindPreset() const;
+	int32 GetActiveHandSortMode() const;
+	FString FormatWildcardTileBadge(int32 CardId, const FFoolScoreBreakdownUE& Score) const;
+	void UpdateOnboardingCoachProgress(const FFoolPlayerVisibleViewUE& View);
 
 	const FSlateBrush* GetCardBrush(int32 CardId, FVector2D Size);
 	const FSlateBrush* GetArtBrush(const FString& RelativePath, FVector2D Size);
@@ -136,8 +167,16 @@ private:
 	FLinearColor GetThemeBorderSubtle() const;
 	FLinearColor GetThemeGoldBorder(bool bBright = false) const;
 	FLinearColor GetThemeScrim(float Alpha = 0.24f) const;
+	FLinearColor GetThemeBackdropDim(float Alpha = 0.76f) const;
 	FLinearColor GetThemePillLead() const;
 	FLinearColor GetThemePillDark() const;
+	FLinearColor GetThemeEndTurnIdleBg() const;
+	FLinearColor GetThemeInputBg() const;
+	FLinearColor GetThemeSwapBg() const;
+	FLinearColor GetThemeUndoBg() const;
+
+	// v1.4 Art-Deco Rounded Gilded Avatar Frame
+	TSharedRef<SWidget> MakeGildedAvatarFrame(const FString& TexturePath, float Size, const FLinearColor& RimCol);
 
 	// v1.3 Art-Deco Custom Controls & Motion Helpers
 	TSharedRef<SWidget> MakeLuxuryToggleRow(
@@ -187,7 +226,8 @@ private:
 		bool bShowPendingTag,
 		const FString& SidePrefix,
 		TSharedPtr<STextBlock>* OutScoreTextPtr = nullptr,
-		TSharedPtr<STextBlock>* OutDeltaTextPtr = nullptr);
+		TSharedPtr<STextBlock>* OutDeltaTextPtr = nullptr,
+		TSharedPtr<SBorder>* OutSheenPtr = nullptr);
 	TSharedRef<SWidget> BuildCardVisualTile(
 		int32 CardId,
 		FVector2D CardSize,
@@ -236,7 +276,11 @@ private:
 	TSharedPtr<STextBlock> PlayerDeltaTextBlocks[3];
 	TSharedPtr<STextBlock> AIDeltaTextBlocks[3];
 	TSharedPtr<SBorder> ArenaPulseBorders[3];
+	TSharedPtr<SBorder> ArenaImpactRings[3];
+	TSharedPtr<SBorder> ArenaLeadSheens[3];
 	TSharedPtr<SWidget> ArenaColumnWidgets[3];
+	TSharedPtr<SBorder> ResultLaurelOuter;
+	TSharedPtr<SBorder> ResultLaurelInner;
 	TSharedPtr<SBorder> DragGhostBorder;
 	TSharedPtr<STextBlock> DragGhostHintText;
 	TSharedPtr<SBorder> DragTetherDots[8];
@@ -293,6 +337,19 @@ private:
 	int32 FocusedArenaIndex = 0; // Used by Arrow/DPad/Tab keyboard & XInput gamepad focus
 	int32 MenuFocusIndex = 0;
 	bool bUsingGamepadInput = false;
+
+	// v1.4 Curated Fate Trials, 4-Step Interactive Onboarding Coach, BattleLog Turn Filter & Live Audio Preview
+	int32 ActiveTrialIndex = -1;
+	int32 LastMatchEarnedTrialStars = 0;
+	bool bOnboardingCoachActive = false;
+	int32 OnboardingStepIndex = 0;
+	int32 BattleLogTurnFilter = 0; // 0=All, 1..4=Turn 1..4
+	float LastSfxPreviewTime = -10.0f;
+	float AnalogStickRepeatCooldown = 0.0f;
+	int32 RumbleTriggerCount = 0;
+	float ArenaImpactTimers[3] = { 0.f, 0.f, 0.f };
+	float ArenaLeadSheenTimers[3] = { 0.f, 0.f, 0.f };
+	EFoolArenaWinner LastKnownArenaLeaders[3] = { EFoolArenaWinner::Draw, EFoolArenaWinner::Draw, EFoolArenaWinner::Draw };
 
 	// Non-blocking UI micro-motion, turn banner & score delta pop state (zero RebuildUI per frame, never alters rules)
 	float UiAmbientTime = 0.0f;

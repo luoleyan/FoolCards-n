@@ -22,13 +22,13 @@
 </div>
 
 > [!NOTE]
-> **FoolCards-n（愚者牌 · N Edition）** 是基于 **Unreal Engine 5.9（纯 C++20 规则核心 + Slate/UMG）** 与 **Blender 5.3** 实景资产管线打造的单人离线 2.5D 策略卡牌游戏。当前公开正式发行版 **[`v1.3.0-rc1`](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.3.0-rc1)** 在严格冻结 `G0 v1.0` 经典对战规则的前提下，集成了 **拖拽出牌与金色引导弧线、右键放大镜、`FR-021` 增强键盘与手柄导航、离线确定性每日命运挑战、Markdown 战报复制、3 套 UI+3D 全联动光影主题、纯 SDF 星盘双环与定制开关/滑块**，已完成 **`12 / 12` UE 自动化测试、双分辨率 22 幕（44 张截图）全流程走查、Win64 Shipping 正式打包、实装冒烟与 `623–694 FPS` 独立包性能验收**。
+> **FoolCards-n（愚者牌 · N Edition）** 是基于 **Unreal Engine 5.9（纯 C++20 规则核心 + Slate/UMG）** 与 **Blender 5.3** 实景资产管线打造的单人离线 2.5D 策略卡牌游戏。当前公开正式发行版为 **[`v1.3.0-rc1`](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.3.0-rc1)**；源码最新已验收候选迭代 **`v1.4.0-rc1`**（本地已验收、待发布 Release）在严格冻结 `G0 v1.0` 经典对战规则与 **`0` 新增着色器/PSO** 的前提下，新增 **6 大确定性命运试炼（0–18★）、4 步实战导览 `[G]`、手牌 3 档排序 `[S]`、成牌与大小王实时替身徽标、5×2 一屏零滚动图鉴、战局 5 档回合筛选 `[L]`、`FR-021` 3 套动态键位预设与音效试听、陈列室进度条与自动缓转 `[A]`、10 项视觉与 3D 动效精修、XInput 双马达力反馈/摇杆操控、低配核显 3 档品质预设及商业数字签名管线**，已完成 **`14 / 14` UE 自动化回归、双分辨率 25 幕（50 张截图）全流程深度走查（6 项闭环）、独显 `730–752 FPS`（1080p）与实机 2-CU 核显 `106–115 FPS`（720p）独立包性能验收**。
 
 <p align="center"><img src="docs/assets/divider-fate-gold.svg" alt="" width="100%" /></p>
 
 ## 📥 下载即玩
 
-> 面向 Windows 10 / 11（64 位 · DirectX 12 SM6）的 **Win64 Shipping** 正式发行包已发布于 **[GitHub Releases (`v1.3.0-rc1`)](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.3.0-rc1)**，剔除全部调试符号与 `.pdb`（解压后仅 29 个含说明文件 / `445.93 MB`），单人离线零联网开玩。
+> 面向 Windows 10 / 11（64 位 · DirectX 12 SM6）的最新公开 **Win64 Shipping** 正式发行包位于 **[GitHub Releases (`v1.3.0-rc1`)](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.3.0-rc1)**，剔除全部调试符号与 `.pdb`（解压后仅 29 个含说明文件 / `445.93 MB`），单人离线零联网开玩（`v1.4.0-rc1` 已于本地完成全量验收，待授权后构建并发布新安装包）。
 
 | 发行资产 | 大小 | SHA-256（前 16 位） | 说明 |
 | --- | ---: | --- | --- |
@@ -100,19 +100,19 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h4>✨ 零开销 3D 实景与 3 套全联动主题</h4>
+      <h4>✨ 零开销 3D 实景、3 主题联动与 10 项精修</h4>
       <ul>
         <li><strong>Blender 5.3 原创 3D 资产</strong>：5 套厘米级精度牌桌/卡牌/发牌盒/底座网格 + 55 张原创塔罗卡面 + 13 条 48 kHz 音频。</li>
-        <li><strong>3 套 UI+3D 光影主题</strong>：<code>午夜青金 / 绯红歌剧 / 翠玉星殿</code> 实时切换，配合 48 实例 1-DC 星尘、星盘双环与胜负 3D 变光（0 新增 PSO）。</li>
-        <li><strong>Art-Deco SDF 精修交互</strong>：空心呼吸光框、定制滑动开关/金轨滑块、贝塞尔拖拽引导弧线、放大镜微倾反光与主按钮扫光。</li>
+        <li><strong>3 套 UI+3D 全联动光影主题</strong>：<code>午夜青金 / 绯红歌剧 / 翠玉星殿</code> 实时切换，连同弹窗遮罩、输入底色、目标路相机微倾、揭晓彗星流与 48 实例 1-DC 星尘完全统一（0 新增 PSO）。</li>
+        <li><strong>博物馆级 Art-Deco 精修</strong>：双线冠带弹窗、5×2 一屏零滚动牌型图鉴、我方 4 对称空槽、手牌悬停避让分流、落子涟漪/反超流光与结算双星冠。</li>
       </ul>
     </td>
     <td width="50%" valign="top">
-      <h4>♿ 操控增强、每日挑战与无障碍 HDR</h4>
+      <h4>♿ 命运试炼、深度操控、核显分级与 HDR</h4>
       <ul>
-        <li><strong>原生 1000 nit HDR &amp; 无障碍</strong>：支持显示器 HDR 协同合成、「减少动效」一键静默与「花色文字+图形双提示」。</li>
-        <li><strong>键鼠/手柄全覆盖</strong>：支持拖拽出牌、右键放大镜详览、<code>FR-021</code> 增强键盘与 XInput 手柄导航及可选 60 秒挑战计时。</li>
-        <li><strong>离线每日挑战与战报</strong>：日历确定性种子挑战（锁标准 AI / 连胜存档）与结算页一键复制 Markdown 战报。</li>
+        <li><strong>命运试炼与实战导览</strong>：6 大固定种子试炼剧本（0–18★ 本地评星）、<code>[G]</code> 4 步互动导览条、手牌 3 档排序 <code>[S]</code>、成牌与大小王实时替身徽标、结算对比条与 5 档战局筛选 <code>[L]</code>。</li>
+        <li><strong>全方式操控自定义</strong>：<code>FR-021</code> 3 套动态键位预设（<code>QWE / ASD / UIO</code>）、拖拽弧线、右键放大镜、XInput 双马达力反馈与左摇杆/<code>LT/RT/L3</code> 导航。</li>
+        <li><strong>核显分级 &amp; 1000 nit HDR</strong>：新增 <code>极速核显 / 剧场均衡 / 旗舰光影</code> 3 档画质（2-CU 核显 720p 实测 <code>106–115 FPS</code>），并内置原生 HDR 与无障碍双提示。</li>
       </ul>
     </td>
   </tr>
@@ -156,15 +156,15 @@
 
 | 界面 | 按键 | 操作说明 |
 | --- | --- | --- |
-| 主菜单 | `Enter` / `T` / `C` / `V` / `H` | 开始单人对局 / 今日命运挑战（标准 AI）/ 55 卡 3D 陈列室 / 生涯档案与复盘库 / 牌型图鉴；右上 3 色圆点直切主题 |
-| 陈列室 | `←` / `→` / `F` / `Esc` | 切换上下张卡牌 / 180° 3D 翻转卡背与正面 / 返回主菜单 |
-| 对局中 | `1` – `7` / 拖拽 | 选定手牌（同步预演与 `★ 最佳增量`），或拖出金色贝塞尔引导弧线直投场地 |
-| 对局中 | `Q` / `W` / `E` | 将已选手牌暂存投入 **左场（星月庭）/ 中场（潮汐庭）/ 右场（赤曜庭）** |
-| 对局中 | `Z` / `R` / 右键 | 撤回最近暂存卡牌 / 换掉选中手牌（不可撤回）/ 任意卡牌右键弹出详览放大镜 |
+| 主菜单 | `Enter` / `T` / `P` / `G` / `C` / `V` / `H` | 开始单人对局 / 今日命运挑战 / **命运试炼（0–18★）** / **4 步新手导览** / 55 卡 3D 陈列室 / 生涯档案 / 牌型图鉴；右上 3 色圆点直切主题 |
+| 陈列室 | `←` / `→` / `A` / `F` / `Esc` | 切换上下张卡牌 / **3D 展台自动缓转** / 180° 翻转卡背 / 返回主菜单（另支持 `已上场` 筛选与 `X/54` 收集进度） |
+| 对局中 | `1` – `7` / `S` / 拖拽 | 选定手牌（同步预演、`★ 最佳增量` 与悬停分流）/ **手牌 3 档纯表现排序** / 拖出金色贝塞尔弧线直投场地 |
+| 对局中 | `Q` / `W` / `E`（可切换 `ASD` / `UIO`） | 将已选手牌暂存投入 **左场（星月庭）/ 中场（潮汐庭）/ 右场（赤曜庭）**（支持设置页 3 套动态键位预设） |
+| 对局中 | `Z` / `R` / `G` / 右键 | 撤回暂存 / 换牌（不可撤回）/ 开关 4 步实战导览条 / 任意卡牌右键弹出详览放大镜 |
 | 对局中 | `Space` | 提交本回合出牌并同步摊牌结算（空过时弹出二次确认） |
-| 对局中 | `D` / `H` / `Esc` | 开关 54 卡追踪器（4 档筛选 + 弃牌条）/ 牌型图鉴 / 暂停与系统设置（SDF 定制开关/滑块/主题） |
-| 结算页 | `Enter` / `V` / `Esc` | 再来一局 / 打开生涯战绩与复盘库 / 返回主菜单（另支持一键复制 Markdown 战报） |
-| 手柄 | `DPad` / `LB/RB` / `A/B/X/Y` | 焦点导航 / 手牌与页签轮换 / 投牌・取消・撤回・图鉴（`Start/Back` 对应结算与牌组） |
+| 对局中 | `D` / `L` / `H` / `Esc` | 54 卡追踪器（点击左侧未知余量微卡亦可直达）/ **战局公开记录（5 档回合筛选）** / 5×2 一屏牌型图鉴 / 暂停与系统设置（含图形品质、键位、音效试听与手柄震动） |
+| 结算页 | `Enter` / `L` / `V` / `Esc` | 再来一局（或重战试炼）/ 直达战局公开记录 / 打开生涯与试炼档案 / 返回主菜单（支持一键复制 Markdown 战报） |
+| 手柄 | `左摇杆/DPad` · `LB/RB` · `LT/RT` · `L3` · `A/B/X/Y` | 死区连发焦点导航 / 手牌与页签轮换 / **三路焦点切换** / **手牌排序** / 投牌・取消・撤回（陈列室自动旋转・结算战局记录）・图鉴，并支持双马达力反馈 |
 
 </details>
 
@@ -173,23 +173,26 @@
 ## ⚡ 性能与内存实测
 
 <div align="center">
-  <img src="docs/assets/readme-perf-card.svg" alt="FoolCards-n v1.3.0-rc1 1080p 623–694 FPS 与 5 局零泄漏内存遥测卡片" width="100%" />
+  <img src="docs/assets/readme-perf-card.svg" alt="FoolCards-n v1.4.0-rc1 1080p 730–752 FPS、实机 2-CU 核显 720p 106–115 FPS 与 5 局零泄漏内存遥测卡片" width="100%" />
 </div>
 
 > [!TIP]
-> 在保持原生 1000 nit HDR、Blender 3D 牌桌、3 套全联动光影主题、单 Draw Call 48 枚星尘特效与全站 SDF 微动效全部开启的前提下，通过关闭面向大型开放世界的冗余 VSM / Nanite 与时间重影抗锯齿，终版 `v1.3.0-rc1` 独立包在 `1920×1080` 与 `1280×720` 下均稳定达成 **`623–694 FPS`**、进局 **`≈ 10 ms`** 且连续 5 局 GC 后内存**零泄漏**（`InstancedStaticMeshesWarnings=0`）。
+> 在保持原生 1000 nit HDR、Blender 3D 牌桌、3 套全联动光影主题、10 项视觉与 3D 动效精修及单 Draw Call 48 枚星尘全部开启的前提下，终版 **`v1.4.0-rc1`** 独立包不仅在 RX 9070 XT 独显下跑出 **`730–752 FPS`（1080p）** 与 **`639–792 FPS`（720p）** 的新高记录、连续 5 局 GC 内存负增长（**`-8.32 MB`**），更在本机真实 **`2-CU / 485 MB VRAM` 入门核显（`AMD Radeon(TM) Graphics`）** 上启用 `极速核显` 达成 `1280×720` 全绿过检（**`105.9–114.6 FPS`**，`InstancedStaticMeshesWarnings=0`）。
 
 <details>
-<summary><strong>📊 展开查看：1080p &amp; 720p 全场景基准、5 局内存与 1,800 局 AI 平衡压测明细</strong></summary>
+<summary><strong>📊 展开查看：独显 + 实机 2-CU 核显双硬件基准、5 局内存与 1,800 局 AI 平衡压测明细</strong></summary>
 
 <br/>
 
-#### 1. `v1.3.0-rc1` 终版独立打包双分辨率实测（目标机：`Win11 26H2 · Ryzen 7 9800X3D · 31.1 GB RAM · RX 9070 XT`）
+#### 1. `v1.4.0-rc1` 终版独立打包双硬件实测（宿主：`Win11 26H2 · Ryzen 7 9800X3D · 31.1 GB RAM · DX12 SM6`）
 
-| 分辨率 | 进局延迟（`≤3000 ms`） | `S1` 主菜单（`≥60 / 1% ≥45`） | `S2` 满桌面 26 卡（`≥60 / ≥45`） | `S3` 12 次结算峰值（`≥55 / Max ≤50 ms`） | `S4` 54 卡弹窗切屏（`≥60 / ≥45`） | 连续 5 局 GC 内存变化（`≤32 MB`） |
-| --- | ---: | --- | --- | --- | --- | --- |
-| **`1920×1080`** | **`9.50 ms`** | `651.38 FPS` / 1% `420.67` | `635.36 FPS` / 1% `361.38`（Max `6.10 ms`） | `623.40 FPS` / Max `40.34 ms` | `622.58 FPS` / 1% `298.03` | `925.93 → 919.79 MB` (**`-6.14 MB`**) |
-| **`1280×720`** | **`10.04 ms`** | `693.93 FPS` / 1% `435.48` | `686.32 FPS` / 1% `384.37`（Max `6.32 ms`） | `668.49 FPS` / Max `41.41 ms` | `681.70 FPS` / 1% `314.47` | `920.08 → 914.77 MB` (**`-5.32 MB`**) |
+| 硬件与档位 | 分辨率 | 进局延迟（`≤3000 ms`） | `S1` 主菜单（`≥60 / 1% ≥45`） | `S2` 满桌面 26 卡（`≥60 / ≥45`） | `S3` 12 次结算峰值（`≥55 / Max ≤50 ms`） | `S4` 54 卡弹窗切屏（`≥60 / ≥45`） | 连续 5 局 GC 内存变化（`≤32 MB`） |
+| --- | --- | ---: | --- | --- | --- | --- | --- |
+| **RX 9070 XT（旗舰）** | **`1920×1080`** | **`13.68 ms`** | `751.92 FPS` / 1% `431.74` | `749.65 FPS` / 1% `374.54`（Max `5.96 ms`） | `730.03 FPS` / Max `45.99 ms` | `741.73 FPS` / 1% `288.83` | `866.67 → 858.35 MB` (**`-8.32 MB`**) |
+| **RX 9070 XT（旗舰）** | **`1280×720`** | **`12.26 ms`** | `791.99 FPS` / 1% `408.29` | `788.53 FPS` / 1% `347.26`（Max `6.92 ms`） | `717.79 FPS` / Max `44.03 ms` | `638.99 FPS` / 1% `210.00` | `832.23 → 825.16 MB` (**`-7.07 MB`**) |
+| **2-CU 核显（极速）** | **`1280×720`** | **`26.67 ms`** | `114.60 FPS` / 1% `82.80` | `107.24 FPS` / 1% `79.29`（Max `19.10 ms`） | `111.11 FPS` / Max `49.13 ms` | `105.85 FPS` / 1% `80.63` | `1591.36 → 1585.86 MB` (**`-5.50 MB`**) |
+
+> 注：该超入门级 `2-CU / 485 MB VRAM` 核显在 `1920×1080 + 极速核显` 下亦可稳定流畅运行于 `51.4–61.7 FPS`（`Max Hitch 44.27 ms`、内存 `-4.95 MB`），因未达 60 FPS 桌面级门禁，故对超低配核显机明确推荐 `1280×720 + 极速核显`。
 
 #### 2. M5 三档合法视野 AI 蒙特卡洛压测（1,800 局 · `0` 非法行动 · `0` 守恒失败）
 
@@ -213,6 +216,7 @@
 | **v1.1** | `v1.1.0-rc1` 55 卡 3D 陈列室、生涯与复盘库、SDF 精修、双端 17 幕走查、11/11 回归与 Win64 Shipping 发布 | **Passed & Released** |
 | **v1.2** | `v1.2.0-rc1` 拖拽出牌、右键放大镜、`FR-021` 增强键盘与手柄导航、离线每日挑战、战报导出、4 档筛选与弃牌条、3 主题（12/12 回归与双端 19 幕走查） | **Passed & Merged** |
 | **v1.3** | `v1.3.0-rc1` 3 主题 UI+3D 全联动、星盘双环、透底空心光框、4 珠条与未知余量栏、最佳增量与拖拽弧线、胜负变光、SDF 定制控件、`M_ArenaPlate` 修复、双端 22 幕走查（4 项闭环）与 Win64 Shipping 发布 | **Passed & Released** |
+| **v1.4** | `v1.4.0-rc1` 6 大命运试炼（0–18★）、4 步导览、手牌排序与成牌/王替身徽标、5×2 一屏图鉴、3 套键位与音效试听、10 项零 PSO 精修、XInput 力反馈/摇杆、3 档核显品质（实机 2-CU 720p `106–115 FPS`）与商业签名管线；14/14 回归、双端 25 幕（50 图）深度走查与 6 项闭环 | **Passed · Local Uncommitted** |
 
 </details>
 
@@ -235,11 +239,11 @@ flowchart LR
     Sub["UFoolCardsMatchSubsystem\n权威桥接 · 只读落点预演 · 60s计时"]
 
     subgraph Present["表现、持久化与交互层（严格零规则计算）"]
-        UI["UFoolCardsRootWidget\nSlate/UMG · 3主题SDF · 拖拽/放大镜/陈列室"]
-        Stage["AFoolCardsTabletopStage\nBlender 3D牌桌 · 3套灯光 · 1-DC星尘ISM"]
-        Audio["UFoolCardsAudioSubsystem\nBGM/12 SFX · G5零重复触发守卫"]
-        Settings["UFoolCardsSettingsSubsystem\n本地持久化 · 1000nit HDR · 3套光影主题"]
-        Career["UFoolCardsCareerSubsystem\n只读生涯战绩 · 每日挑战 · 20局种子复盘"]
+        UI["UFoolCardsRootWidget\nSlate/UMG · 3主题SDF · 导览/排序/手柄/陈列室"]
+        Stage["AFoolCardsTabletopStage\nBlender 3D牌桌 · 3套灯光 · 核显减负 · 1-DC星尘"]
+        Audio["UFoolCardsAudioSubsystem\nBGM/12 SFX · 试听 · G5零重复触发守卫"]
+        Settings["UFoolCardsSettingsSubsystem\n1000nit HDR · 3主题 · 3键位 · 3档核显 · 震动"]
+        Career["UFoolCardsCareerSubsystem\n只读生涯 · 6大命运试炼(18★) · 每日挑战 · 20局复盘"]
     end
 
     Core <--> Sub
@@ -266,9 +270,10 @@ FoolCards-n/
 │   ├── Public|Private/UI/              # UFoolCardsRootWidget（纯 Slate/UMG 全流程、3 主题联动、拖拽/放大镜/SDF 定制控件）
 │   ├── Public|Private/Audio/           # UFoolCardsAudioSubsystem（BGM/SFX 与 G5 防重复触发）
 │   ├── Public|Private/Data/            # 55 张卡牌 DataAsset 与 Cooked 纹理加载服务
-│   ├── Public|Private/Settings/        # 本地设置（1000 nit HDR / 3 主题）与 v1.1–v1.2 生涯/每日挑战/20 局种子复盘存档子系统
-│   ├── Public|Private/Framework/       # GameMode、PlayerController 与 M6 独立包性能基准器
-│   └── Private/Tests/                  # G2 / M3 / M4 / M5 / v1.1 / v1.2 自动化回归与 22 幕真机走查（共 12+1 套）
+│   ├── Public|Private/Settings/        # 本地设置（HDR / 3 主题 / 3 键位 / 3 档核显 / 震动）与 v1.1–v1.4 生涯/命运试炼/每日挑战/20 局复盘子系统
+│   ├── Public|Private/Framework/       # GameMode、PlayerController 与 M6 独立包独显/核显性能基准器
+│   └── Private/Tests/                  # G2 / M3 / M4 / M5 / v1.1 / v1.2 / v1.4 自动化回归与 25 幕真机走查（共 14+1 套）
+├── Packaging/                          # Sign-ReleaseArtifacts.ps1（商业 Authenticode SHA-256 + RFC 3161 签名与验签管线）
 ├── Content/                            # Cooked / Editor 实盘资产（Meshes / Materials / Cards / UI / Audio / Maps / Splash）
 ├── Config/                             # DefaultEngine.ini / DefaultGame.ini（含 DX12 SM6、HDR 与 Cook 清单）
 ├── Build/Windows/Application.ico       # 16–256px 7 档多分辨率 Windows PE 内嵌应用图标
@@ -312,22 +317,25 @@ FoolCards-n/
 - **Blender**（仅修改 3D 模型或重渲图标时需要）: `5.3.x`
 
 <details open>
-<summary><strong>🛠️ Windows PowerShell 编译、12 套件自动化回归与独立打包命令</strong></summary>
+<summary><strong>🛠️ Windows PowerShell 编译、14 套件自动化回归、独立打包与商业签名审计命令</strong></summary>
 
 ```powershell
 # 1. 编译编辑器与游戏模块
 & "<UE_5.9_ROOT>\Engine\Build\BatchFiles\Build.bat" FoolCardsNEditor Win64 Development `
   -Project="$PWD\FoolCardsN.uproject" -WaitMutex -FromMsBuild
 
-# 2. 运行全部 12 套 UE 5.9 自动化回归测试（规则边界 + 垂直切片 + 资产/音效去重 + 三档 AI & 8 效果 + v1.1 生涯与陈列室 + v1.2 每日挑战与主题持久化）
+# 2. 运行全部 14 套 UE 5.9 自动化回归测试（规则边界 + 垂直切片 + 资产/音效去重 + 三档 AI & 8 效果 + v1.1/v1.2/v1.4 试炼/导览/键位/手柄/核显）
 & "<UE_5.9_ROOT>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\FoolCardsN.uproject" `
   -NullRHI -NoSound -Unattended -NoSplash `
-  -ExecCmds="Automation RunTests FoolCardsN.Rules.G2.FullBoundarySuite+FoolCardsN.VerticalSlice.M3+FoolCardsN.M4+FoolCardsN.M5+FoolCardsN.V11+FoolCardsN.V12; Quit"
+  -ExecCmds="Automation RunTests FoolCardsN.Rules.G2.FullBoundarySuite+FoolCardsN.VerticalSlice.M3+FoolCardsN.M4+FoolCardsN.M5+FoolCardsN.V11+FoolCardsN.V12+FoolCardsN.V14; Quit"
 
 # 3. 打包 Windows 独立可执行版本（Cook + IoStore Pak + Archive 至 Packaged/Windows/）
 & "<UE_5.9_ROOT>\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun `
   -project="$PWD\FoolCardsN.uproject" -noP4 -platform=Win64 -clientconfig=Development `
   -cook -allmaps -build -stage -pak -archive -archivedirectory="$PWD\Packaged" -utf8output
+
+# 4. 只读核验商业 Authenticode 签名环境与产物状态（正式签名传入商业 CA 证书 -CertThumbprint 或 -PfxPath）
+.\Packaging\Sign-ReleaseArtifacts.ps1 -CheckOnly -Targets "Packaged\Windows\FoolCardsN\Binaries\Win64\FoolCardsN.exe"
 ```
 
 </details>
@@ -338,10 +346,10 @@ FoolCards-n/
 
 | 文档 | 内容说明 |
 | --- | --- |
-| [docs/00-规则决议记录.md](docs/00-规则决议记录.md) | G0 规则冻结决议表（15/15）及 `G0–G6` 全阶段实机门禁证据台账 |
+| [docs/00-规则决议记录.md](docs/00-规则决议记录.md) | G0 规则冻结决议表（15/15）及 `G0–G6`、`v1.1–v1.4` 全阶段实机门禁证据台账 |
 | [docs/01-游戏设计文档.md](docs/01-游戏设计文档.md) | 核心玩法、牌型计分、8 条场地效果、合法视野 AI 与技术边界 |
-| [docs/02-产品需求文档.md](docs/02-产品需求文档.md) | 功能需求（FR）、非功能指标（NFR）与验收场景（AT-01–AT-16） |
-| [docs/03-开发里程碑.md](docs/03-开发里程碑.md) | M0–M6 及 `v1.1–v1.3` 阶段拆解、交付物清单与发布状态 |
+| [docs/02-产品需求文档.md](docs/02-产品需求文档.md) | 功能需求（FR）、非功能指标（NFR）与验收场景（AT-01–AT-19） |
+| [docs/03-开发里程碑.md](docs/03-开发里程碑.md) | M0–M6 及 `v1.1–v1.4` 阶段拆解、交付物清单与发布状态 |
 | [docs/04-开发门禁手册.md](docs/04-开发门禁手册.md) | G0–G6 准入/准出条件、证据格式与回退策略 |
 | [docs/05-AI开发执行门禁.md](docs/05-AI开发执行门禁.md) | 面向多模型协作的验证纪律、真实性约束，以及模型供应商风险锐评与 Anthropic（「A÷」）工程警示红线（§13） |
 | [docs/06-UI走查说明.md](docs/06-UI走查说明.md) | 视觉规范、配色 Token、版本记录与静态占位隔离说明 |
@@ -350,6 +358,7 @@ FoolCards-n/
 | [docs/09-v1.1收藏与生涯迭代说明.md](docs/09-v1.1收藏与生涯迭代说明.md) | `v1.1.0-rc1` 55 卡 3D 陈列室、生涯与复盘库、17 幕走查闭环与 Win64 Shipping GitHub Release 清单 |
 | [docs/10-v1.2操控增强与每日挑战迭代说明.md](docs/10-v1.2操控增强与每日挑战迭代说明.md) | `v1.2.0-rc1` 拖拽出牌、右键详览、手柄导航、离线每日挑战、战报导出与 3 套主题（已随 `406ba8c` 合并发布于 `v1.3.0-rc1`） |
 | [docs/11-v1.3视觉光影与交互精修说明.md](docs/11-v1.3视觉光影与交互精修说明.md) | `v1.3.0-rc1` 3 主题全联动、星盘双环、SDF 定制开关/滑块、拖拽弧线、胜负变光、22 幕走查、`623–694 FPS` 终版验收与 Win64 Shipping GitHub Release 清单 |
+| [docs/12-v1.4命运试炼与操控深度迭代说明.md](docs/12-v1.4命运试炼与操控深度迭代说明.md) | `v1.4.0-rc1`（本地已验收）6 大命运试炼（0–18★）、4 步导览、排序与成牌/王替身徽标、10 项零 PSO 精修、XInput 力反馈、实机 2-CU 核显 720p `106–115 FPS`、独显 `730–752 FPS` 与商业签名管线 |
 | [AGENTS.md](AGENTS.md) | 工程协作入口、技术约束、验证规范与模型供应商红线指引 |
 
 ---

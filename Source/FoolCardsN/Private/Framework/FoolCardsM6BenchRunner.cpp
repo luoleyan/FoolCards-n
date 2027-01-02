@@ -9,6 +9,7 @@
 #include "Engine/Texture2D.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Framework/FoolCardsPlayerController.h"
+#include "GameFramework/GameUserSettings.h"
 #include "GenericPlatform/GenericPlatformMisc.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformMemory.h"
@@ -71,6 +72,25 @@ void UFoolCardsM6BenchRunner::Start(AFoolCardsPlayerController* InPC)
 			// Never pollute the player's real local career SaveGame during automated M6 benchmarks/smoke runs
 			CareerSub->SetRecordingSuppressed(true);
 		}
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("FoolCardsLowSpecIGPU")))
+	{
+		if (GEngine && GEngine->GetGameUserSettings())
+		{
+			UGameUserSettings* US = GEngine->GetGameUserSettings();
+			US->SetShadowQuality(0);
+			US->SetPostProcessingQuality(0);
+			US->SetAntiAliasingQuality(0);
+			US->SetVisualEffectQuality(0);
+			US->SetShadingQuality(0);
+			US->SetResolutionScaleNormalized(0.85f);
+			US->ApplyNonResolutionSettings();
+		}
+		if (InPC && InPC->GetTabletopStage())
+		{
+			InPC->GetTabletopStage()->SetGraphicsQualityPreset(0);
+		}
+		UE_LOG(LogTemp, Display, TEXT("[FoolCards-M6] Applied in-memory Low-Spec iGPU scalability preset (Q=0, ResScale=85%%)"));
 	}
 	UE_LOG(LogTemp, Display, TEXT("[FoolCards-M6] Runner started (SmokeOnly=%d, OutDir=%s)"), bSmokeModeOnly ? 1 : 0, *OutputDir);
 }

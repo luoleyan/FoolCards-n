@@ -53,6 +53,26 @@ struct FOOLCARDSN_API FFoolCardsUserSettingsData
 	// v1.2 Tabletop Velvet Theater Lighting Theme (0 = Midnight Teal, 1 = Crimson Opera, 2 = Emerald Sanctum; 0 new PSOs)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Display")
 	int32 TabletopThemeIndex = 0;
+
+	// v1.4 Presentation-Only Hand Sort Mode (0 = Draw Order, 1 = Rank Desc, 2 = Suit Grouped; never alters Engine state)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Gameplay")
+	int32 HandSortMode = 0;
+
+	// v1.4 FR-021 Keyboard Layout Preset (0 = Classic QWE/Z/R, 1 = Compact ASD/X/F, 2 = High UIO/J/K)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Controls")
+	int32 KeybindPresetIndex = 0;
+
+	// v1.4 Interactive 4-Step Onboarding Guide completion flag
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Gameplay")
+	bool bHasCompletedOnboarding = false;
+
+	// v1.4 Graphics Scalability Preset (0 = Low-Spec iGPU / Eco, 1 = Balanced, 2 = Ultra Theater Default)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Display")
+	int32 GraphicsQualityPreset = 2;
+
+	// v1.4 XInput Dual-Motor Force Feedback Rumble (honors bReducedMotion automatically)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Controls")
+	bool bEnableGamepadRumble = true;
 };
 
 UCLASS()

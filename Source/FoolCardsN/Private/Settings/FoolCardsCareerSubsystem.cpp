@@ -27,6 +27,14 @@ void FFoolCardsCareerData::EnsureNormalized()
 	{
 		RecentMatches.SetNum(UFoolCardsCareerSubsystem::kMaxHistoryRecords);
 	}
+	if (TrialBestStars.Num() < UFoolCardsCareerSubsystem::kFateTrialCount)
+	{
+		TrialBestStars.SetNumZeroed(UFoolCardsCareerSubsystem::kFateTrialCount);
+	}
+	for (int32& Stars : TrialBestStars)
+	{
+		Stars = FMath::Clamp(Stars, 0, 3);
+	}
 }
 
 void UFoolCardsCareerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -86,7 +94,8 @@ bool UFoolCardsCareerSubsystem::RecordCompletedMatch(
 	TArray<FString>& OutNewlyUnlockedNotes,
 	bool bPersistToDisk,
 	bool bIsDailyChallenge,
-	int32 DailyDateKeyOverride)
+	int32 DailyDateKeyOverride,
+	int32 TrialIndex)
 {
 	OutNewlyUnlockedNotes.Empty();
 
@@ -181,6 +190,7 @@ bool UFoolCardsCareerSubsystem::RecordCompletedMatch(
 	Entry.BestHandRank = BestMatchHand;
 	Entry.ArenaEffects = ArenaEffects;
 	Entry.bIsDailyChallenge = bIsDailyChallenge;
+	Entry.TrialIndex = (TrialIndex >= 0 && TrialIndex < kFateTrialCount) ? TrialIndex : -1;
 
 	CareerData.RecentMatches.Insert(Entry, 0);
 	if (CareerData.RecentMatches.Num() > kMaxHistoryRecords)
@@ -249,6 +259,20 @@ bool UFoolCardsCareerSubsystem::RecordCompletedMatch(
 	TryUnlock(EFoolCareerAchievementId::HandMastery6, GetUnlockedHandRankCount() >= 6);
 	TryUnlock(EFoolCareerAchievementId::Veteran10, CareerData.TotalMatches >= 10);
 
+	// Evaluate v1.4 Curated Fate Trial star mastery (0..3 stars, strictly read-only from FinalView)
+	if (TrialIndex >= 0 && TrialIndex < kFateTrialCount)
+	{
+		const int32 EarnedStars = EvaluateTrialStars(TrialIndex, FinalView);
+		const int32 PrevStars = CareerData.TrialBestStars[TrialIndex];
+		if (EarnedStars > PrevStars)
+		{
+			CareerData.TrialBestStars[TrialIndex] = EarnedStars;
+			const FFoolFateTrialDefinition Def = GetFateTrialDefinition(TrialIndex);
+			const FString StarGlyph = (EarnedStars >= 3) ? TEXT("★★★") : (EarnedStars == 2 ? TEXT("★★☆") : TEXT("★☆☆"));
+			OutNewlyUnlockedNotes.Add(FString::Printf(TEXT("试炼突破：【%s】达成 %s"), *Def.Title, *StarGlyph));
+		}
+	}
+
 	if (bPersistToDisk)
 	{
 		SaveCareerToDisk();
@@ -291,6 +315,157 @@ int32 UFoolCardsCareerSubsystem::GetCardPlayCount(int32 CardId) const
 		return CareerData.CardPlayCounts[CardId];
 	}
 	return 0;
+}
+
+int32 UFoolCardsCareerSubsystem::GetCollectedCardCount() const
+{
+	int32 Count = 0;
+	for (int32 i = 0; i < 54 && i < CareerData.CardPlayCounts.Num(); ++i)
+	{
+		if (CareerData.CardPlayCounts[i] > 0)
+		{
+			Count++;
+		}
+	}
+	return Count;
+}
+
+FFoolFateTrialDefinition UFoolCardsCareerSubsystem::GetFateTrialDefinition(int32 TrialIndex)
+{
+	FFoolFateTrialDefinition Def;
+	const int32 Idx = FMath::Clamp(TrialIndex, 0, kFateTrialCount - 1);
+	Def.TrialIndex = Idx;
+
+	switch (Idx)
+	{
+	case 0:
+		Def.Seed = 20261229LL;
+		Def.Difficulty = EFoolAIDifficulty::Casual;
+		Def.TwoStarTargetScore = 220;
+		Def.ThreeStarRule = EFoolTrialMasteryRule::Sweep3To0;
+		Def.Title = TEXT("试炼 I · 命运序幕");
+		Def.Subtitle = TEXT("经典基准牌局，检验三路节奏与换牌基本功");
+		Def.ThreeStarDescription = TEXT("以 3 : 0 完胜全部三座场地");
+		break;
+	case 1:
+		Def.Seed = 20261238LL;
+		Def.Difficulty = EFoolAIDifficulty::Casual;
+		Def.TwoStarTargetScore = 235;
+		Def.ThreeStarRule = EFoolTrialMasteryRule::HighHandFullHousePlus;
+		Def.Title = TEXT("试炼 II · 愚者戏法");
+		Def.Subtitle = TEXT("围绕关键公牌与换牌窗口构筑高阶牌型爆发");
+		Def.ThreeStarDescription = TEXT("单场达成「满座」或更高阶牌型");
+		break;
+	case 2:
+		Def.Seed = 20270101LL;
+		Def.Difficulty = EFoolAIDifficulty::Standard;
+		Def.TwoStarTargetScore = 245;
+		Def.ThreeStarRule = EFoolTrialMasteryRule::ScoreMargin35Plus;
+		Def.Title = TEXT("试炼 III · 星轨交锋");
+		Def.Subtitle = TEXT("标准 AI 对抗，考验中后回合场地让舍与反超");
+		Def.ThreeStarDescription = TEXT("获胜且全场总分净胜对手 ≥ 35 分");
+		break;
+	case 3:
+		Def.Seed = 20270108LL;
+		Def.Difficulty = EFoolAIDifficulty::Standard;
+		Def.TwoStarTargetScore = 255;
+		Def.ThreeStarRule = EFoolTrialMasteryRule::Sweep3To0;
+		Def.Title = TEXT("试炼 IV · 潮汐博弈");
+		Def.Subtitle = TEXT("精准计算未知余量池，在四回合内锁死三路优势");
+		Def.ThreeStarDescription = TEXT("在标准 AI 压迫下以 3 : 0 完胜");
+		break;
+	case 4:
+		Def.Seed = 20270115LL;
+		Def.Difficulty = EFoolAIDifficulty::Master;
+		Def.TwoStarTargetScore = 255;
+		Def.ThreeStarRule = EFoolTrialMasteryRule::HighHandFullHousePlus;
+		Def.Title = TEXT("试炼 V · 宗师帷幕");
+		Def.Subtitle = TEXT("迎战专家 AI，在盲提交博弈中夺取高阶牌型胜势");
+		Def.ThreeStarDescription = TEXT("击败专家 AI 且单场达成「满座+」");
+		break;
+	default:
+		Def.Seed = 20270122LL;
+		Def.Difficulty = EFoolAIDifficulty::Master;
+		Def.TwoStarTargetScore = 265;
+		Def.ThreeStarRule = EFoolTrialMasteryRule::HighScore270Plus;
+		Def.Title = TEXT("试炼 VI · 终极愚者");
+		Def.Subtitle = TEXT("巅峰专家级残局演算，追求极致三路总分爆发");
+		Def.ThreeStarDescription = TEXT("击败专家 AI 且全场总分 ≥ 270 分");
+		break;
+	}
+	return Def;
+}
+
+int32 UFoolCardsCareerSubsystem::EvaluateTrialStars(int32 TrialIndex, const FFoolPlayerVisibleViewUE& FinalView)
+{
+	if (TrialIndex < 0 || TrialIndex >= kFateTrialCount || FinalView.Phase != EFoolMatchPhase::MatchEnded)
+	{
+		return 0;
+	}
+	const FFoolMatchResultUE& Res = FinalView.FinalResult;
+	if (Res.Outcome != EFoolMatchOutcome::PlayerWin)
+	{
+		return 0;
+	}
+
+	const FFoolFateTrialDefinition Def = GetFateTrialDefinition(TrialIndex);
+	int32 Stars = 1; // 1 Star: win the trial
+	if (Res.PlayerTotalScore < Def.TwoStarTargetScore)
+	{
+		return Stars;
+	}
+	Stars = 2; // 2 Stars: win + hit 2-star score threshold
+
+	bool bThreeStarMet = false;
+	switch (Def.ThreeStarRule)
+	{
+	case EFoolTrialMasteryRule::Sweep3To0:
+		bThreeStarMet = (Res.PlayerArenaWins == 3);
+		break;
+	case EFoolTrialMasteryRule::HighHandFullHousePlus:
+		for (const FFoolArenaViewUE& A : FinalView.Arenas)
+		{
+			if (static_cast<uint8>(A.PlayerScore.BestHandRank) >= static_cast<uint8>(EFoolHandRank::FullHouse))
+			{
+				bThreeStarMet = true;
+				break;
+			}
+		}
+		break;
+	case EFoolTrialMasteryRule::ScoreMargin35Plus:
+		bThreeStarMet = ((Res.PlayerTotalScore - Res.AITotalScore) >= 35);
+		break;
+	case EFoolTrialMasteryRule::HighScore270Plus:
+		bThreeStarMet = (Res.PlayerTotalScore >= 270);
+		break;
+	default:
+		break;
+	}
+
+	if (bThreeStarMet)
+	{
+		Stars = 3;
+	}
+	return Stars;
+}
+
+int32 UFoolCardsCareerSubsystem::GetTrialBestStars(int32 TrialIndex) const
+{
+	if (TrialIndex >= 0 && TrialIndex < CareerData.TrialBestStars.Num())
+	{
+		return FMath::Clamp(CareerData.TrialBestStars[TrialIndex], 0, 3);
+	}
+	return 0;
+}
+
+int32 UFoolCardsCareerSubsystem::GetTotalTrialStars() const
+{
+	int32 Sum = 0;
+	for (int32 i = 0; i < kFateTrialCount && i < CareerData.TrialBestStars.Num(); ++i)
+	{
+		Sum += FMath::Clamp(CareerData.TrialBestStars[i], 0, 3);
+	}
+	return Sum;
 }
 
 int32 UFoolCardsCareerSubsystem::GetTodayDailyChallengeDateKey()

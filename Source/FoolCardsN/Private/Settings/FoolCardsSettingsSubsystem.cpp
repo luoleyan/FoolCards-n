@@ -24,6 +24,9 @@ void UFoolCardsSettingsSubsystem::LoadSettingsFromDisk()
 				CurrentSettings.ResolutionIndex = FMath::Clamp(CurrentSettings.ResolutionIndex, 0, 1);
 				CurrentSettings.HDRDisplayNits = FMath::Clamp(CurrentSettings.HDRDisplayNits, 400, 2000);
 				CurrentSettings.TabletopThemeIndex = FMath::Clamp(CurrentSettings.TabletopThemeIndex, 0, 2);
+				CurrentSettings.HandSortMode = FMath::Clamp(CurrentSettings.HandSortMode, 0, 2);
+				CurrentSettings.KeybindPresetIndex = FMath::Clamp(CurrentSettings.KeybindPresetIndex, 0, 2);
+				CurrentSettings.GraphicsQualityPreset = FMath::Clamp(CurrentSettings.GraphicsQualityPreset, 0, 2);
 				return;
 			}
 		}
@@ -41,6 +44,9 @@ bool UFoolCardsSettingsSubsystem::ApplyAndSaveSettings(
 	CurrentSettings.ResolutionIndex = FMath::Clamp(CurrentSettings.ResolutionIndex, 0, 1);
 	CurrentSettings.HDRDisplayNits = FMath::Clamp(CurrentSettings.HDRDisplayNits, 400, 2000);
 	CurrentSettings.TabletopThemeIndex = FMath::Clamp(CurrentSettings.TabletopThemeIndex, 0, 2);
+	CurrentSettings.HandSortMode = FMath::Clamp(CurrentSettings.HandSortMode, 0, 2);
+	CurrentSettings.KeybindPresetIndex = FMath::Clamp(CurrentSettings.KeybindPresetIndex, 0, 2);
+	CurrentSettings.GraphicsQualityPreset = FMath::Clamp(CurrentSettings.GraphicsQualityPreset, 0, 2);
 
 	if (bApplyDisplayMode)
 	{
@@ -110,6 +116,15 @@ void UFoolCardsSettingsSubsystem::ApplyVideoSettings() const
 				UserSettings->SetHDRPaperWhiteNits(200.0f);
 			}
 		}
+
+		// v1.4 Low-Spec iGPU / Balanced / Ultra scalability tuning (0 new PSOs)
+		const int32 Q = FMath::Clamp(CurrentSettings.GraphicsQualityPreset, 0, 2);
+		UserSettings->SetShadowQuality(Q);
+		UserSettings->SetPostProcessingQuality(Q);
+		UserSettings->SetAntiAliasingQuality(Q);
+		UserSettings->SetVisualEffectQuality(Q);
+		UserSettings->SetShadingQuality(Q);
+		UserSettings->SetResolutionScaleNormalized(Q == 0 ? 0.85f : 1.0f);
 
 		UserSettings->ApplySettings(false);
 	}

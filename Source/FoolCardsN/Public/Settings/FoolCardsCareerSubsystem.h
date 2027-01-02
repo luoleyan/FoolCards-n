@@ -20,6 +20,45 @@ enum class EFoolCareerAchievementId : uint8
 	Count             = 8 UMETA(Hidden)
 };
 
+UENUM(BlueprintType)
+enum class EFoolTrialMasteryRule : uint8
+{
+	Sweep3To0             = 0,
+	HighHandFullHousePlus = 1,
+	ScoreMargin35Plus     = 2,
+	HighScore270Plus      = 3
+};
+
+USTRUCT(BlueprintType)
+struct FOOLCARDSN_API FFoolFateTrialDefinition
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Trials")
+	int32 TrialIndex = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Trials")
+	int64 Seed = 20261229LL;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Trials")
+	EFoolAIDifficulty Difficulty = EFoolAIDifficulty::Standard;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Trials")
+	int32 TwoStarTargetScore = 230;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Trials")
+	EFoolTrialMasteryRule ThreeStarRule = EFoolTrialMasteryRule::Sweep3To0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Trials")
+	FString Title;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Trials")
+	FString Subtitle;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Trials")
+	FString ThreeStarDescription;
+};
+
 USTRUCT(BlueprintType)
 struct FOOLCARDSN_API FFoolDifficultyCareerStats
 {
@@ -79,6 +118,10 @@ struct FOOLCARDSN_API FFoolMatchHistoryRecord
 	// v1.2 Daily Fate Seed Challenge badge (default false for full v1.1 SaveGame backward compatibility)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
 	bool bIsDailyChallenge = false;
+
+	// v1.4 Curated Fate Trial index (-1 = regular/daily match, 0..5 = Fate Trial ID; backward compatible)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
+	int32 TrialIndex = -1;
 };
 
 USTRUCT(BlueprintType)
@@ -149,6 +192,10 @@ struct FOOLCARDSN_API FFoolCardsCareerData
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
 	int32 LastDailyWonDateKey = 0;
 
+	// v1.4 Curated Fate Trials best earned stars (6 trials, 0..3 each, max 18; normalized cleanly for older saves)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Career")
+	TArray<int32> TrialBestStars;
+
 	void EnsureNormalized();
 };
 
@@ -177,6 +224,7 @@ public:
 	static constexpr const TCHAR* kDefaultSaveSlotName = TEXT("FoolCardsN_CareerStats");
 	static constexpr int32 kUserIndex = 0;
 	static constexpr int32 kMaxHistoryRecords = 20;
+	static constexpr int32 kFateTrialCount = 6;
 
 	UPROPERTY(BlueprintAssignable, Category = "FoolCards|Career")
 	FOnFoolCardsCareerUpdated OnCareerUpdated;
@@ -204,7 +252,30 @@ public:
 		TArray<FString>& OutNewlyUnlockedNotes,
 		bool bPersistToDisk = true,
 		bool bIsDailyChallenge = false,
-		int32 DailyDateKeyOverride = 0);
+		int32 DailyDateKeyOverride = 0,
+		int32 TrialIndex = -1);
+
+	// v1.4 Curated Deterministic Fate Trials (6 fixed-seed scenarios; strictly read-only over G0 v1.0 engine)
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Trials")
+	static int32 GetFateTrialCount() { return kFateTrialCount; }
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Trials")
+	static FFoolFateTrialDefinition GetFateTrialDefinition(int32 TrialIndex);
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Trials")
+	static int32 EvaluateTrialStars(int32 TrialIndex, const FFoolPlayerVisibleViewUE& FinalView);
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Trials")
+	int32 GetTrialBestStars(int32 TrialIndex) const;
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Trials")
+	int32 GetTotalTrialStars() const;
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Trials")
+	static int32 GetMaxTrialStars() { return kFateTrialCount * 3; }
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Career")
+	int32 GetCollectedCardCount() const;
 
 	/** Deterministic offline local-calendar Daily Fate Seed (YYYYMMDD, zero network calls). */
 	UFUNCTION(BlueprintPure, Category = "FoolCards|Career")

@@ -600,6 +600,55 @@ bool FFoolCardsLiveAcceptanceLatentCmd::Update()
 			Next.TabletopThemeIndex = 0; // Restore Midnight Teal default
 			SettingsSub->ApplyAndSaveSettings(Next, false);
 		}
+		// v1.4 Scene 21: Open Curated Fate Trials tab via [P]
+		DispatchKey(UI, EKeys::P);
+		Ctx->Test->TestEqual(TEXT("V14: P key opened CareerVault Fate Trials tab"), UI->GetActiveModal(), EFoolUIModal::CareerVault);
+		Ctx->WaitFrames = 3;
+		Ctx->StepIndex++;
+		return false;
+
+	case 21:
+		Shot(TEXT("21_Modal_FateTrials"));
+		DispatchKey(UI, EKeys::Escape);
+		// v1.4 Scene 22: Launch 4-Step Guided Onboarding Tutorial via [G] + Cycle Hand Sort [S]
+		DispatchKey(UI, EKeys::G);
+		Ctx->Test->TestEqual(TEXT("V14: G key launched Guided Tutorial Battle"), UI->GetActiveScreen(), EFoolUIScreen::Battle);
+		Ctx->Test->TestTrue(TEXT("V14: Onboarding Coach active"), UI->IsOnboardingCoachActive());
+		DispatchKey(UI, EKeys::S); // Sort by Rank Desc
+		DispatchKey(UI, EKeys::One); // Select first sorted hand card -> advances Coach Step 0 -> 1
+		Ctx->Test->TestTrue(TEXT("V14: Coach advanced to Step 1 on card selection"), UI->GetOnboardingStepIndex() >= 1);
+		if (AFoolCardsTabletopStage* Stage = PC->GetTabletopStage())
+		{
+			Stage->SkipActiveAnimations();
+		}
+		Ctx->WaitFrames = 4;
+		Ctx->StepIndex++;
+		return false;
+
+	case 22:
+		UI->SkipAnimations();
+		Shot(TEXT("22_Battle_GuidedCoachAndSortedHand"));
+		// v1.4 Scene 23: Open BattleLog via [L] and filter Turn 1
+		DispatchKey(UI, EKeys::L);
+		Ctx->Test->TestEqual(TEXT("V14: L key opened BattleLog modal"), UI->GetActiveModal(), EFoolUIModal::BattleLog);
+		UI->SetBattleLogTurnFilterForTesting(1);
+		Ctx->WaitFrames = 3;
+		Ctx->StepIndex++;
+		return false;
+
+	case 23:
+		Shot(TEXT("23_Modal_BattleLogTurnFiltered"));
+		DispatchKey(UI, EKeys::Escape);
+		UI->OpenMainMenu();
+		if (UFoolCardsSettingsSubsystem* SettingsSub = GI->GetSubsystem<UFoolCardsSettingsSubsystem>())
+		{
+			FFoolCardsUserSettingsData Next = SettingsSub->GetSettings();
+			Next.TabletopThemeIndex = 0;
+			Next.HandSortMode = 0;
+			Next.KeybindPresetIndex = 0;
+			Next.bHasCompletedOnboarding = false;
+			SettingsSub->ApplyAndSaveSettings(Next, false);
+		}
 		if (CareerSub)
 		{
 			CareerSub->ResetCareerData(false);

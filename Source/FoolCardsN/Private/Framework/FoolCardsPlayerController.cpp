@@ -71,6 +71,7 @@ void AFoolCardsPlayerController::BeginPlay()
 				if (UFoolCardsSettingsSubsystem* SettingsSub = CurGI->GetSubsystem<UFoolCardsSettingsSubsystem>())
 				{
 					TabletopStage->SetVisualTheme(SettingsSub->GetSettings().TabletopThemeIndex);
+					TabletopStage->SetGraphicsQualityPreset(SettingsSub->GetSettings().GraphicsQualityPreset);
 				}
 			}
 			SetViewTarget(TabletopStage);

@@ -91,6 +91,16 @@ public:
 	/** v1.3 Smooth 0.65s warm spotlight sweep across the newly revealed arena lane (0, 1, or 2). */
 	void TriggerTurnRevealSweep(int32 ArenaIndex);
 
+	/** v1.4 Zero-PSO comet stardust trail arcing from deck shoe into the newly revealed arena lane. */
+	void TriggerRevealComet(int32 ArenaIndex);
+
+	/** v1.4 Low-Spec iGPU scalability tuning (0=iGPU Eco, 1=Balanced, 2=Ultra; zero new shaders/PSOs). */
+	UFUNCTION(BlueprintCallable, Category = "FoolCards|Stage")
+	void SetGraphicsQualityPreset(int32 PresetIndex);
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Stage")
+	int32 GetGraphicsQualityPreset() const { return CurrentGraphicsQualityPreset; }
+
 	UFUNCTION(BlueprintPure, Category = "FoolCards|Stage")
 	int32 GetVisualTheme() const { return CurrentThemeIndex; }
 
@@ -114,6 +124,13 @@ public:
 	void AddShowroomDragRotation(float DeltaSpinDeg, float DeltaTiltDeg);
 	void AddShowroomZoomDelta(float WheelDelta);
 	void ResetShowroomInspectPose();
+
+	/** v1.4 Zero-cost slow 3D museum auto-turntable toggle (automatically pauses when ReducedMotion is enabled). */
+	UFUNCTION(BlueprintCallable, Category = "FoolCards|Stage")
+	void SetShowroomAutoTurntable(bool bEnabled);
+
+	UFUNCTION(BlueprintPure, Category = "FoolCards|Stage")
+	bool IsShowroomAutoTurntableEnabled() const { return bShowroomAutoTurntable; }
 
 	UFUNCTION(BlueprintPure, Category = "FoolCards|Stage")
 	int32 GetShowroomInspectCardId() const { return ShowroomCardId; }
@@ -249,14 +266,17 @@ private:
 	EFoolStageVisualMode CurrentMode = EFoolStageVisualMode::MainMenu;
 	int32 ShowroomCardId = 53;
 	int32 CurrentThemeIndex = 0;
+	int32 CurrentGraphicsQualityPreset = 2;
 	EFoolMatchOutcome LastResultOutcome = EFoolMatchOutcome::Draw;
 	bool bHasResultAtmosphere = false;
+	float ResultAmbientBurstCooldown = 0.0f;
 	int32 SweepArenaIndex = -1;
 	float SweepTimer = 0.0f;
 	float ThemeWarmBaseIntensity = 24500.0f;
 	float ThemeLeftBaseIntensity = 7500.0f;
 	float ThemeRightBaseIntensity = 8500.0f;
 	bool bShowroomBackFace = false;
+	bool bShowroomAutoTurntable = false;
 	float ShowroomOrbitSpin = 0.0f;
 	float ShowroomTargetOrbitSpin = 0.0f;
 	float ShowroomOrbitTilt = 0.0f;
