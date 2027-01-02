@@ -22,7 +22,7 @@
       <rect width="174" height="34" rx="8" fill="url(#pillBg)" stroke="url(#goldEdge)" stroke-width="1.2"/>
       <circle cx="18" cy="17" r="4" fill="#69F0DF" class="dot-live"/>
       <text x="32" y="21.5" fill="#A9C6D0">Release</text>
-      <text x="90" y="21.5" fill="#F5DC9B" font-weight="700">v1.3.0-rc1</text>
+      <text x="90" y="21.5" fill="#F5DC9B" font-weight="700">v1.4.0-rc1</text>
     </g>
 
     <!-- 2. Engine -->

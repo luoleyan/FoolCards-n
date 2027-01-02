@@ -22,19 +22,19 @@
 </div>
 
 > [!NOTE]
-> **FoolCards-n（愚者牌 · N Edition）** 是基于 **Unreal Engine 5.9（纯 C++20 规则核心 + Slate/UMG）** 与 **Blender 5.3** 实景资产管线打造的单人离线 2.5D 策略卡牌游戏。当前公开正式发行版为 **[`v1.3.0-rc1`](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.3.0-rc1)**；源码最新已验收候选迭代 **`v1.4.0-rc1`**（本地已验收、待发布 Release）在严格冻结 `G0 v1.0` 经典对战规则与 **`0` 新增着色器/PSO** 的前提下，新增 **6 大确定性命运试炼（0–18★）、4 步实战导览 `[G]`、手牌 3 档排序 `[S]`、成牌与大小王实时替身徽标、5×2 一屏零滚动图鉴、战局 5 档回合筛选 `[L]`、`FR-021` 3 套动态键位预设与音效试听、陈列室进度条与自动缓转 `[A]`、10 项视觉与 3D 动效精修、XInput 双马达力反馈/摇杆操控、低配核显 3 档品质预设及商业数字签名管线**，已完成 **`14 / 14` UE 自动化回归、双分辨率 25 幕（50 张截图）全流程深度走查（6 项闭环）、独显 `730–752 FPS`（1080p）与实机 2-CU 核显 `106–115 FPS`（720p）独立包性能验收**。
+> **FoolCards-n（愚者牌 · N Edition）** 是基于 **Unreal Engine 5.9（纯 C++20 规则核心 + Slate/UMG）** 与 **Blender 5.3** 实景资产管线打造的单人离线 2.5D 策略卡牌游戏。当前公开正式发行版 **[`v1.4.0-rc1`](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.4.0-rc1)** 在严格冻结 `G0 v1.0` 经典对战规则与 **`0` 新增着色器/PSO** 的前提下，集成了 **6 大确定性命运试炼（0–18★）、4 步实战导览 `[G]`、手牌 3 档排序 `[S]`、成牌与大小王实时替身徽标、5×2 一屏零滚动图鉴、战局 5 档回合筛选 `[L]`、`FR-021` 3 套动态键位预设与音效试听、陈列室进度条与自动缓转 `[A]`、10 项视觉与 3D 动效精修、XInput 双马达力反馈/摇杆操控、低配核显 3 档品质预设及商业数字签名管线**，已完成 **`14 / 14` UE 自动化回归、双分辨率 25 幕（50 张截图）全流程深度走查（6 项闭环）、Win64 Shipping 正式去符号打包、静默实装双冒烟、独显 `730–752 FPS`（1080p）与实机 2-CU 核显 `106–115 FPS`（720p）独立包性能验收**。
 
 <p align="center"><img src="docs/assets/divider-fate-gold.svg" alt="" width="100%" /></p>
 
 ## 📥 下载即玩
 
-> 面向 Windows 10 / 11（64 位 · DirectX 12 SM6）的最新公开 **Win64 Shipping** 正式发行包位于 **[GitHub Releases (`v1.3.0-rc1`)](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.3.0-rc1)**，剔除全部调试符号与 `.pdb`（解压后仅 29 个含说明文件 / `445.93 MB`），单人离线零联网开玩（`v1.4.0-rc1` 已于本地完成全量验收，待授权后构建并发布新安装包）。
+> 面向 Windows 10 / 11（64 位 · DirectX 12 SM6）的最新公开 **Win64 Shipping** 正式发行包已发布于 **[GitHub Releases (`v1.4.0-rc1`)](https://github.com/luoleyan/FoolCards-n/releases/tag/v1.4.0-rc1)**，剔除全部调试符号与 `.pdb`（解压后仅 29 个含说明文件 / `446.02 MB`），单人离线零联网开玩。
 
 | 发行资产 | 大小 | SHA-256（前 16 位） | 说明 |
 | --- | ---: | --- | --- |
-| **[FoolCards-n-v1.3.0-rc1-Windows-x64-Setup.exe](https://github.com/luoleyan/FoolCards-n/releases/download/v1.3.0-rc1/FoolCards-n-v1.3.0-rc1-Windows-x64-Setup.exe)** | `295.28 MB` | `ecd820c1a3fe394c` | **推荐 · 图形化安装向导**：命运剧场主题界面、免管理员权限安装、桌面/开始菜单快捷方式与 Windows 应用一键卸载 |
-| **[FoolCards-n-v1.3.0-rc1-Windows-x64-Portable.zip](https://github.com/luoleyan/FoolCards-n/releases/download/v1.3.0-rc1/FoolCards-n-v1.3.0-rc1-Windows-x64-Portable.zip)** | `295.06 MB` | `b76e4d593944ec71` | **免安装便携版**：解压至任意目录，双击 `FoolCardsN.exe` 即可运行 |
-| **[SHA256SUMS.txt](https://github.com/luoleyan/FoolCards-n/releases/download/v1.3.0-rc1/SHA256SUMS.txt)** | `227 B` | — | 完整 SHA-256 校验值清单 |
+| **[FoolCards-n-v1.4.0-rc1-Windows-x64-Setup.exe](https://github.com/luoleyan/FoolCards-n/releases/download/v1.4.0-rc1/FoolCards-n-v1.4.0-rc1-Windows-x64-Setup.exe)** | `295.31 MB` | `b4704893e5e2c53e` | **推荐 · 图形化安装向导**：命运剧场主题界面、免管理员权限安装、桌面/开始菜单快捷方式与 Windows 应用一键卸载 |
+| **[FoolCards-n-v1.4.0-rc1-Windows-x64-Portable.zip](https://github.com/luoleyan/FoolCards-n/releases/download/v1.4.0-rc1/FoolCards-n-v1.4.0-rc1-Windows-x64-Portable.zip)** | `295.09 MB` | `aa446deda1c0fb51` | **免安装便携版**：解压至任意目录，双击 `FoolCardsN.exe` 即可运行 |
+| **[SHA256SUMS.txt](https://github.com/luoleyan/FoolCards-n/releases/download/v1.4.0-rc1/SHA256SUMS.txt)** | `227 B` | — | 完整 SHA-256 校验值清单 |
 
 <p align="center"><img src="docs/assets/divider-fate-gold.svg" alt="" width="100%" /></p>
 
@@ -216,7 +216,7 @@
 | **v1.1** | `v1.1.0-rc1` 55 卡 3D 陈列室、生涯与复盘库、SDF 精修、双端 17 幕走查、11/11 回归与 Win64 Shipping 发布 | **Passed & Released** |
 | **v1.2** | `v1.2.0-rc1` 拖拽出牌、右键放大镜、`FR-021` 增强键盘与手柄导航、离线每日挑战、战报导出、4 档筛选与弃牌条、3 主题（12/12 回归与双端 19 幕走查） | **Passed & Merged** |
 | **v1.3** | `v1.3.0-rc1` 3 主题 UI+3D 全联动、星盘双环、透底空心光框、4 珠条与未知余量栏、最佳增量与拖拽弧线、胜负变光、SDF 定制控件、`M_ArenaPlate` 修复、双端 22 幕走查（4 项闭环）与 Win64 Shipping 发布 | **Passed & Released** |
-| **v1.4** | `v1.4.0-rc1` 6 大命运试炼（0–18★）、4 步导览、手牌排序与成牌/王替身徽标、5×2 一屏图鉴、3 套键位与音效试听、10 项零 PSO 精修、XInput 力反馈/摇杆、3 档核显品质（实机 2-CU 720p `106–115 FPS`）与商业签名管线；14/14 回归、双端 25 幕（50 图）深度走查与 6 项闭环 | **Passed · Local Uncommitted** |
+| **v1.4** | `v1.4.0-rc1` 6 大命运试炼（0–18★）、4 步导览、手牌排序与成牌/王替身徽标、5×2 一屏图鉴、3 套键位与音效试听、10 项零 PSO 精修、XInput 力反馈/摇杆、3 档核显品质（实机 2-CU 720p `106–115 FPS`）与商业签名管线；14/14 回归、双端 25 幕（50 图）深度走查与 6 项闭环、Win64 Shipping 发布 | **Passed & Released** |
 
 </details>
 
@@ -358,7 +358,7 @@ FoolCards-n/
 | [docs/09-v1.1收藏与生涯迭代说明.md](docs/09-v1.1收藏与生涯迭代说明.md) | `v1.1.0-rc1` 55 卡 3D 陈列室、生涯与复盘库、17 幕走查闭环与 Win64 Shipping GitHub Release 清单 |
 | [docs/10-v1.2操控增强与每日挑战迭代说明.md](docs/10-v1.2操控增强与每日挑战迭代说明.md) | `v1.2.0-rc1` 拖拽出牌、右键详览、手柄导航、离线每日挑战、战报导出与 3 套主题（已随 `406ba8c` 合并发布于 `v1.3.0-rc1`） |
 | [docs/11-v1.3视觉光影与交互精修说明.md](docs/11-v1.3视觉光影与交互精修说明.md) | `v1.3.0-rc1` 3 主题全联动、星盘双环、SDF 定制开关/滑块、拖拽弧线、胜负变光、22 幕走查、`623–694 FPS` 终版验收与 Win64 Shipping GitHub Release 清单 |
-| [docs/12-v1.4命运试炼与操控深度迭代说明.md](docs/12-v1.4命运试炼与操控深度迭代说明.md) | `v1.4.0-rc1`（本地已验收）6 大命运试炼（0–18★）、4 步导览、排序与成牌/王替身徽标、10 项零 PSO 精修、XInput 力反馈、实机 2-CU 核显 720p `106–115 FPS`、独显 `730–752 FPS` 与商业签名管线 |
+| [docs/12-v1.4命运试炼与操控深度迭代说明.md](docs/12-v1.4命运试炼与操控深度迭代说明.md) | `v1.4.0-rc1` 6 大命运试炼（0–18★）、4 步导览、排序与成牌/王替身徽标、10 项零 PSO 精修、XInput 力反馈、实机 2-CU 核显 720p `106–115 FPS`、独显 `730–752 FPS`、商业签名管线与 Win64 Shipping GitHub Release 清单 |
 | [AGENTS.md](AGENTS.md) | 工程协作入口、技术约束、验证规范与模型供应商红线指引 |
 
 ---
